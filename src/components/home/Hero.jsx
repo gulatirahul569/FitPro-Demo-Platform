@@ -19,24 +19,24 @@ export default function Hero() {
         {/* Slow zoom wrapper (transform only, GPU friendly) */}
         <div className="animate-hero-zoom absolute inset-0">
           {/* Mobile background */}
-          <PackageImage
-            src="https://images.pexels.com/photos/33048831/pexels-photo-33048831.jpeg"
-            alt="Fitness trainer working out"
-            width={900}
-            sizes="100vw"
-            priority
-            className="block h-full w-full object-cover object-center sm:hidden"
-          />
+          <div className="animate-hero-zoom absolute inset-0">
+            <PackageImage
+              src="https://images.pexels.com/photos/33048831/pexels-photo-33048831.jpeg?auto=compress&cs=tinysrgb&w=1000"
+              alt="Fitness trainer working out"
+              sizes="(min-width: 640px) 1px, 100vw"
+              priority
+              className="block h-full w-full object-cover object-center sm:hidden"
+            />
 
-          {/* Desktop background */}
-          <PackageImage
-            src="https://images.pexels.com/photos/7312372/pexels-photo-7312372.jpeg"
-            alt="Fitness trainer working out"
-            width={1600}
-            sizes="100vw"
-            priority
-            className="hidden h-full w-full object-contain  sm:block"
-          />
+            {/* Desktop background */}
+            <PackageImage
+              src="https://images.pexels.com/photos/7312372/pexels-photo-7312372.jpeg?auto=compress&cs=tinysrgb&w=1920"
+              alt="Fitness trainer working out"
+              sizes="(min-width: 640px) 100vw, 1px"
+              priority
+              className="hidden h-full w-full object-cover object-center sm:block"
+            />
+          </div>
         </div>
 
         {/* Lavender overlay */}

@@ -11,23 +11,22 @@ export default function AboutHero() {
       {/* ================= BACKGROUND IMAGE ================= */}
       <div className="absolute inset-0 -z-10">
         {/* Mobile background: focus on the upper part so her face stays visible */}
+        {/* Mobile background */}
         <PackageImage
-          src="https://images.pexels.com/photos/39134627/pexels-photo-39134627.jpeg"
+          src="https://images.pexels.com/photos/39134627/pexels-photo-39134627.jpeg?auto=compress&cs=tinysrgb&w=1000"
           alt="Fitness training at home"
-          width={900}
-          sizes="100vw"
+          sizes="(min-width: 640px) 1px, 100vw"
           priority
           className="block h-full w-full object-cover object-[center_15%] sm:hidden"
         />
 
         {/* Desktop background */}
         <PackageImage
-          src="https://images.pexels.com/photos/3838705/pexels-photo-3838705.jpeg"
+          src="https://images.pexels.com/photos/3838705/pexels-photo-3838705.jpeg?auto=compress&cs=tinysrgb&w=1920"
           alt="Fitness training at home"
-          width={1600}
-          sizes="100vw"
+          sizes="(min-width: 640px) 100vw, 1px"
           priority
-          className="hidden h-full w-full object-cover  sm:block"
+          className="hidden h-full w-full object-cover object-center sm:block"
         />
 
         {/* Overlay.
@@ -52,7 +51,6 @@ export default function AboutHero() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-slate-400 opacity-75" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-slate-500" />
             </span>
-
             About {BRAND.name}
           </div>
 
@@ -65,7 +63,8 @@ export default function AboutHero() {
             <br />
             COORDINATED
             <br />
-            FOR YOUR <span className="text-slate-300 sm:text-slate-700">HOME.</span>
+            FOR YOUR{" "}
+            <span className="text-slate-300 sm:text-slate-700">HOME.</span>
           </h1>
 
           {/* Description */}

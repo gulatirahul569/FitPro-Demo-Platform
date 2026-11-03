@@ -11,10 +11,7 @@ import {
   PACKAGES_CTA_IMAGE,
 } from "@/lib/packages";
 
-import {
-  DriftBlobs,
-  OrbitRing,
-} from "@/components/ui/Decor";
+import { DriftBlobs, OrbitRing } from "@/components/ui/Decor";
 
 export const metadata = {
   title: "Packages",
@@ -45,10 +42,7 @@ export default function PackagesPage() {
         {desktop && (
           <picture>
             {mobile && (
-              <source
-                media="(max-width: 767px)"
-                srcSet={mobile.props.srcSet}
-              />
+              <source media="(max-width: 767px)" srcSet={mobile.props.srcSet} />
             )}
             <img
               {...desktop.props}
@@ -111,7 +105,7 @@ export default function PackagesPage() {
               <PackageImage
                 src={PACKAGES_CTA_IMAGE}
                 alt=""
-                width={1400}
+                variant="full"
                 className="absolute inset-0 -z-20 h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.02]"
               />
             )}
