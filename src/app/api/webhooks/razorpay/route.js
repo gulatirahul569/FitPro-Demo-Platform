@@ -32,6 +32,19 @@ export async function POST(req) {
       }
     }
 
+    // Refund events are only logged (the admin refund flow already records the result).
+    // Seeing these in the Vercel logs confirms Razorpay really created the refund.
+    if (typeof event.event === "string" && event.event.startsWith("refund.")) {
+      const r = event.payload?.refund?.entity;
+      console.log("Razorpay refund event:", {
+        event: event.event,
+        refundId: r?.id,
+        paymentId: r?.payment_id,
+        amount: r?.amount,
+        status: r?.status,
+      });
+    }
+
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Webhook error:", error);
