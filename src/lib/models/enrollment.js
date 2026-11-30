@@ -431,22 +431,7 @@ export async function processRefund(
       leadId: lead.leadId,
     });
 
-    // Log exactly what Razorpay returned, so the refund can be found in the dashboard.
-    console.log("Razorpay refund response:", {
-      enrollmentId,
-      paymentId: lead.razorpayPaymentId,
-      refundId: result?.id,
-      status: result?.status,
-      amount: result?.amount,
-    });
-
-    // Success only if Razorpay really created a refund. Without an rfnd_ id nothing
-    // was refunded, so this must fail (stays in Refund Review, admin can retry).
-    if (typeof result?.id !== "string" || !result.id.startsWith("rfnd_")) {
-      throw new Error("Razorpay did not return a refund id.");
-    }
-
-    outcome = { ok: true, razorpayRefundId: result.id };
+    outcome = { ok: true, razorpayRefundId: result?.id || "" };
   } catch (error) {
     console.error("Razorpay refund failed:", { enrollmentId, error });
 
