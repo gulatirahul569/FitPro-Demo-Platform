@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getBookingsByUser } from "@/lib/models/booking";
+import { FEATURES } from "@/lib/features";
 import { getApplicationByUserId } from "@/lib/models/trainerApplication";
 import { Calendar, Clock, Dumbbell, ArrowRight } from "lucide-react";
 
@@ -14,7 +15,9 @@ export default async function UserDashboardPage() {
   }
 
   const firstName = session.user.name?.split(" ")[0];
-  const bookings = await getBookingsByUser(session.user.id);
+  const bookings = FEATURES.directBooking
+    ? await getBookingsByUser(session.user.id)
+    : [];
   const application = await getApplicationByUserId(session.user.id);
 
   const upcomingBookings = bookings
@@ -33,6 +36,8 @@ export default async function UserDashboardPage() {
         </div>
       </div>
 
+      {FEATURES.directBooking ? (
+        <>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
         <div className="bg-white rounded-2xl border border-gray-200 p-5">
           <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center mb-3">
@@ -60,6 +65,24 @@ export default async function UserDashboardPage() {
           <p className="text-sm text-gray-500">Completed Sessions</p>
         </div>
       </div>
+        </>
+      ) : (
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <p className="font-semibold text-black mb-1">Start with a demo session</p>
+            <p className="text-sm text-gray-500">
+              Book a demo and our team will call you to arrange a trainer and a time that suits you.
+            </p>
+          </div>
+          <Link
+            href="/book-demo"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-black text-white text-sm font-medium hover:bg-gray-800 transition-colors shrink-0"
+          >
+            Book a Demo
+            <ArrowRight size={15} />
+          </Link>
+        </div>
+      )}
 
       {!application && (
         <div className="bg-black text-white rounded-2xl p-6 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -79,6 +102,7 @@ export default async function UserDashboardPage() {
         </div>
       )}
 
+      {FEATURES.directBooking && (
       <div className="bg-white rounded-2xl border border-gray-200 p-6">
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-semibold text-black">Upcoming Sessions</h2>
@@ -129,6 +153,7 @@ export default async function UserDashboardPage() {
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }

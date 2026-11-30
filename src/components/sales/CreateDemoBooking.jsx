@@ -16,7 +16,6 @@ export default function CreateDemoBooking({ lead }) {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [status, setStatus] = useState("Waiting for Customer");
-  const [amount, setAmount] = useState("");
   const [notes, setNotes] = useState("");
 
   const [error, setError] = useState("");
@@ -55,7 +54,6 @@ export default function CreateDemoBooking({ lead }) {
           date,
           time,
           status,
-          amount,
           notes,
         }),
       });
@@ -69,6 +67,7 @@ export default function CreateDemoBooking({ lead }) {
       }
 
       setOpen(false);
+      if (data.warning) window.alert(data.warning);
       router.refresh();
     } catch {
       setError("Network error. Please try again.");
@@ -124,6 +123,7 @@ export default function CreateDemoBooking({ lead }) {
 
               <input
                 type="date"
+                min={new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 className={input}
@@ -144,38 +144,25 @@ export default function CreateDemoBooking({ lead }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1.5 block text-sm font-semibold">
-                Status
-              </label>
+          <div>
+            <label className="mb-1.5 block text-sm font-semibold">
+              Status
+            </label>
 
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className={input}
-              >
-                <option>Waiting for Customer</option>
-                <option>Waiting for Trainer</option>
-                <option>Pending Payment</option>
-                <option>Confirmed</option>
-              </select>
-            </div>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              className={input}
+            >
+              <option>Waiting for Customer</option>
+              <option>Waiting for Trainer</option>
+              <option>Pending Payment</option>
+              <option>Confirmed</option>
+            </select>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-semibold">
-                Amount
-              </label>
-
-              <input
-                type="number"
-                min="0"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="0"
-                className={input}
-              />
-            </div>
+            <p className="mt-1.5 text-xs text-gray-400">
+              Payment is taken from the lead automatically.
+            </p>
           </div>
 
           <div>

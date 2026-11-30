@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getDb } from "@/lib/db";
-import { updateDemoBookingStatus } from "@/lib/models/demoBooking";
+import {
+  updateDemoBookingStatus,
+  getDemoBookingByBookingId,
+  isSlotClashError,
+} from "@/lib/models/demoBooking";
+import { syncAfterBookingChange } from "@/lib/models/pipelineSync";
+import { checkSalesBookingMove, parseSlotIST } from "@/lib/pipelineRules";
 
 function errorResponse(error, status = 400) {
   return NextResponse.json({ error }, { status });
@@ -184,44 +190,13 @@ export async function PATCH(request, { params }) {
         );
       }
 
-      // This is a separate write, not a multi-document transaction.
-      let warning = "";
-
-      if (booking.leadId) {
-        try {
-          const leadResult = await db.collection("leads").updateOne(
-            { leadId: booking.leadId },
-            {
-              $set: {
-                status: "Demo Confirmed",
-                updatedAt: now,
-              },
-              $push: {
-                history: {
-                  status: "Demo Confirmed",
-                  action: "approve-demo-reschedule",
-                  bookingId: id,
-                  at: now,
-                  by: user.name || user.id,
-                },
-              },
-            }
-          );
-
-          if (!leadResult.matchedCount) {
-            warning =
-              "Booking confirmed, but the related lead was not found.";
-          }
-        } catch (error) {
-          console.error("Reschedule lead sync failed:", {
-            bookingId: id,
-            error,
-          });
-
-          warning =
-            "Booking confirmed, but the lead status could not be synced. Please review the lead.";
-        }
-      }
+      // Lead / attempt updates are separate writes, not a multi-document transaction.
+      const warning = await syncAfterBookingChange({
+        booking: updatedBooking,
+        previousStatus: "Rescheduled",
+        by: user.id,
+        byName: user.name,
+      });
 
       return NextResponse.json({
         booking: JSON.parse(JSON.stringify(updatedBooking)),
@@ -241,24 +216,58 @@ export async function PATCH(request, { params }) {
         );
       }
 
+      const before = await getDemoBookingByBookingId(id);
+
+      if (!before) {
+        return errorResponse("Booking not found.", 404);
+      }
+
+      const move = checkSalesBookingMove(before.status, body.status, {
+        slot: parseSlotIST(before.date, before.time),
+        isAdmin: user.role === "admin",
+      });
+
+      if (!move.ok) {
+        return errorResponse(move.message, 409);
+      }
+
       const booking = await updateDemoBookingStatus(
         id,
         body.status,
         user.id,
-        user.name
+        user.name,
+        before.status
       );
 
       if (!booking) {
-        return errorResponse("Booking not found.", 404);
+        return errorResponse(
+          "The booking changed. Refresh and try again.",
+          409
+        );
       }
 
-      return NextResponse.json({ booking });
+      const warning = await syncAfterBookingChange({
+        booking,
+        previousStatus: before.status,
+        by: user.id,
+        byName: user.name,
+      });
+
+      return NextResponse.json({ booking, warning });
     }
 
     return errorResponse("Unknown action.");
   } catch (error) {
     if (error.message === "Invalid status") {
       return errorResponse("Invalid status.");
+    }
+
+    // Two bookings tried to take the same trainer slot at the same moment.
+    if (isSlotClashError(error)) {
+      return errorResponse(
+        "The trainer already has a confirmed demo at this time.",
+        409
+      );
     }
 
     console.error("Update demo booking error:", error);

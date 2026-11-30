@@ -1,6 +1,7 @@
 
 import { auth } from "../../../auth";
 import { redirect } from "next/navigation";
+import { FEATURES } from "@/lib/features";
 import { getBookingsByUser } from "@/lib/models/booking";
 import {
   Dumbbell,
@@ -15,6 +16,10 @@ import {
 import Link from "next/link";
 
 export default async function UserTrainingPage() {
+  if (!FEATURES.directBooking) {
+    redirect("/user/dashboard");
+  }
+
   const session = await auth();
 
   if (!session?.user) {

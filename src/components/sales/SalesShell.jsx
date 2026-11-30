@@ -1,5 +1,6 @@
 "use client";
 
+import NotificationBell from "@/components/notifications/NotificationBell";
 import Link from "next/link";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
@@ -102,6 +103,14 @@ export default function SalesShell({ children }) {
       </aside>
 
       <div className="min-w-0 flex-1">
+        {/* The bell stays at the top right while you scroll and takes no space of its own. */}
+        <div className="sticky top-0 z-30 h-0">
+          <div className="absolute right-3 top-3 lg:right-5 lg:top-2">
+            <NotificationBell />
+          </div>
+        </div>
+
+        {/* Menu bar for phones and tablets only */}
         <div className="sticky top-0 z-20 flex h-16 items-center border-b border-gray-200 bg-white px-4 lg:hidden">
           <button
             onClick={() => setSidebarOpen(true)}
@@ -112,7 +121,7 @@ export default function SalesShell({ children }) {
           <span className="ml-4 font-semibold text-black">Sales Dashboard</span>
         </div>
 
-        <main className="p-6 md:p-8">{children}</main>
+        <main className="p-6 md:p-8 lg:pt-12">{children}</main>
       </div>
     </div>
   );

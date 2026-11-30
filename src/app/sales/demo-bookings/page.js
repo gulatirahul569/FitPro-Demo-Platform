@@ -9,6 +9,7 @@ import {
   User,
 } from "lucide-react";
 import SalesRescheduleActions from "@/components/sales/SalesRescheduleActions";
+import BookingStatusActions from "@/components/sales/BookingStatusActions";
 import { requireSales } from "@/lib/salesAuth";
 import {
   listDemoBookings,
@@ -139,6 +140,18 @@ export default async function DemoBookingsPage({ searchParams }) {
                     <p className="font-semibold text-black">
                       {booking.customerName}
                     </p>
+
+                    {booking.kind === "intro" && (
+                      <p className="mt-1 inline-block rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-medium text-indigo-700">
+                        Intro session{booking.attemptNumber ? ` · trainer attempt ${booking.attemptNumber}` : ""}
+                      </p>
+                    )}
+
+                    {booking.kind === "package-session" && (
+                      <p className="mt-1 inline-block rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                        Package session
+                      </p>
+                    )}
 
                     <p className="mt-1 text-xs text-gray-500">
                       {booking.bookingId} ·{" "}
@@ -291,6 +304,8 @@ export default async function DemoBookingsPage({ searchParams }) {
                     {booking.notes}
                   </p>
                 )}
+
+                <BookingStatusActions booking={booking} />
               </div>
             );
           })}

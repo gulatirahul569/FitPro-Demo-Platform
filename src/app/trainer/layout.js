@@ -19,19 +19,23 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { FEATURES } from "@/lib/features";
+import NotificationBell from "@/components/notifications/NotificationBell";
 
-const navItems = [
+const allNavItems = [
   { href: "/trainer/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/trainer/profile", label: "My Profile", icon: User },
   { href: "/trainer/videos", label: "My Videos", icon: Video },
   { href: "/trainer/clients", label: "My Clients", icon: Users },
-  { href: "/trainer/bookings", label: "Bookings", icon: Calendar },
+  { href: "/trainer/bookings", label: "Bookings", icon: Calendar, flag: "directBooking" },
   { href: "/trainer/demo-bookings", label: "Demo-Bookings", icon: Calendar },
   { href: "/trainer/reviews", label: "Reviews", icon: Star },
   { href: "/trainer/schedule", label: "Schedule", icon: Clock },
   { href: "/trainer/earnings", label: "Earnings", icon: Wallet },
   { href: "/trainer/settings", label: "Settings", icon: Settings },
 ];
+
+const navItems = allNavItems.filter((item) => !item.flag || FEATURES[item.flag]);
 
 export default function TrainerLayout({ children }) {
   const pathname = usePathname();
@@ -121,6 +125,14 @@ export default function TrainerLayout({ children }) {
       {/* Main content area */}
       <div className="flex-1 min-w-0">
         {/* Mobile top bar */}
+        {/* The bell stays at the top right while you scroll and takes no space of its own. */}
+        <div className="sticky top-0 z-30 h-0">
+          <div className="absolute right-3 top-3 lg:right-5 lg:top-2">
+            <NotificationBell />
+          </div>
+        </div>
+
+        {/* Menu bar for phones and tablets only */}
         <div className="lg:hidden sticky top-0 z-20 h-16 bg-white border-b border-gray-200 flex items-center px-4">
           <button onClick={() => setSidebarOpen(true)} className="text-gray-700">
             <Menu size={24} />
@@ -128,7 +140,7 @@ export default function TrainerLayout({ children }) {
           <span className="ml-4 font-semibold text-black">Trainer Dashboard</span>
         </div>
 
-        <main className="p-4 md:p-8">{children}</main>
+        <main className="p-4 md:p-8 lg:pt-12">{children}</main>
       </div>
     </div>
   );

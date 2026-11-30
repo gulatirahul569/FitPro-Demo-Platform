@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
+import { FEATURES } from "@/lib/features";
 import { auth } from "@/auth";
 import { getBookingsByUser } from "@/lib/models/booking";
 import { createReview, getReviewByBookingId } from "@/lib/models/review";
 
 export async function POST(request) {
+  if (!FEATURES.directBooking) {
+    return NextResponse.json({ error: "Not available." }, { status: 404 });
+  }
+
   const session = await auth();
 
   if (!session?.user) {

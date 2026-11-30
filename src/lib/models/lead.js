@@ -1,6 +1,10 @@
 import { getDb } from "@/lib/db";
 import { randomBytes } from "crypto";
-import { LEAD_STATUSES } from "@/lib/leadOptions";
+import {
+  LEAD_STATUSES,
+  SYSTEM_LEAD_STATUSES,
+  CUSTOMER_TYPES,
+} from "@/lib/leadOptions";
 
 // Lead shape:
 // {
@@ -14,6 +18,9 @@ import { LEAD_STATUSES } from "@/lib/leadOptions";
 //   amount (paise), currency: "INR",
 //   razorpayOrderId, razorpayPaymentId, paidAt,
 //   status: "New Request",
+//   customerType: "new" | "returning"   (old leads have none = "new"),
+//   startMode: "trial" | "direct" | null  (main packages only, see setLeadCustomerType),
+//   enrollmentId: string | null          (set once a main-package enrollment exists),
 //   assignedTo: userId | null, assignedToName: string | null,
 //   nextFollowUpAt: Date | null,
 //   isDuplicate, duplicateOfLeadId,
@@ -68,6 +75,9 @@ export async function createLead(data) {
         leadId,
         ...data,
         status: "New Request",
+        customerType: "new",
+        startMode: null,
+        enrollmentId: null,
         assignedTo: null,
         assignedToName: null,
         nextFollowUpAt: null,
@@ -149,7 +159,16 @@ export async function getLeadStats() {
   const db = await getDb();
   const col = db.collection("leads");
 
-  const [total, newLeads, followUpsDue, pendingDemos, confirmedDemos] =
+  const [
+    total,
+    newLeads,
+    followUpsDue,
+    pendingDemos,
+    confirmedDemos,
+    awaitingFeedback,
+    trainerChange,
+    refundReview,
+  ] =
     await Promise.all([
       col.countDocuments({ ...VISIBLE }),
       col.countDocuments({ ...VISIBLE, status: "New Request" }),
@@ -163,9 +182,21 @@ export async function getLeadStats() {
         status: { $in: ["Demo Pending", "Pending Payment"] },
       }),
       col.countDocuments({ ...VISIBLE, status: "Demo Confirmed" }),
+      col.countDocuments({ ...VISIBLE, status: "Awaiting Feedback" }),
+      col.countDocuments({ ...VISIBLE, status: "Trainer Change" }),
+      col.countDocuments({ ...VISIBLE, status: "Refund Review" }),
     ]);
 
-  return { total, newLeads, followUpsDue, pendingDemos, confirmedDemos };
+  return {
+    total,
+    newLeads,
+    followUpsDue,
+    pendingDemos,
+    confirmedDemos,
+    awaitingFeedback,
+    trainerChange,
+    refundReview,
+  };
 }
 
 // status can be a pipeline status, or "due" for follow-ups due today or overdue
@@ -203,6 +234,12 @@ export async function getLeadByLeadId(leadId) {
 
 export async function updateLeadStatus(leadId, status, by) {
   if (!LEAD_STATUSES.includes(status)) throw new Error("Invalid status");
+
+  // Financial / enrollment statuses are set by the enrollment flow only.
+  if (SYSTEM_LEAD_STATUSES.includes(status)) {
+    throw new Error("Invalid status");
+  }
+
   const db = await getDb();
   const now = new Date();
 
@@ -215,6 +252,97 @@ export async function updateLeadStatus(leadId, status, by) {
     { returnDocument: "after" }
   );
   return plain(result);
+}
+
+// Used by the enrollment flow (not by the status dropdown). Allows every status,
+// including the system-only ones, and records which enrollment caused the change.
+export async function setLeadStatusSystem(
+  leadId,
+  status,
+  by,
+  { action = "", enrollmentId = "", bookingId = "" } = {}
+) {
+  if (!LEAD_STATUSES.includes(status)) throw new Error("Invalid status");
+
+  const db = await getDb();
+  const now = new Date();
+
+  const entry = { status, at: now, by: by || "system" };
+  if (action) entry.action = action;
+  if (enrollmentId) entry.enrollmentId = enrollmentId;
+  if (bookingId) entry.bookingId = bookingId;
+
+  const result = await db.collection("leads").findOneAndUpdate(
+    { leadId },
+    {
+      $set: { status, updatedAt: now },
+      $push: { history: entry },
+    },
+    { returnDocument: "after" }
+  );
+  return plain(result);
+}
+
+// Sales marks the customer as new (trial first) or returning (starts directly).
+// Only allowed before the enrollment exists. For demo packages the choice is stored
+// but startMode stays null, because only main packages have a trial.
+export async function setLeadCustomerType(leadId, customerType, by, byName) {
+  if (!CUSTOMER_TYPES.includes(customerType)) {
+    throw new Error("Invalid customer type");
+  }
+
+  const db = await getDb();
+  const lead = await db.collection("leads").findOne({ leadId });
+
+  if (!lead) return null;
+
+  if (lead.enrollmentId) {
+    throw new Error("ENROLLMENT_EXISTS");
+  }
+
+  const startMode =
+    lead.packageType === "main"
+      ? customerType === "returning"
+        ? "direct"
+        : "trial"
+      : null;
+
+  const now = new Date();
+
+  const result = await db.collection("leads").findOneAndUpdate(
+    // enrollmentId null also matches old leads that have no such field
+    { leadId, enrollmentId: null },
+    {
+      $set: { customerType, startMode, updatedAt: now },
+      $push: {
+        callNotes: {
+          text:
+            customerType === "returning"
+              ? "Marked as a returning customer (package starts directly)."
+              : "Marked as a new customer (trial with trainers first).",
+          by,
+          byName: byName || "Sales",
+          at: now,
+        },
+      },
+    },
+    { returnDocument: "after" }
+  );
+
+  if (!result) throw new Error("ENROLLMENT_EXISTS");
+
+  return plain(result);
+}
+
+export async function linkEnrollmentToLead(leadId, enrollmentId, startMode) {
+  const db = await getDb();
+
+  const result = await db.collection("leads").updateOne(
+    { leadId },
+    { $set: { enrollmentId, startMode, updatedAt: new Date() } }
+  );
+
+  return result.matchedCount > 0;
 }
 
 export async function addLeadNote(leadId, text, by, byName) {

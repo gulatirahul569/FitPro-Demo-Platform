@@ -1,38 +1,41 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getDb } from "@/lib/db";
+import { isSlotClashError } from "@/lib/models/demoBooking";
+import { syncAfterBookingChange } from "@/lib/models/pipelineSync";
+
+// The lead pipeline status is not set here: syncAfterBookingChange() works it out from
+// the booking's kind (demo or intro) and its new status, so every route agrees.
+const WAITING = ["Waiting for Trainer", "Waiting for Customer", "Pending Payment"];
 
 const ALLOWED_ACTIONS = {
   accept: {
     bookingStatus: "Confirmed",
-    leadStatus: "Demo Confirmed",
-    allowedFrom: [
-      "Waiting for Trainer",
-      "Waiting for Customer",
-      "Pending Payment",
-    ],
+    allowedFrom: WAITING,
   },
 
   decline: {
     bookingStatus: "Declined by Trainer",
-    leadStatus: "Availability Check",
-    allowedFrom: [
-      "Waiting for Trainer",
-      "Waiting for Customer",
-      "Pending Payment",
-    ],
+    allowedFrom: WAITING,
   },
 
   reschedule: {
     bookingStatus: "Rescheduled",
-    leadStatus: "Availability Check",
-    allowedFrom: [
-      "Waiting for Trainer",
-      "Waiting for Customer",
-      "Pending Payment",
-      "Confirmed",
-      "Rescheduled",
-    ],
+    allowedFrom: [...WAITING, "Confirmed", "Rescheduled"],
+  },
+
+  // The session happened.
+  complete: {
+    bookingStatus: "Completed",
+    allowedFrom: ["Confirmed"],
+    requiresStarted: true,
+  },
+
+  // The customer was not there.
+  "no-show": {
+    bookingStatus: "No Show",
+    allowedFrom: ["Confirmed"],
+    requiresStarted: true,
   },
 };
 
@@ -143,6 +146,24 @@ export async function PATCH(request, { params }) {
 
     const now = new Date();
 
+    const bookedSlot = parseSlot(booking.date, booking.time);
+
+    // Cannot accept a session whose time has already passed.
+    if (body.action === "accept" && bookedSlot && bookedSlot.getTime() <= now.getTime()) {
+      return errorResponse(
+        "This session time has already passed. Ask Sales to arrange a new time.",
+        409
+      );
+    }
+
+    // Cannot mark a session completed / no-show before it has started.
+    if (action.requiresStarted && bookedSlot && bookedSlot.getTime() > now.getTime()) {
+      return errorResponse(
+        "This session has not started yet, so it cannot be marked as done.",
+        409
+      );
+    }
+
     const updateData = {
       status: action.bookingStatus,
       trainerResponseAt: now,
@@ -246,50 +267,28 @@ export async function PATCH(request, { params }) {
       );
     }
 
-    // Booking and lead updates are separate writes.
-    let warning = "";
-
-    if (booking.leadId) {
-      try {
-        const leadResult = await db.collection("leads").updateOne(
-          { leadId: booking.leadId },
-          {
-            $set: {
-              status: action.leadStatus,
-              updatedAt: now,
-            },
-            $push: {
-              history: {
-                status: action.leadStatus,
-                bookingId: id,
-                action: body.action,
-                at: now,
-                by: user.name || user.id,
-              },
-            },
-          }
-        );
-
-        if (!leadResult.matchedCount) {
-          warning =
-            "Booking updated, but the related lead was not found.";
-        }
-      } catch (error) {
-        console.error("Trainer booking lead sync failed:", {
-          bookingId: id,
-          error,
-        });
-
-        warning =
-          "Booking updated, but the lead status could not be synced. Please inform Sales.";
-      }
-    }
+    // Booking, lead and package updates are separate writes, so a failure in the
+    // follow-up steps comes back as a warning for a change that already happened.
+    const warning = await syncAfterBookingChange({
+      booking: result,
+      previousStatus: booking.status,
+      by: user.id,
+      byName: user.name,
+    });
 
     return NextResponse.json({
       booking: JSON.parse(JSON.stringify(result)),
       warning,
     });
   } catch (error) {
+    // Two bookings tried to take the same trainer slot at the same moment.
+    if (isSlotClashError(error)) {
+      return errorResponse(
+        "You already have a confirmed demo at this time.",
+        409
+      );
+    }
+
     console.error("Trainer demo booking update failed:", error);
 
     return errorResponse(

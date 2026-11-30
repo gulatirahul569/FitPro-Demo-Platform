@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --experimental-default-type=module --test src/lib/__tests__/enrollmentRules.test.mjs src/lib/__tests__/pipelineRules.test.mjs",
+    "test:integration": "node --experimental-default-type=module --import ./tests/integration/register.mjs --test tests/integration/flow.test.mjs tests/integration/flow2.test.mjs tests/integration/flow3.test.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.2",

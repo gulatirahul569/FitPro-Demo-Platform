@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Clock, Loader2, X } from "lucide-react";
+import { Check, CheckCheck, Clock, Loader2, UserX, X } from "lucide-react";
 
 export default function DemoBookingActions({ booking }) {
   const router = useRouter();
@@ -24,6 +24,14 @@ export default function DemoBookingActions({ booking }) {
   canAcceptOrDecline ||
   booking.status === "Confirmed" ||
   booking.status === "Rescheduled";
+
+  // The session time has passed, so it can be marked as done or as a no-show.
+  // Read once when the card first appears; the server checks again on save.
+  const [sessionStarted] = useState(
+    () => new Date(`${booking.date}T${booking.time}:00+05:30`).getTime() <= Date.now()
+  );
+
+  const canFinish = booking.status === "Confirmed" && sessionStarted;
 
   async function respond(action, extra = {}) {
     if (busy) return;
@@ -54,6 +62,10 @@ export default function DemoBookingActions({ booking }) {
       setShowReschedule(false);
       setDate("");
       setTime("");
+
+      // The change worked; a warning means a follow-up step needs a look.
+      if (data.warning) setError(data.warning);
+
       router.refresh();
     } catch {
       setError(
@@ -71,6 +83,38 @@ export default function DemoBookingActions({ booking }) {
     <div className="mt-4 border-t border-gray-100 pt-4">
       {!showReschedule ? (
         <div className="flex flex-col gap-2 sm:flex-row">
+          {canFinish && (
+            <>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => respond("complete")}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {pendingAction === "complete" ? (
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <CheckCheck size={16} aria-hidden="true" />
+                )}
+                {pendingAction === "complete" ? "Saving..." : "Mark completed"}
+              </button>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => respond("no-show")}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-semibold text-gray-700 transition-colors hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {pendingAction === "no-show" ? (
+                  <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <UserX size={16} aria-hidden="true" />
+                )}
+                {pendingAction === "no-show" ? "Saving..." : "Customer did not show"}
+              </button>
+            </>
+          )}
+
           {canAcceptOrDecline && (
             <button
               type="button"

@@ -6,6 +6,9 @@ import {
   BellRing,
   Clock,
   CalendarCheck,
+  MessageSquareMore,
+  Repeat,
+  Undo2,
 } from "lucide-react";
 import { requireSales } from "@/lib/salesAuth";
 import { getLeadStats, listLeads } from "@/lib/models/lead";
@@ -53,6 +56,27 @@ export default async function SalesDashboardPage() {
       icon: CalendarCheck,
       color: "text-green-600",
       href: "/sales/demo-bookings?status=Confirmed",
+    },
+    {
+      label: "Awaiting Feedback",
+      value: stats.awaitingFeedback,
+      icon: MessageSquareMore,
+      color: "text-fuchsia-600",
+      href: "/sales/leads?status=Awaiting Feedback",
+    },
+    {
+      label: "Needs New Trainer",
+      value: stats.trainerChange,
+      icon: Repeat,
+      color: "text-rose-500",
+      href: "/sales/leads?status=Trainer Change",
+    },
+    {
+      label: "Refund Review",
+      value: stats.refundReview,
+      icon: Undo2,
+      color: "text-red-600",
+      href: "/sales/leads?status=Refund Review",
     },
   ];
 

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { FEATURES } from "@/lib/features";
 import { auth } from "../../../auth";
 import {
   createBooking,
@@ -9,6 +10,10 @@ import {
 import { getTrainerProfile } from "@/lib/models/trainerProfile";
 
 export async function POST(request) {
+  if (!FEATURES.directBooking) {
+    return NextResponse.json({ error: "Not available." }, { status: 404 });
+  }
+
   const session = await auth();
 
   if (!session?.user) {
@@ -53,6 +58,10 @@ export async function POST(request) {
 }
 
 export async function GET() {
+  if (!FEATURES.directBooking) {
+    return NextResponse.json({ error: "Not available." }, { status: 404 });
+  }
+
   const session = await auth();
 
   if (!session?.user) {
@@ -70,6 +79,10 @@ export async function GET() {
 }   
 
 export async function PATCH(request) {
+  if (!FEATURES.directBooking) {
+    return NextResponse.json({ error: "Not available." }, { status: 404 });
+  }
+
   const session = await auth();
 
   if (!session?.user) {

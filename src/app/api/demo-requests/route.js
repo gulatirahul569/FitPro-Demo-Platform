@@ -4,6 +4,13 @@ import { getPackageBySlug } from "@/lib/models/package";
 import { FITNESS_GOALS } from "@/lib/leadOptions";
 import { validateSlots } from "@/lib/validateSlots";
 import { razorpay } from "@/lib/razorpay";
+import {
+  getCountry,
+  isValidPhone,
+  normalizePhone,
+  phoneError,
+  toE164,
+} from "@/lib/phone";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -15,13 +22,6 @@ const clean = (value, max) =>
 const cleanTag = (value) =>
   clean(value, 60).toLowerCase().replace(/[^a-z0-9_\-. ]/g, "") || "";
 
-function normalizePhone(raw) {
-  let digits = String(raw || "").replace(/\D/g, "");
-  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
-  if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
-  return digits;
-}
-
 export async function POST(request) {
   try {
     const body = await request.json();
@@ -32,19 +32,24 @@ export async function POST(request) {
     }
 
     const name = clean(body.name, 100);
-    const phone = normalizePhone(body.phone);
     const email = clean(body.email, 150).toLowerCase();
     const address = clean(body.address, 300);
     const goal = clean(body.goal, 60);
     const notes = clean(body.notes, 500);
     const packageSlug = clean(body.packageSlug, 80);
 
+    // Phone: country comes from the client, but the rules are enforced here.
+    // Unknown or missing country falls back to India.
+    const phoneCountry = getCountry(clean(body.phoneCountry, 4)).iso;
+    const phone = normalizePhone(body.phone, phoneCountry); // national digits
+    const phoneE164 = toE164(body.phone, phoneCountry); // e.g. +919876543210
+
     if (name.length < 2) {
       return NextResponse.json({ error: "Please enter your full name." }, { status: 400 });
     }
-    if (!/^[6-9]\d{9}$/.test(phone)) {
+    if (!isValidPhone(body.phone, phoneCountry)) {
       return NextResponse.json(
-        { error: "Please enter a valid 10-digit mobile number." },
+        { error: phoneError(body.phone, phoneCountry) || "Please enter a valid mobile number." },
         { status: 400 }
       );
     }
@@ -117,6 +122,8 @@ export async function POST(request) {
     const { leadId } = await createLead({
       name,
       phone,
+      phoneE164,
+      phoneCountry,
       email,
       address,
       pinCode: pinMatch ? pinMatch[0] : "",

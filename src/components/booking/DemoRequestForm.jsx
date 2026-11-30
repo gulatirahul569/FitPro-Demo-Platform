@@ -8,13 +8,20 @@ import {
   Dumbbell,
   Mail,
   MapPin,
-  Phone,
   User,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { FITNESS_GOALS } from "@/lib/leadOptions";
 import { formatPrice } from "@/lib/packages";
 import { validateSlots } from "@/lib/validateSlots";
+import PhoneInput from "@/components/PhoneInput";
+import {
+  DEFAULT_COUNTRY,
+  getCountry,
+  normalizePhone,
+  phoneError,
+  toE164,
+} from "@/lib/phone";
 
 // Light theme to match the rest of the site (page bg #e6e8f2, white cards, slate-900 accents).
 // Mobile-first sizing (below lg); lg: values match the original desktop design.
@@ -35,14 +42,8 @@ const SLOT_LABELS = ["First choice *", "Second choice", "Third choice"];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Same rules as /api/demo-requests, so people see problems before submitting.
-function normalizePhone(raw) {
-  let digits = String(raw || "").replace(/\D/g, "");
-  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
-  if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
-  return digits;
-}
-
+// Same rules as /api/demo-requests (both use @/lib/phone),
+// so people see problems before submitting.
 function validateDetails(form) {
   const errors = {};
 
@@ -50,10 +51,8 @@ function validateDetails(form) {
   if (!name) errors.name = "Full name is required.";
   else if (name.length < 2) errors.name = "Please enter your full name.";
 
-  const rawPhone = form.phone.trim();
-  if (!rawPhone) errors.phone = "Phone number is required.";
-  else if (!/^[6-9]\d{9}$/.test(normalizePhone(rawPhone)))
-    errors.phone = "Enter a valid 10-digit mobile number.";
+  const phoneMsg = phoneError(form.phone, form.phoneCountry);
+  if (phoneMsg) errors.phone = phoneMsg;
 
   const email = form.email.trim();
   if (!email) errors.email = "Email address is required.";
@@ -126,6 +125,7 @@ export default function DemoRequestForm({
   const [form, setForm] = useState({
     name: "",
     phone: "",
+    phoneCountry: DEFAULT_COUNTRY,
     email: "",
     address: "",
     goal: "",
@@ -156,6 +156,21 @@ export default function DemoRequestForm({
       if (!current[key]) return current;
       const next = { ...current };
       delete next[key];
+      return next;
+    });
+  };
+
+  // Changing country also trims an already-typed number to the new limit.
+  const setPhoneCountry = (iso) => {
+    setForm((current) => ({
+      ...current,
+      phoneCountry: iso,
+      phone: current.phone.slice(0, getCountry(iso).max),
+    }));
+    setFieldErrors((current) => {
+      if (!current.phone) return current;
+      const next = { ...current };
+      delete next.phone;
       return next;
     });
   };
@@ -197,7 +212,15 @@ export default function DemoRequestForm({
       const res = await fetch("/api/demo-requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, slots, source, medium, campaign }),
+        body: JSON.stringify({
+          ...form,
+          phone: normalizePhone(form.phone, form.phoneCountry), // national digits
+          phoneCountry: form.phoneCountry,
+          slots,
+          source,
+          medium,
+          campaign,
+        }),
       });
       const data = await res.json();
 
@@ -228,7 +251,7 @@ export default function DemoRequestForm({
         prefill: {
           name: form.name.trim(),
           email: form.email.trim(),
-          contact: normalizePhone(form.phone),
+          contact: toE164(form.phone, form.phoneCountry),
         },
         theme: { color: "#0f172a" },
         handler: async (response) => {
@@ -392,23 +415,14 @@ export default function DemoRequestForm({
                   <label htmlFor="field-phone" className={labelClass}>
                     Phone number *
                   </label>
-                  <div className="relative">
-                    <Phone
-                      size={17}
-                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                    />
-                    <input
-                      id="field-phone"
-                      className={iconInputClass(Boolean(fieldErrors.phone))}
-                      aria-invalid={Boolean(fieldErrors.phone)}
-                      type="tel"
-                      inputMode="numeric"
-                      placeholder="Your phone number"
-                      autoComplete="tel"
-                      value={form.phone}
-                      onChange={setField("phone")}
-                    />
-                  </div>
+                  <PhoneInput
+                    id="field-phone"
+                    country={form.phoneCountry}
+                    value={form.phone}
+                    onChange={setField("phone")}
+                    onCountryChange={setPhoneCountry}
+                    hasError={Boolean(fieldErrors.phone)}
+                  />
                   <FieldError message={fieldErrors.phone} />
                 </div>
                 <div>

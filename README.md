@@ -1,246 +1,98 @@
-# 💪 FitPro — Personal Training Platform
+# FitPro — Personal Training Platform
 
-**Transform your body. Transform your life.**
+FitPro sells at-home personal training. A customer pays online for a **demo session** or a **main package**; the FitPro sales team then arranges a trainer and a time. This repository is the website plus the internal tools (sales, trainer, admin).
 
-FitPro is a personal fitness platform designed to connect customers with personal trainers for goal-oriented fitness training at home. Users can explore fitness packages, book demo sessions, and coordinate training schedules with the FitPro team.
+Live: https://fit-pro-demo-platform.vercel.app/
 
-🌐 **Live Website:** [https://fit-pro-demo-platform.vercel.app/](https://fit-pro-demo-platform.vercel.app/)
+## Stack
 
----
+Next.js (App Router, JavaScript) · React · Tailwind CSS · MongoDB · Auth.js (credentials and Google) · Razorpay · Vercel Blob · Resend (optional email)
 
-## ✨ Features
+## How a customer moves through the system
 
-### 👤 For Customers
+All sessions are booked through the demo form. Customers do **not** book trainers directly yet (feature flag `directBooking` in `src/lib/features.js`, off).
 
-- **Demo Packages:** Explore affordable demo sessions before committing to a main training package.
-- **Main Packages:** Browse structured fitness programs designed around specific fitness goals.
-- **Book a Demo:** Submit a demo booking request with contact details and location information.
-- **Trainer Matching:** Support trainer matching based on customer location, requirements, and availability.
-- **Flexible Scheduling:** Coordinate suitable demo session timings with the FitPro team.
-- **Personalized Training:** Find training options for weight loss, muscle building, yoga, mobility, and general fitness.
-- **Secure Authentication:** Register and log in to access authorized platform features.
+**Demo package**
 
-### 🏋️ For Trainers
+1. Customer fills the form at `/book-demo` and pays (Razorpay). A **lead** is created; it becomes visible to sales only after payment is confirmed.
+2. Sales creates a **demo booking** with a trainer and a time.
+3. The trainer accepts, declines or proposes another time. Sales approves a new time after the customer agrees.
+4. The session happens and is marked **Completed**.
 
-- **Become a Trainer:** Apply to join the FitPro platform.
-- **Professional Profiles:** Showcase fitness expertise, qualifications, and experience.
-- **Client Opportunities:** Connect with potential customers through the FitPro team.
-- **Personalized Programs:** Support fitness programs tailored to individual goals.
+**Main package**
 
-### 🧑‍💼 For Administrators and the FitPro Team
+1. Customer pays from the form. Sales opens the lead and chooses:
+   - **New customer** → trial first. The customer tries a trainer in an intro session. If not happy, up to **3 trainers** can be tried. If all are rejected, the package goes to **Refund Review**.
+   - **Returning customer** → the package starts directly.
+2. When the customer approves a trainer, the package becomes **Active** and regular sessions are scheduled with that trainer.
+3. Admin handles **Refund Review**: refund the customer (amount decided by admin, sent through Razorpay) or give another trainer attempt.
 
-- **Booking Coordination:** Manage demo booking requests and scheduling.
-- **Trainer Coordination:** Help match trainers with customer requirements.
-- **Customer Management:** Organize customer information and booking details.
-- **Role-Based Access:** Provide authorized features for different user roles.
+The lead status, trainer attempts and package sessions are kept in step automatically from every screen (`src/lib/pipelineRules.js`, `src/lib/models/pipelineSync.js`).
 
----
+## Roles
 
-## 📦 Fitness Packages
+| Role | Area | Does |
+|---|---|---|
+| user | `/user` | Profile, settings |
+| sales | `/sales` | Leads, demo bookings, packages, trainer rotation |
+| trainer | `/trainer` | Accept/decline/reschedule sessions, mark completed, profile, videos |
+| admin | `/admin` | Packages, trainers, applications, bookings, customer packages, payments, refunds |
+| gym-owner | `/gym-owner` | Behind a feature flag |
 
-FitPro separates demo sessions from main training programs, allowing customers to try the service before committing to a longer-term package.
+## Where the logic lives
 
-| Package | Details | Price |
-|---|---|---:|
-| Demo Yoga | 1 session | ₹399 |
-| Main Yoga Package | 8 sessions | ₹10,000 |
-
-### Main Yoga Package Includes
-
-- A dedicated personal trainer
-- Nutritionist support for diet planning
-- A personal dashboard for reports and progress tracking
-
-*Package prices, inclusions, and availability are subject to the current offerings displayed on the website.*
-
----
-
-## 🔄 How It Works
-
-1. **Explore Packages:** Browse demo and main fitness packages.
-2. **Submit a Demo Request:** Provide contact information, address, and fitness requirements.
-3. **Coordinate Availability:** The FitPro team contacts the customer to discuss suitable time slots and trainer availability.
-4. **Confirm the Session:** Finalize the schedule and any applicable demo payment.
-5. **Begin Training:** Attend the demo session and explore a suitable main training program.
-
----
-
-## 🛠️ Tech Stack
-
-| Category | Technology |
+| What | File |
 |---|---|
-| Framework | [Next.js 16](https://nextjs.org/) — App Router |
-| UI Library | [React 19](https://react.dev/) |
-| Styling | [Tailwind CSS 4](https://tailwindcss.com/) |
-| Animation | [Framer Motion](https://www.framer.com/motion/) |
-| Icons | [Lucide React](https://lucide.dev/) |
-| Authentication | [Auth.js (NextAuth.js v5)](https://authjs.dev/) |
-| Password Hashing | [bcryptjs](https://github.com/dcodeIO/bcrypt.js) |
-| Database | [MongoDB](https://www.mongodb.com/) |
-| ODM | [Mongoose](https://mongoosejs.com/) |
-| File Storage | [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) |
-| Linting | ESLint 9 |
-| Deployment | [Vercel](https://vercel.com/) |
+| Lead statuses and options | `src/lib/leadOptions.js` |
+| Trainer rotation, refund and session rules (pure, tested) | `src/lib/enrollmentRules.js` |
+| Booking status → lead status rules (pure, tested) | `src/lib/pipelineRules.js` |
+| Package enrollments (database layer) | `src/lib/models/enrollment.js` |
+| Scheduling intro and package sessions | `src/lib/models/enrollmentSessions.js` |
+| Keeping lead, attempt and sessions in step | `src/lib/models/pipelineSync.js` |
+| Demo bookings and double-booking protection | `src/lib/models/demoBooking.js` |
+| Revenue (from real payments) | `src/lib/models/revenue.js` |
+| Email and bell notifications | `src/lib/notifications.js`, `src/lib/models/notification.js` (who gets what: `docs/NOTIFICATIONS.md`) |
 
----
+Money rules: payment lives **only on the lead** (`amount` in paise). Bookings never carry package money, so a package is never counted once per session. Revenue and refunds are read from leads and enrollments.
 
-## 🚀 Getting Started
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/) 20 or later
-- [MongoDB Atlas](https://www.mongodb.com/atlas) or a local MongoDB instance
-- A [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) store if required for file uploads
-- Git and npm
-
-### Installation
+## Getting started
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/gulatirahul569/FitPro-Demo-Platform.git
-
-# 2. Navigate into the project
-cd FitPro-Demo-Platform
-
-# 3. Install dependencies
 npm install
-```
-
-### Environment Variables
-
-Create a `.env.local` file in the project root.
-
-```env
-# MongoDB connection string
-MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/<database>
-
-# Auth.js secret
-AUTH_SECRET=your-random-secret
-
-# Vercel Blob token (only if used)
-BLOB_READ_WRITE_TOKEN=your-blob-token
-```
-
-Generate an authentication secret using:
-
-```bash
-npx auth secret
-```
-
-**Important:** Use the exact environment variable names referenced in your application code. Additional variables may be required for authentication providers, email services, or payment integrations.
-
-Never commit `.env.local`, database credentials, authentication secrets, or storage tokens to GitHub.
-
-### Run the Development Server
-
-```bash
+cp .env.example .env.local    # fill in the values
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Environment variables are listed in `.env.example`. Email is optional; without `RESEND_API_KEY` messages are only logged.
 
----
+## Tests
 
-## 📜 Available Scripts
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the development server |
-| `npm run build` | Create a production build |
-| `npm run start` | Run the production server |
-| `npm run lint` | Run ESLint checks |
-
-*Available scripts depend on the commands defined in `package.json`.*
-
----
-
-## 📁 Project Structure
-
-```text
-FitPro-Demo-Platform/
-├── public/                 # Static assets
-├── src/
-│   ├── app/                # Application routes and pages
-│   ├── components/         # Reusable UI components
-│   ├── lib/                # Utilities and configuration
-│   └── ...                 # Models, services, and supporting code
-├── eslint.config.mjs       # ESLint configuration
-├── jsconfig.json           # Path aliases
-├── next.config.mjs         # Next.js configuration
-├── postcss.config.mjs      # Tailwind CSS configuration
-├── package.json            # Dependencies and scripts
-└── README.md
+```bash
+npm test                  # rules: trainer rotation, refunds, booking → lead status
+npm run test:integration  # full flows against an in-memory database stand-in
 ```
 
-*The exact directory structure may vary depending on the current repository.*
+The integration tests run the real model code against a small in-memory stand-in for MongoDB, so they check the logic and wiring but are **not** a replacement for trying the flows once on a real test database.
 
----
+## Deploying
 
-## ☁️ Deployment
+1. Before the first deploy with the double-booking protection, check that `demoBookings` has no duplicate confirmed slots (the unique index cannot be created otherwise, and the app logs a message):
 
-FitPro is deployed on Vercel.
-
-To deploy your own instance:
-
-1. Push the repository to GitHub.
-2. Import the repository into [Vercel](https://vercel.com/new).
-3. Configure environment variables under **Project Settings → Environment Variables**.
-4. Ensure your MongoDB database accepts connections from the application environment.
-5. Deploy and verify authentication, packages, and demo booking functionality.
-
-### Live Project
-
-🌐 [https://fit-pro-demo-platform.vercel.app/](https://fit-pro-demo-platform.vercel.app/)
-
----
-
-## 🗺️ Roadmap
-
-- [ ] Automated trainer availability and location-based matching
-- [ ] Improved demo booking and scheduling workflow
-- [ ] Integrated payments for demo sessions and main packages
-- [ ] Customer progress tracking and fitness reports
-- [ ] Nutritionist support and personalized diet plans
-- [ ] Trainer and customer management improvements
-- [ ] Verified customer reviews and ratings
-- [ ] Booking notifications and email automation
-
----
-
-## 🤝 Contributing
-
-Contributions, bug reports, and feature requests are welcome.
-
-1. Fork the repository.
-2. Create a feature branch:
-
-   ```bash
-   git checkout -b feature/your-feature
+   ```js
+   db.demoBookings.aggregate([
+     { $match: { status: { $in: ["Confirmed", "Completed"] } } },
+     { $group: { _id: { trainerId: "$trainerId", date: "$date", time: "$time", status: "$status" }, n: { $sum: 1 }, ids: { $push: "$bookingId" } } },
+     { $match: { n: { $gt: 1 } } }
+   ])
    ```
 
-3. Commit your changes:
+2. Set the environment variables, including the Razorpay webhook secret.
+3. Walk through `docs/QA-CHECKLIST.md` on a test database with Razorpay in test mode.
 
-   ```bash
-   git commit -m "Add your feature"
-   ```
+## Still to do
 
-4. Push your branch:
-
-   ```bash
-   git push origin feature/your-feature
-   ```
-
-5. Open a Pull Request.
-
----
-
-## 👨‍💻 Author
-
-**Rahul Gulati**
-
-- GitHub: [@gulatirahul569](https://github.com/gulatirahul569)
-- Live Project: [FitPro Demo Platform](https://fit-pro-demo-platform.vercel.app/)
-
----
-
-*FitPro — Your fitness goals, our commitment.*
+- Customer-facing status page. Reminders before sessions, and WhatsApp or push notifications (today: email, the bell for staff, and a prefilled WhatsApp link for sales).
+- Refund policy rules (today the admin enters the amount).
+- Trainer payouts (the trainer earnings page shows session counts only).
+- Direct booking by customers (`directBooking` flag) in a later phase.
+- Real contact details on the terms, privacy and cookies pages.

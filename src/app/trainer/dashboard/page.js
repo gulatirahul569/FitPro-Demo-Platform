@@ -1,16 +1,13 @@
 import { auth } from "../../../auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import {
-  getBookingsByTrainer,
-  getUniqueClientsForTrainer,
-} from "@/lib/models/booking";
-import { getTrainerProfile } from "@/lib/models/trainerProfile";
+import { listEnrollmentsByTrainer } from "@/lib/models/enrollment";
 import {
   getReviewsByTrainer,
   getTrainerRatingSummary,
 } from "@/lib/models/review";
 import { getDb } from "@/lib/db";
+import { parseSlotIST } from "@/lib/pipelineRules";
 import StarRating from "@/components/ui/StarRating";
 import {
   Users,
@@ -35,71 +32,63 @@ export default async function TrainerDashboardPage() {
   const firstName = session.user.name?.split(" ")[0];
   const db = await getDb();
 
-  const [
-    allBookings,
-    clients,
-    profile,
-    allReviews,
-    ratingSummary,
-    demoBookings,
-  ] = await Promise.all([
-    getBookingsByTrainer(session.user.id),
-    getUniqueClientsForTrainer(session.user.id),
-    getTrainerProfile(session.user.id),
-    getReviewsByTrainer(session.user.id),
-    getTrainerRatingSummary(session.user.id),
-    db
-      .collection("demoBookings")
-      .find({ trainerId: session.user.id })
-      .sort({ date: 1, time: 1 })
-      .limit(5)
-      .toArray(),
-  ]);
+  const FINAL = ["Completed", "Cancelled", "No Show", "Declined by Trainer"];
+  const WAITING = ["Waiting for Trainer", "Waiting for Customer", "Pending Payment"];
 
-  const recentBookings = allBookings.slice(0, 3).map((b) => ({
-    client: b.userName,
-    type: b.type === "demo" ? "Free Demo Session" : "Paid Session",
-    time: `${b.date}, ${b.time}`,
-    status: b.status,
-  }));
+  const [enrollments, myBookings, allReviews, ratingSummary, demoBookings] =
+    await Promise.all([
+      listEnrollmentsByTrainer(session.user.id, ["Active"]),
+      db
+        .collection("demoBookings")
+        .find({ trainerId: session.user.id })
+        .project({ status: 1, date: 1, time: 1 })
+        .toArray(),
+      getReviewsByTrainer(session.user.id),
+      getTrainerRatingSummary(session.user.id),
+      // The sessions that still need attention, soonest first.
+      db
+        .collection("demoBookings")
+        .find({ trainerId: session.user.id, status: { $nin: FINAL } })
+        .sort({ date: 1, time: 1 })
+        .limit(5)
+        .toArray(),
+    ]);
 
-  const upcomingCount = allBookings.filter(
-    (b) => b.status === "pending" || b.status === "confirmed"
-  ).length;
+  const nowMs = new Date().getTime();
 
-  const completedSessions = allBookings.filter(
-    (b) => b.status === "completed" && b.type === "session"
-  ).length;
+  const needsResponse = myBookings.filter((b) => WAITING.includes(b.status)).length;
 
-  const estimatedEarnings =
-    completedSessions * (Number(profile?.price) || 0);
+  const upcomingCount = myBookings.filter((b) => {
+    if (b.status !== "Confirmed") return false;
+    const slot = parseSlotIST(b.date, b.time);
+    return slot && slot.getTime() > nowMs;
+  }).length;
+
+  const completedSessions = myBookings.filter((b) => b.status === "Completed").length;
 
   const stats = [
     {
-      label: "Total Clients",
-      value: clients.length,
+      label: "Active Clients",
+      value: enrollments.length,
       icon: Users,
       iconColor: "text-blue-600",
-      change: `${clients.length} unique client${
-        clients.length !== 1 ? "s" : ""
+      change: `${enrollments.length} running package${
+        enrollments.length !== 1 ? "s" : ""
       }`,
+    },
+    {
+      label: "Needs Your Response",
+      value: needsResponse,
+      icon: Clock,
+      iconColor: "text-orange-500",
+      change: needsResponse > 0 ? "Accept, decline or reschedule" : "All caught up",
     },
     {
       label: "Upcoming Sessions",
       value: upcomingCount,
       icon: Calendar,
       iconColor: "text-purple-600",
-      change:
-        upcomingCount > 0 ? "Pending or confirmed" : "None scheduled",
-    },
-    {
-      label: "This Month's Earnings",
-      value: `₹${estimatedEarnings.toLocaleString("en-IN")}`,
-      icon: Wallet,
-      iconColor: "text-green-600",
-      change: `${completedSessions} completed session${
-        completedSessions !== 1 ? "s" : ""
-      }`,
+      change: `${completedSessions} completed so far`,
     },
     {
       label: "Average Rating",
@@ -204,56 +193,46 @@ export default async function TrainerDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Recent bookings */}
+        {/* Active packages */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 lg:col-span-2">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-black">
-              Recent Bookings
+              Active Packages
             </h2>
 
             <Link
-              href="/trainer/bookings"
+              href="/trainer/clients"
               className="flex items-center gap-1 text-sm font-medium text-gray-500 transition-colors hover:text-black"
             >
               View all <ArrowRight size={14} />
             </Link>
           </div>
 
-          {recentBookings.length === 0 ? (
+          {enrollments.length === 0 ? (
             <p className="py-8 text-center text-sm text-gray-400">
-              No bookings yet.
+              No active packages yet.
             </p>
           ) : (
             <div className="flex flex-col divide-y divide-gray-100">
-              {recentBookings.map((booking, i) => (
+              {enrollments.slice(0, 4).map((enrollment) => (
                 <div
-                  key={i}
+                  key={enrollment.enrollmentId}
                   className="flex items-center justify-between py-3"
                 >
                   <div>
                     <p className="text-sm font-medium text-black">
-                      {booking.client}
+                      {enrollment.customerName}
                     </p>
 
-                    <p className="text-xs text-gray-500">{booking.type}</p>
+                    <p className="text-xs text-gray-500">
+                      {enrollment.packageName}
+                    </p>
                   </div>
 
-                  <div className="text-right">
-                    <p className="text-sm text-gray-700">{booking.time}</p>
-
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                        booking.status === "confirmed" ||
-                        booking.status === "completed"
-                          ? "bg-green-50 text-green-700"
-                          : booking.status === "cancelled"
-                          ? "bg-gray-100 text-gray-500"
-                          : "bg-yellow-50 text-yellow-700"
-                      }`}
-                    >
-                      {booking.status}
-                    </span>
-                  </div>
+                  <p className="text-sm text-gray-700">
+                    {enrollment.sessionsUsed}
+                    {enrollment.sessionsTotal ? ` / ${enrollment.sessionsTotal}` : ""} sessions
+                  </p>
                 </div>
               ))}
             </div>
@@ -308,7 +287,7 @@ export default async function TrainerDashboardPage() {
       <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-6">
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-lg font-semibold text-black">
-            Demo Requests
+            Sessions Needing Attention
           </h2>
 
           <Link
@@ -321,7 +300,7 @@ export default async function TrainerDashboardPage() {
 
         {demoBookings.length === 0 ? (
           <p className="py-8 text-center text-sm text-gray-400">
-            No demo requests yet.
+            Nothing needs your attention right now.
           </p>
         ) : (
           <div className="flex flex-col divide-y divide-gray-100">

@@ -19,9 +19,12 @@ import {
   LogOut,
   Menu,
   Package,
+  Layers,
+  Undo2,
   X,
 } from "lucide-react";
 import { useState } from "react";
+import NotificationBell from "@/components/notifications/NotificationBell";
 
 const navItems = [
   {
@@ -69,9 +72,19 @@ const navItems = [
     icon: Calendar,
   },
   {
+    href: "/admin/enrollments",
+    label: "Customer Packages",
+    icon: Layers,
+  },
+  {
     href: "/admin/payments",
     label: "Payments",
     icon: CreditCard,
+  },
+  {
+    href: "/admin/refunds",
+    label: "Refunds",
+    icon: Undo2,
   },
   {
     href: "/admin/settings",
@@ -194,6 +207,14 @@ export default function AdminLayout({ children }) {
             MOBILE TOP BAR
         ================================================== */}
 
+        {/* The bell stays at the top right while you scroll and takes no space of its own. */}
+        <div className="sticky top-0 z-30 h-0">
+          <div className="absolute right-3 top-3 lg:right-5 lg:top-2">
+            <NotificationBell />
+          </div>
+        </div>
+
+        {/* Menu bar for phones and tablets only */}
         <div className="lg:hidden sticky top-0 z-20 h-16 bg-white border-b border-gray-200 flex items-center px-4">
           <button
             onClick={() => setSidebarOpen(true)}
@@ -209,7 +230,7 @@ export default function AdminLayout({ children }) {
             PAGE CONTENT
         ================================================== */}
 
-        <main className="p-6 md:p-8">{children}</main>
+        <main className="p-6 md:p-8 lg:pt-12">{children}</main>
       </div>
     </div>
   );

@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
+import { FEATURES } from "@/lib/features";
 import { auth } from "@/auth";
 import { updateBookingStatus } from "@/lib/models/booking";
 
 export async function PATCH(request, { params }) {
+  if (!FEATURES.directBooking) {
+    return NextResponse.json({ error: "Not available." }, { status: 404 });
+  }
+
   const session = await auth();
 
   if (!session?.user || (session.user.role !== "trainer" && session.user.role !== "admin")) {

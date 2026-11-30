@@ -1,11 +1,17 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import { FEATURES } from "@/lib/features";
 import { getBookingsByUser } from "@/lib/models/booking";
 import { getDb } from "@/lib/db";
 import Link from "next/link";
 import BookingCard from "./BookingCard";
 
 export default async function UserBookingsPage() {
+  // Direct trainer booking is off: sessions are arranged by the team.
+  if (!FEATURES.directBooking) {
+    redirect("/user/dashboard");
+  }
+
   const session = await auth();
 
   if (!session?.user) {

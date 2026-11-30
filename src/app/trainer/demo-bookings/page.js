@@ -8,6 +8,21 @@ import DemoBookingActions from "@/components/trainers/DemoBookingActions";
 
 export const metadata = { title: "Demo Bookings" };
 
+const FINAL = ["Completed", "Cancelled", "No Show", "Declined by Trainer"];
+
+// What kind of session is this, in words the trainer understands.
+function kindLabel(booking) {
+  if (booking.kind === "intro") {
+    return booking.attemptNumber
+      ? `Intro session (trainer attempt ${booking.attemptNumber})`
+      : "Intro session";
+  }
+
+  if (booking.kind === "package-session") return "Package session";
+
+  return "Demo session";
+}
+
 export default async function TrainerDemoBookingsPage() {
   const session = await auth();
 
@@ -28,7 +43,13 @@ export default async function TrainerDemoBookingsPage() {
     .toArray();
 
   // Convert MongoDB ObjectIds and Dates into plain JSON-safe objects
-  const bookings = JSON.parse(JSON.stringify(rawBookings));
+  const parsed = JSON.parse(JSON.stringify(rawBookings));
+
+  // Things that still need attention first (soonest at the top), finished ones after.
+  const bookings = [
+    ...parsed.filter((b) => !FINAL.includes(b.status)),
+    ...parsed.filter((b) => FINAL.includes(b.status)).reverse(),
+  ];
 
   return (
     <div>
@@ -37,7 +58,7 @@ export default async function TrainerDemoBookingsPage() {
       </h1>
 
       <p className="mb-6 text-sm text-gray-500">
-        Demo requests assigned to you by the FitPro sales team.
+        Demo, intro and package sessions assigned to you by the FitPro sales team.
       </p>
 
       {bookings.length === 0 ? (
@@ -65,6 +86,10 @@ export default async function TrainerDemoBookingsPage() {
 
                   <p className="mt-1 text-xs text-gray-500">
                     {booking.bookingId} · Lead {booking.leadId}
+                  </p>
+
+                  <p className="mt-2 inline-block rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-medium text-gray-700">
+                    {kindLabel(booking)}
                   </p>
                 </div>
 

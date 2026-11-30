@@ -298,8 +298,12 @@ export default function Navbar() {
                         {isNormalUser && (
                           <>
                             <ProfileMenuItem href="/user/profile" icon={User} label="My Profile" onClick={closeMenu} />
-                            <ProfileMenuItem href="/user/bookings" icon={Calendar} label="My Bookings" onClick={closeMenu} />
-                            <ProfileMenuItem href="/user/training" icon={BookOpen} label="My Training" onClick={closeMenu} />
+                            {FEATURES.directBooking && (
+                              <>
+                                <ProfileMenuItem href="/user/bookings" icon={Calendar} label="My Bookings" onClick={closeMenu} />
+                                <ProfileMenuItem href="/user/training" icon={BookOpen} label="My Training" onClick={closeMenu} />
+                              </>
+                            )}
                             <ProfileMenuItem href="/user/videos" icon={PlayCircle} label="Session Videos" onClick={closeMenu} />
                             <ProfileMenuItem href="/user/settings" icon={Settings} label="Settings" onClick={closeMenu} />
                           </>

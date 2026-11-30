@@ -21,6 +21,7 @@ import {
 import { getGymById } from "@/lib/models/gym";
 import { getVideosByTrainer } from "@/lib/models/video";
 import { auth } from "@/auth";
+import { FEATURES } from "@/lib/features";
 
 import BookingModal from "@/components/trainers/BookingModal";
 import RateTrainerSection from "@/components/trainers/RateTrainerSection";
@@ -107,6 +108,7 @@ export default async function TrainerProfilePage({ params }) {
 let reviewableBooking = null;
 
 if (
+  FEATURES.directBooking &&
   session?.user &&
   !isMockTrainer &&
   session.user.id !== String(trainer.id)
@@ -369,10 +371,19 @@ if (
 
               <div className="my-6 border-t border-black/10" />
 
-              <BookingModal
-                trainerId={String(trainer.id)}
-                trainerName={trainer.name}
-              />
+              {FEATURES.directBooking ? (
+                <BookingModal
+                  trainerId={String(trainer.id)}
+                  trainerName={trainer.name}
+                />
+              ) : (
+                <Link
+                  href="/book-demo"
+                  className="mb-3 block w-full rounded-lg bg-black px-6 py-3 text-center font-medium text-white transition-colors hover:bg-gray-800"
+                >
+                  Book a Demo Session
+                </Link>
+              )}
 
               {reviewableBooking && (
                 <div className="mt-4">

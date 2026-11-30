@@ -2,7 +2,7 @@ import { auth } from "../../../auth";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { countPendingListingRequests } from "@/lib/models/trainerProfile";
-import { getAllBookings, getCompletedPaidBookings } from "@/lib/models/booking";
+import { getRevenueSummary, rupees } from "@/lib/models/revenue";
 import Link from "next/link";
 import {
   Users,
@@ -32,8 +32,10 @@ export default async function AdminDashboardPage() {
     totalGyms,
     pendingApplications,
     pendingListingRequests,
-    allBookings,
-    completedPaidBookings,
+    totalBookings,
+    revenue,
+    waitingBookings,
+    refundQueue,
     recentApplications,
     totalReviews,
     pendingVideos,
@@ -48,8 +50,12 @@ export default async function AdminDashboardPage() {
       .countDocuments({ status: "pending" })
       .catch(() => 0),
     countPendingListingRequests().catch(() => 0),
-    getAllBookings(),
-    getCompletedPaidBookings(),
+    db.collection("demoBookings").countDocuments(),
+    getRevenueSummary(),
+    db.collection("demoBookings").countDocuments({
+      status: { $in: ["Waiting for Customer", "Waiting for Trainer", "Pending Payment"] },
+    }),
+    db.collection("enrollments").countDocuments({ status: "Refund Review" }),
     db
       .collection("trainerApplications")
       .find({})
@@ -61,29 +67,9 @@ export default async function AdminDashboardPage() {
       .collection("trainerVideos")
       .countDocuments({ status: "pending" })
       .catch(() => 0),
-    db.collection("bookings").find({}).sort({ createdAt: -1 }).limit(3).toArray(),
+    db.collection("demoBookings").find({}).sort({ createdAt: -1 }).limit(3).toArray(),
     db.collection("gyms").find({}).sort({ createdAt: -1 }).limit(3).toArray(),
   ]);
-
-  const trainerIds = [...new Set(completedPaidBookings.map((b) => b.trainerId))];
-
-  const profiles = await db
-    .collection("trainerProfiles")
-    .find({ userId: { $in: trainerIds } })
-    .toArray();
-
-  const priceMap = new Map(
-    profiles.map((profile) => [profile.userId, Number(profile.price) || 0])
-  );
-
-  const estimatedRevenue = completedPaidBookings.reduce(
-    (sum, booking) => sum + (priceMap.get(booking.trainerId) || 0),
-    0
-  );
-
-  const pendingBookings = allBookings.filter(
-    (booking) => booking.status === "pending"
-  ).length;
 
   const stats = [
     {
@@ -130,17 +116,24 @@ export default async function AdminDashboardPage() {
     },
     {
       label: "Total Bookings",
-      value: allBookings.length,
+      value: totalBookings,
       icon: Calendar,
       iconColor: "text-indigo-600",
       href: "/admin/bookings",
     },
     {
-      label: "Est. Revenue",
-      value: `₹${estimatedRevenue.toLocaleString("en-IN")}`,
+      label: "Net Revenue",
+      value: rupees(revenue.net),
       icon: CreditCard,
       iconColor: "text-green-600",
       href: "/admin/payments",
+    },
+    {
+      label: "Refund Review",
+      value: refundQueue,
+      icon: Calendar,
+      iconColor: "text-red-500",
+      href: "/admin/refunds",
     },
   ];
 
@@ -153,9 +146,9 @@ export default async function AdminDashboardPage() {
 
   const bookingsList = recentBookings.map((b) => ({
     _id: b._id.toString(),
-    userName: b.userName || "User",
+    userName: b.customerName || "Customer",
     trainerName: b.trainerName || "Trainer",
-    type: b.type,
+    type: b.kind || "demo",
     status: b.status,
     date: b.date,
     time: b.time,
@@ -272,7 +265,7 @@ export default async function AdminDashboardPage() {
                 <Calendar size={15} className="text-indigo-600" />
                 Pending Bookings
               </span>
-              <span className="font-semibold text-black">{pendingBookings}</span>
+              <span className="font-semibold text-black">{waitingBookings}</span>
             </div>
 
             <div className="flex items-center justify-between">
@@ -342,7 +335,7 @@ export default async function AdminDashboardPage() {
                         {booking.userName} → {booking.trainerName}
                       </p>
                       <p className="text-xs text-gray-500 mt-0.5">
-                        {booking.type === "session" ? "Paid" : "Demo"} •{" "}
+                        {booking.type === "intro" ? "Intro" : booking.type === "package-session" ? "Package" : "Demo"} •{" "}
                         {booking.date}
                       </p>
                     </div>

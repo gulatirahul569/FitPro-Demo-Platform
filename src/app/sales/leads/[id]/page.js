@@ -7,15 +7,23 @@ import {
   MapPin,
   AlertTriangle,
   Calendar,
+  MessageCircle,
 } from "lucide-react";
 import { requireSales } from "@/lib/salesAuth";
 import { getLeadByLeadId } from "@/lib/models/lead";
 import { getDb } from "@/lib/db";
-import { LEAD_STATUSES } from "@/lib/leadOptions";
+import { getSelectableLeadStatuses } from "@/lib/leadOptions";
 import StatusBadge from "@/components/sales/StatusBadge";
 import LeadActions from "@/components/sales/LeadActions";
 import { fmtDate, fmtDateTime, fmtSlot } from "@/components/sales/format";
 import CreateDemoBooking from "@/components/sales/CreateDemoBooking";
+import EnrollmentPanel from "@/components/sales/EnrollmentPanel";
+import BookingStatusActions from "@/components/sales/BookingStatusActions";
+import { getEnrollmentByLeadId } from "@/lib/models/enrollment";
+import { listBookingsForEnrollment } from "@/lib/models/demoBooking";
+import { listPublicTrainerProfiles } from "@/lib/models/trainerProfile";
+import { getBlockedTrainerIds, attemptsRemaining } from "@/lib/enrollmentRules";
+import { whatsappLink, customerMessageFor } from "@/lib/customerMessages";
 
 export const metadata = { title: "Lead" };
 
@@ -60,6 +68,28 @@ export default async function LeadDetailPage({ params }) {
 
   const demoBookings = JSON.parse(JSON.stringify(rawBookings));
 
+  // Main packages run through an enrollment (trial with trainers, then sessions).
+  const isMain = lead.packageType === "main";
+  let enrollment = null;
+  let enrollmentBookings = [];
+  let trainerOptions = [];
+
+  if (isMain) {
+    enrollment = await getEnrollmentByLeadId(lead.leadId);
+
+    if (enrollment) {
+      enrollmentBookings = await listBookingsForEnrollment(enrollment.enrollmentId);
+    }
+
+    const profiles = await listPublicTrainerProfiles();
+
+    trainerOptions = profiles.map((p) => ({
+      id: p.userId,
+      name: p.name,
+      location: p.location || "",
+    }));
+  }
+
   const notes = [...(lead.callNotes || [])].reverse();
   const history = [...(lead.history || [])].reverse();
 
@@ -81,7 +111,15 @@ export default async function LeadDetailPage({ params }) {
           </p>
         </div>
 
-        <StatusBadge status={lead.status} />
+        <div className="flex items-center gap-2">
+          {lead.customerType === "returning" && (
+            <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-medium text-indigo-700">
+              Returning customer
+            </span>
+          )}
+
+          <StatusBadge status={lead.status} />
+        </div>
       </div>
 
       {lead.isDuplicate && (
@@ -123,6 +161,23 @@ export default async function LeadDetailPage({ params }) {
               >
                 <Phone size={16} className="text-gray-400" /> {lead.phone}
               </a>
+
+              {whatsappLink(lead.phone, "x") && (
+                <a
+                  href={whatsappLink(
+                    lead.phone,
+                    customerMessageFor(
+                      lead,
+                      demoBookings.find((b) => !["Cancelled", "No Show", "Declined by Trainer", "Completed"].includes(b.status)) || null
+                    )
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 text-green-700 hover:text-green-900"
+                >
+                  <MessageCircle size={16} /> Message on WhatsApp
+                </a>
+              )}
 
               <a
                 href={`mailto:${lead.email}`}
@@ -277,6 +332,16 @@ export default async function LeadDetailPage({ params }) {
                       <div>
                         <p className="text-sm font-semibold text-black">
                           {booking.trainerName}
+                          {booking.kind === "intro" && (
+                            <span className="ml-2 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-medium text-indigo-700">
+                              Intro{booking.attemptNumber ? ` #${booking.attemptNumber}` : ""}
+                            </span>
+                          )}
+                          {booking.kind === "package-session" && (
+                            <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                              Package session
+                            </span>
+                          )}
                         </p>
 
                         <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
@@ -311,21 +376,35 @@ export default async function LeadDetailPage({ params }) {
 
                     {booking.status === "Declined by Trainer" && (
                       <p className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-                        Trainer declined this booking. Create a new booking
-                        with another trainer.
+                        {booking.kind === "intro"
+                          ? "Trainer declined this intro session. This does not count as a rejected trainer. Schedule it again from the Package panel."
+                          : "Trainer declined this booking. Create a new booking with another trainer."}
                       </p>
                     )}
+
+                    <BookingStatusActions booking={booking} />
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          <CreateDemoBooking
-            lead={{
-              leadId: lead.leadId,
-            }}
-          />
+          {isMain ? (
+            <EnrollmentPanel
+              lead={{ leadId: lead.leadId, packageName: lead.packageName }}
+              enrollment={enrollment}
+              bookings={enrollmentBookings}
+              trainers={trainerOptions}
+              blockedTrainerIds={enrollment ? getBlockedTrainerIds(enrollment) : []}
+              attemptsLeft={enrollment ? attemptsRemaining(enrollment) : 0}
+            />
+          ) : (
+            <CreateDemoBooking
+              lead={{
+                leadId: lead.leadId,
+              }}
+            />
+          )}
 
           <LeadActions
             lead={{
@@ -335,7 +414,7 @@ export default async function LeadDetailPage({ params }) {
               assignedTo: lead.assignedTo,
               assignedToName: lead.assignedToName,
             }}
-            statuses={LEAD_STATUSES}
+            statuses={getSelectableLeadStatuses(lead.status)}
             currentUserId={user.id}
             followUpLabel={fmtDate(lead.nextFollowUpAt)}
           />
