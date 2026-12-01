@@ -19,6 +19,15 @@ import {
 export const metadata = { title: "Demo Bookings" };
 export const dynamic = "force-dynamic";
 
+// "16:45" -> "04:45 PM". Falls back to the original text if it isn't HH:mm.
+function fmt12(time) {
+  if (!time) return "";
+  const [h, m] = String(time).split(":").map(Number);
+  if (Number.isNaN(h) || Number.isNaN(m)) return time;
+  const period = h >= 12 ? "PM" : "AM";
+  return `${String(h % 12 || 12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
+}
+
 function getStatusStyle(status) {
   switch (status) {
     case "Confirmed":
@@ -255,7 +264,7 @@ export default async function DemoBookingsPage({ searchParams }) {
                     <span>
                       Time:{" "}
                       <span className="font-medium text-black">
-                        {booking.time}
+                        {fmt12(booking.time)}
                       </span>
                     </span>
                   </p>
@@ -281,7 +290,7 @@ export default async function DemoBookingsPage({ searchParams }) {
                       Proposed:{" "}
                       <span className="font-semibold">
                         {booking.proposedDate} at{" "}
-                        {booking.proposedTime} IST
+                        {fmt12(booking.proposedTime)} IST
                       </span>
                     </span>
                   </p>

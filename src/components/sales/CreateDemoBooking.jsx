@@ -3,18 +3,19 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarPlus } from "lucide-react";
+import SlotPicker from "@/components/sales/SlotPicker";
 
 const input =
   "w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm focus:border-black focus:outline-none";
 
+// lead.slotOptions: the customer's preferred times that are still in the future.
 export default function CreateDemoBooking({ lead }) {
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
   const [trainers, setTrainers] = useState([]);
   const [trainerId, setTrainerId] = useState("");
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("");
+  const [slot, setSlot] = useState(""); // "2026-09-20|17:00"
   const [status, setStatus] = useState("Waiting for Customer");
   const [notes, setNotes] = useState("");
 
@@ -51,8 +52,8 @@ export default function CreateDemoBooking({ lead }) {
         body: JSON.stringify({
           leadId: lead.leadId,
           trainerId,
-          date,
-          time,
+          date: slot.split("|")[0],
+          time: slot.split("|")[1],
           status,
           notes,
         }),
@@ -115,33 +116,21 @@ export default function CreateDemoBooking({ lead }) {
             </select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1.5 block text-sm font-semibold">
-                Date *
-              </label>
+          <div>
+            <label className="mb-1.5 block text-sm font-semibold">
+              Date and time *
+            </label>
 
-              <input
-                type="date"
-                min={new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })}
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className={input}
-              />
-            </div>
+            <SlotPicker
+              leadId={lead.leadId}
+              options={lead.slotOptions || []}
+              value={slot}
+              onChange={setSlot}
+            />
 
-            <div>
-              <label className="mb-1.5 block text-sm font-semibold">
-                Time *
-              </label>
-
-              <input
-                type="time"
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-                className={input}
-              />
-            </div>
+            <p className="mt-1.5 text-xs text-gray-400">
+              Only the times the customer asked for. All times are IST.
+            </p>
           </div>
 
           <div>
@@ -189,7 +178,7 @@ export default function CreateDemoBooking({ lead }) {
             <button
               type="button"
               disabled={
-                busy || !trainerId || !date || !time
+                busy || !trainerId || !slot
               }
               onClick={submit}
               className="flex-1 rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gray-800 disabled:opacity-60"

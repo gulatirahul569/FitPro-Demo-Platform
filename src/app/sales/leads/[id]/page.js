@@ -23,11 +23,21 @@ import { getEnrollmentByLeadId } from "@/lib/models/enrollment";
 import { listBookingsForEnrollment } from "@/lib/models/demoBooking";
 import { listPublicTrainerProfiles } from "@/lib/models/trainerProfile";
 import { getBlockedTrainerIds, attemptsRemaining } from "@/lib/enrollmentRules";
-import { whatsappLink, customerMessageFor } from "@/lib/customerMessages";
+import { whatsappLink, customerMessageFor, leadDialNumber } from "@/lib/customerMessages";
+import { getSelectableSlots } from "@/lib/preferredSlots";
 
 export const metadata = { title: "Lead" };
 
 const card = "rounded-2xl border border-gray-200 bg-white p-6";
+
+// "16:45" -> "04:45 PM". Falls back to the original text if it isn't HH:mm.
+function fmt12(time) {
+  if (!time) return "";
+  const [h, m] = String(time).split(":").map(Number);
+  if (Number.isNaN(h) || Number.isNaN(m)) return time;
+  const period = h >= 12 ? "PM" : "AM";
+  return `${String(h % 12 || 12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
+}
 
 function getBookingStatusStyle(status) {
   switch (status) {
@@ -67,6 +77,9 @@ export default async function LeadDetailPage({ params }) {
     .toArray();
 
   const demoBookings = JSON.parse(JSON.stringify(rawBookings));
+
+  // The customer's preferred times that are still in the future: the only times sales may book.
+  const slotOptions = getSelectableSlots(lead.slots);
 
   // Main packages run through an enrollment (trial with trainers, then sessions).
   const isMain = lead.packageType === "main";
@@ -156,16 +169,16 @@ export default async function LeadDetailPage({ params }) {
 
             <div className="space-y-3 text-sm">
               <a
-                href={`tel:+91${lead.phone}`}
+                href={`tel:${leadDialNumber(lead) || lead.phone}`}
                 className="flex items-center gap-3 text-gray-700 hover:text-black"
               >
-                <Phone size={16} className="text-gray-400" /> {lead.phone}
+                <Phone size={16} className="text-gray-400" /> {leadDialNumber(lead) || lead.phone}
               </a>
 
-              {whatsappLink(lead.phone, "x") && (
+              {whatsappLink(leadDialNumber(lead), "x") && (
                 <a
                   href={whatsappLink(
-                    lead.phone,
+                    leadDialNumber(lead),
                     customerMessageFor(
                       lead,
                       demoBookings.find((b) => !["Cancelled", "No Show", "Declined by Trainer", "Completed"].includes(b.status)) || null
@@ -346,7 +359,7 @@ export default async function LeadDetailPage({ params }) {
 
                         <p className="mt-1 flex items-center gap-1.5 text-xs text-gray-500">
                           <Calendar size={13} />
-                          {booking.date} · {booking.time}
+                          {booking.date} · {fmt12(booking.time)}
                         </p>
                       </div>
 
@@ -369,7 +382,7 @@ export default async function LeadDetailPage({ params }) {
 
                           <p className="mt-1">
                             {booking.proposedDate} at{" "}
-                            {booking.proposedTime}
+                            {fmt12(booking.proposedTime)}
                           </p>
                         </div>
                       )}
@@ -397,11 +410,13 @@ export default async function LeadDetailPage({ params }) {
               trainers={trainerOptions}
               blockedTrainerIds={enrollment ? getBlockedTrainerIds(enrollment) : []}
               attemptsLeft={enrollment ? attemptsRemaining(enrollment) : 0}
+              slotOptions={slotOptions}
             />
           ) : (
             <CreateDemoBooking
               lead={{
                 leadId: lead.leadId,
+                slotOptions,
               }}
             />
           )}

@@ -13,6 +13,7 @@ import {
 } from "@/lib/models/enrollment";
 import { RuleError, checkCanStartAttempt } from "@/lib/enrollmentRules";
 import { parseSlotIST } from "@/lib/pipelineRules";
+import { checkPreferredSlotChoice } from "@/lib/preferredSlots";
 
 // Bookings that still hold a place in the package (not finished, not ended).
 const LIVE_STATUSES = [
@@ -69,6 +70,11 @@ export async function scheduleEnrollmentSession({
     if (!check.ok) throw new RuleError(check.code, check.message);
 
     attemptNumber = check.attemptNumber;
+
+    // Intro sessions use the times the customer asked for (package sessions are free).
+    const choice = checkPreferredSlotChoice(lead.slots, date, time);
+
+    if (!choice.ok) throw new RuleError("SLOT_NOT_PREFERRED", choice.message);
   } else if (enrollment.status === "Active") {
     kind = "package-session";
 
@@ -113,7 +119,7 @@ export async function scheduleEnrollmentSession({
     attemptNumber,
 
     customerName: lead.name,
-    customerPhone: lead.phone,
+    customerPhone: lead.phoneE164 || lead.phone,
     customerEmail: lead.email,
     address: lead.address,
     pinCode: lead.pinCode,

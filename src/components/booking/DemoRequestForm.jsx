@@ -42,6 +42,78 @@ const SLOT_LABELS = ["First choice *", "Second choice", "Third choice"];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
+const MINUTES = Array.from({ length: 12 }, (_, i) =>
+  String(i * 5).padStart(2, "0"),
+);
+
+// 12-hour time picker (hour : minute AM/PM).
+// value / onChange use 24-hour "HH:mm" (e.g. "16:00"), shown as 04 : 00 PM,
+// so validateSlots and the API keep working unchanged.
+function TimeInput({ value, onChange }) {
+  let hour = "";
+  let minute = "00";
+  let period = "AM";
+
+  if (value) {
+    const [h, m] = value.split(":").map(Number);
+    period = h >= 12 ? "PM" : "AM";
+    hour = String(h % 12 === 0 ? 12 : h % 12);
+    minute = String(m).padStart(2, "0");
+  }
+
+  const emit = (h12, m, p) => {
+    if (!h12) return onChange("");
+    const h24 = (Number(h12) % 12) + (p === "PM" ? 12 : 0);
+    onChange(`${String(h24).padStart(2, "0")}:${m}`);
+  };
+
+  // appearance-none removes the native arrow, which was eating the width and clipping "04" / "00" / "AM".
+  const selectClass = `${inputBase(false)} min-w-0 flex-1 cursor-pointer appearance-none px-1 py-2.5 text-center text-base lg:py-3 lg:text-sm disabled:cursor-not-allowed disabled:opacity-50`;
+
+  return (
+    <div className="flex items-center gap-1.5">
+      <select
+        aria-label="Hour"
+        className={selectClass}
+        value={hour}
+        onChange={(e) => emit(e.target.value, minute, period)}
+      >
+        <option value="">--</option>
+        {HOURS.map((h) => (
+          <option key={h} value={h}>
+            {String(h).padStart(2, "0")}
+          </option>
+        ))}
+      </select>
+      <span className="text-slate-500">:</span>
+      <select
+        aria-label="Minute"
+        className={selectClass}
+        value={minute}
+        disabled={!hour}
+        onChange={(e) => emit(hour, e.target.value, period)}
+      >
+        {MINUTES.map((m) => (
+          <option key={m} value={m}>
+            {m}
+          </option>
+        ))}
+      </select>
+      <select
+        aria-label="AM or PM"
+        className={selectClass}
+        value={period}
+        disabled={!hour}
+        onChange={(e) => emit(hour, minute, e.target.value)}
+      >
+        <option value="AM">AM</option>
+        <option value="PM">PM</option>
+      </select>
+    </div>
+  );
+}
+
 // Same rules as /api/demo-requests (both use @/lib/phone),
 // so people see problems before submitting.
 function validateDetails(form) {
@@ -180,6 +252,12 @@ export default function DemoRequestForm({
       current.map((slot, i) =>
         i === index ? { ...slot, [key]: e.target.value } : slot,
       ),
+    );
+
+  // Time picker passes the 24-hour "HH:mm" value directly (no event).
+  const setSlotTime = (index) => (value) =>
+    setSlots((current) =>
+      current.map((slot, i) => (i === index ? { ...slot, time: value } : slot)),
     );
 
   async function handleSubmit() {
@@ -546,8 +624,8 @@ export default function DemoRequestForm({
                     <p className="mb-2.5 text-sm font-medium text-slate-900 sm:mb-4">
                       {SLOT_LABELS[i]}
                     </p>
-                    {/* Mobile: date and time sit side by side to save height. sm and up: stacked, as before. */}
-                    <div className="grid grid-cols-2 gap-2.5 sm:block sm:space-y-3">
+                    {/* Date and time are stacked so the 3-part time picker has enough width. */}
+                    <div className="space-y-3">
                       <div className="min-w-0">
                         <label className="mb-1.5 flex items-center gap-2 text-xs text-slate-500 sm:mb-2">
                           <CalendarDays size={14} />
@@ -566,11 +644,9 @@ export default function DemoRequestForm({
                           <Clock3 size={14} />
                           Time
                         </label>
-                        <input
-                          className={slotInputClass}
-                          type="time"
+                        <TimeInput
                           value={slot.time}
-                          onChange={setSlot(i, "time")}
+                          onChange={setSlotTime(i)}
                         />
                       </div>
                     </div>

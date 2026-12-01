@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { getDb } from "@/lib/db";
 import { isSlotClashError } from "@/lib/models/demoBooking";
 import { syncAfterBookingChange } from "@/lib/models/pipelineSync";
+import { checkTrainerRescheduleChoice } from "@/lib/preferredSlots";
 
 // The lead pipeline status is not set here: syncAfterBookingChange() works it out from
 // the booking's kind (demo or intro) and its new status, so every route agrees.
@@ -171,18 +172,24 @@ export async function PATCH(request, { params }) {
     };
 
     if (body.action === "reschedule") {
-      const proposedSlot = parseSlot(body.date, body.time);
+      // Demo and intro sessions: only the customer's OTHER preferred times.
+      // Package sessions: any future time.
+      const lead = await db
+        .collection("leads")
+        .findOne({ leadId: booking.leadId }, { projection: { slots: 1 } });
 
-      if (!proposedSlot) {
-        return errorResponse(
-          "Please select a valid proposed date and time."
-        );
-      }
+      const choice = checkTrainerRescheduleChoice({
+        kind: booking.kind,
+        currentDate: booking.date,
+        currentTime: booking.time,
+        slots: lead?.slots,
+        date: body.date,
+        time: body.time,
+        now,
+      });
 
-      if (proposedSlot.getTime() <= now.getTime()) {
-        return errorResponse(
-          "Please select a future date and time."
-        );
+      if (!choice.ok) {
+        return errorResponse(choice.message);
       }
 
       const clash = await bookings.findOne({

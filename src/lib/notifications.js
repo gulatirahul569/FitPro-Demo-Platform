@@ -149,7 +149,7 @@ export async function notifyPaidLead(lead) {
       subject: `New paid request: ${lead.name} (${lead.packageName})`,
       lines: [
         `New paid request ${lead.leadId}.`,
-        `Customer: ${lead.name}, ${lead.phone}`,
+        `Customer: ${lead.name}, ${lead.phoneE164 || lead.phone}`,
         `Package: ${lead.packageName}, ${rupees(lead.amount)}`,
         "Please call the customer and arrange a trainer.",
       ],
@@ -159,7 +159,7 @@ export async function notifyPaidLead(lead) {
       role: "sales",
       type: "new-lead",
       title: `New paid request: ${lead.name}`,
-      body: `${lead.packageName} · ${rupees(lead.amount)} · ${lead.phone}`,
+      body: `${lead.packageName} · ${rupees(lead.amount)} · ${lead.phoneE164 || lead.phone}`,
       href: leadLink(lead.leadId),
     }),
   ]);
@@ -418,12 +418,22 @@ export async function notifyRefundProcessed(enrollment) {
         ],
       }),
 
+    // Sales started the refund request, so sales follows up with the customer.
+    sendEmail({
+      to: salesEmails(),
+      subject: `Refund sent: ${enrollment.customerName}`,
+      lines: [
+        `A refund of ${rupees(enrollment.refund?.amount)} was sent to ${enrollment.customerName} (${enrollment.packageName}).`,
+        "Please let the customer know if needed.",
+      ],
+    }),
+
     bell({
-      role: "admin",
+      role: "sales",
       type: "refund-sent",
       title: `Refund sent: ${enrollment.customerName}`,
       body: rupees(enrollment.refund?.amount),
-      href: "/admin/refunds",
+      href: leadLink(enrollment.leadId),
     }),
   ]);
 }

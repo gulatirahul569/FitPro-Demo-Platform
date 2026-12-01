@@ -57,3 +57,14 @@ Use a **test database** and Razorpay **test mode**. Tick each line.
 - [ ] With the email settings removed, everything still works and the terminal shows "[email not sent".
 - [ ] The **x** on an alert deletes it (on desktop it appears when you hover). **Clear all** asks first, then empties the bell.
 - [ ] Two sales accounts: deleting an alert on one does not remove it for the other.
+
+## Preferred times (sales booking and trainer reschedule)
+- [ ] On a demo lead, **Create booking** has no date or time boxes: only a dropdown with the 3 times the customer chose ("1st choice: ...").
+- [ ] A customer time that is already in the past is not in the dropdown.
+- [ ] Sending a different time to the API directly (for example with a tool like Postman) is refused: "Please choose one of the times the customer asked for."
+- [ ] Main package, trial: **Schedule intro session** also uses the dropdown.
+- [ ] When none of the customer's times is left, the dropdown is replaced by "None of the customer's times is left" with a small form. Adding a time puts it in the dropdown and writes a note on the lead.
+- [ ] Trainer **Reschedule** on a demo or intro session: a dropdown with only the customer's **other** times (the booked time is not shown, and neither is a time the trainer is already busy with).
+- [ ] If no other time is left, the trainer sees a message to decline (or to contact Sales if already confirmed).
+- [ ] Package sessions (later sessions) still use a free date and time.
+- [ ] After the trainer proposes a time, sales approves it and the booking moves to that time.

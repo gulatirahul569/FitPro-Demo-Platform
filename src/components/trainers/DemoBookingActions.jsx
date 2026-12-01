@@ -13,6 +13,12 @@ export default function DemoBookingActions({ booking }) {
   const [showReschedule, setShowReschedule] = useState(false);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
+  const [choice, setChoice] = useState(""); // "2026-09-20|17:00"
+
+  // Demo and intro sessions: only the customer's OTHER preferred times (a dropdown).
+  // Package sessions: any time, because the customer's 3 times were for the first session.
+  const pickFromList = booking.kind !== "package-session";
+  const slotOptions = booking.slotOptions || [];
 
   const canAcceptOrDecline = [
     "Waiting for Trainer",
@@ -178,7 +184,12 @@ export default function DemoBookingActions({ booking }) {
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            respond("reschedule", { date, time });
+            respond(
+              "reschedule",
+              pickFromList
+                ? { date: choice.split("|")[0], time: choice.split("|")[1] }
+                : { date, time }
+            );
           }}
           className="rounded-xl border border-gray-200 bg-gray-50 p-4"
         >
@@ -187,10 +198,41 @@ export default function DemoBookingActions({ booking }) {
           </p>
 
           <p className="mb-4 mt-1 text-xs leading-5 text-gray-500">
-            Sales will confirm the proposed time with the customer.
-            All times are in IST.
+            {pickFromList
+              ? "Choose one of the customer's other preferred times. Sales will confirm it with the customer. All times are in IST."
+              : "Sales will confirm the proposed time with the customer. All times are in IST."}
           </p>
 
+          {pickFromList ? (
+            slotOptions.length > 0 ? (
+              <label className="block text-xs font-medium text-gray-600">
+                Customer&apos;s other times
+
+                <select
+                  required
+                  disabled={busy}
+                  value={choice}
+                  onChange={(event) => setChoice(event.target.value)}
+                  className="mt-1.5 w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-black focus:border-black focus:outline-none disabled:opacity-60"
+                >
+                  <option value="">Select a time</option>
+
+                  {slotOptions.map((slot) => (
+                    <option key={`${slot.date}|${slot.time}`} value={`${slot.date}|${slot.time}`}>
+                      {slot.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                The customer has no other preferred time left.{" "}
+                {canAcceptOrDecline
+                  ? "Please decline this booking so Sales can arrange another time."
+                  : "Please contact Sales to arrange another time."}
+              </p>
+            )
+          ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="block text-xs font-medium text-gray-600">
               Proposed date
@@ -218,11 +260,12 @@ export default function DemoBookingActions({ booking }) {
               />
             </label>
           </div>
+          )}
 
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <button
               type="submit"
-              disabled={busy || !date || !time}
+              disabled={busy || (pickFromList ? !choice : !date || !time)}
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {busy && (

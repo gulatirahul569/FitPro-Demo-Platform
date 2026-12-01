@@ -5,10 +5,20 @@ import { getDb } from "@/lib/db";
 import { Calendar, MapPin, Phone } from "lucide-react";
 
 import DemoBookingActions from "@/components/trainers/DemoBookingActions";
+import { getSelectableSlots } from "@/lib/preferredSlots";
 
 export const metadata = { title: "Demo Bookings" };
 
 const FINAL = ["Completed", "Cancelled", "No Show", "Declined by Trainer"];
+
+// "16:45" -> "04:45 PM". Falls back to the original text if it isn't HH:mm.
+function fmt12(time) {
+  if (!time) return "";
+  const [h, m] = String(time).split(":").map(Number);
+  if (Number.isNaN(h) || Number.isNaN(m)) return time;
+  const period = h >= 12 ? "PM" : "AM";
+  return `${String(h % 12 || 12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
+}
 
 // What kind of session is this, in words the trainer understands.
 function kindLabel(booking) {
@@ -45,10 +55,43 @@ export default async function TrainerDemoBookingsPage() {
   // Convert MongoDB ObjectIds and Dates into plain JSON-safe objects
   const parsed = JSON.parse(JSON.stringify(rawBookings));
 
+  // When a trainer reschedules a demo or intro session, they may only propose one of the
+  // customer's OTHER preferred times. Only the times are loaded, nothing else about the lead.
+  const leadIds = [
+    ...new Set(
+      parsed
+        .filter((b) => !FINAL.includes(b.status) && b.kind !== "package-session")
+        .map((b) => b.leadId)
+    ),
+  ];
+
+  const leads = await db
+    .collection("leads")
+    .find({ leadId: { $in: leadIds } })
+    .project({ leadId: 1, slots: 1 })
+    .toArray();
+
+  const slotsByLead = new Map(leads.map((l) => [l.leadId, l.slots || []]));
+
+  // Times this trainer is already busy with.
+  const busy = parsed
+    .filter((b) => ["Confirmed", "Completed"].includes(b.status))
+    .map((b) => ({ date: b.date, time: b.time }));
+
+  const withOptions = parsed.map((b) => ({
+    ...b,
+    slotOptions:
+      FINAL.includes(b.status) || b.kind === "package-session"
+        ? []
+        : getSelectableSlots(slotsByLead.get(b.leadId), {
+            exclude: [{ date: b.date, time: b.time }, ...busy],
+          }),
+  }));
+
   // Things that still need attention first (soonest at the top), finished ones after.
   const bookings = [
-    ...parsed.filter((b) => !FINAL.includes(b.status)),
-    ...parsed.filter((b) => FINAL.includes(b.status)).reverse(),
+    ...withOptions.filter((b) => !FINAL.includes(b.status)),
+    ...withOptions.filter((b) => FINAL.includes(b.status)).reverse(),
   ];
 
   return (
@@ -114,7 +157,7 @@ export default async function TrainerDemoBookingsPage() {
               <div className="mt-4 grid grid-cols-1 gap-3 text-sm text-gray-600 sm:grid-cols-3">
                 <p className="flex items-center gap-2">
                   <Calendar size={15} className="text-gray-400" />
-                  {booking.date} · {booking.time}
+                  {booking.date} · {fmt12(booking.time)}
                 </p>
 
                 <p className="flex items-start gap-2">

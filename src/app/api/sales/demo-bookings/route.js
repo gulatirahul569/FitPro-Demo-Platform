@@ -10,7 +10,7 @@ import {
 } from "@/lib/models/demoBooking";
 import { getTrainerProfile } from "@/lib/models/trainerProfile";
 import { syncAfterBookingChange } from "@/lib/models/pipelineSync";
-import { parseSlotIST } from "@/lib/pipelineRules";
+import { checkPreferredSlotChoice } from "@/lib/preferredSlots";
 
 export async function GET(request) {
   const user = await requireSalesUser();
@@ -102,20 +102,11 @@ export async function POST(request) {
       );
     }
 
-    const slot = parseSlotIST(body.date, body.time);
+    // Sales may only book one of the times the customer asked for.
+    const choice = checkPreferredSlotChoice(lead.slots, body.date, body.time);
 
-    if (!slot) {
-      return NextResponse.json(
-        { error: "Please select a valid date and time." },
-        { status: 400 }
-      );
-    }
-
-    if (slot.getTime() <= Date.now()) {
-      return NextResponse.json(
-        { error: "Please select a future date and time." },
-        { status: 400 }
-      );
+    if (!choice.ok) {
+      return NextResponse.json({ error: choice.message }, { status: 400 });
     }
 
     const trainerProfile = await getTrainerProfile(body.trainerId);
@@ -131,7 +122,7 @@ export async function POST(request) {
       leadId: lead.leadId,
 
       customerName: lead.name,
-      customerPhone: lead.phone,
+      customerPhone: lead.phoneE164 || lead.phone,
       customerEmail: lead.email,
       address: lead.address,
       pinCode: lead.pinCode,

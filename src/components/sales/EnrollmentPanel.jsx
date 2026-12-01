@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import StatusBadge from "@/components/sales/StatusBadge";
 import BookingStatusActions from "@/components/sales/BookingStatusActions";
+import SlotPicker from "@/components/sales/SlotPicker";
 
 const box = "rounded-2xl border border-gray-200 bg-white p-6";
 const input =
@@ -43,6 +44,7 @@ export default function EnrollmentPanel({
   trainers = [], // [{ id, name, location }]
   blockedTrainerIds = [],
   attemptsLeft = 0,
+  slotOptions = [], // the customer's preferred times that are still in the future
 }) {
   const router = useRouter();
 
@@ -54,6 +56,7 @@ export default function EnrollmentPanel({
   const [directTrainer, setDirectTrainer] = useState("");
 
   const [trainerId, setTrainerId] = useState("");
+  const [slot, setSlot] = useState(""); // trial: "2026-09-20|17:00" chosen from the customer's times
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [notes, setNotes] = useState("");
@@ -107,9 +110,16 @@ export default function EnrollmentPanel({
       "schedule",
       `/api/sales/enrollments/${enrollment.enrollmentId}/sessions`,
       "POST",
-      { trainerId: fixedTrainerId || trainerId, date, time, notes },
+      {
+        trainerId: fixedTrainerId || trainerId,
+        // Intro sessions use the customer's own times; package sessions are free.
+        date: isTrial ? slot.split("|")[0] : date,
+        time: isTrial ? slot.split("|")[1] : time,
+        notes,
+      },
       () => {
         setTrainerId("");
+        setSlot("");
         setDate("");
         setTime("");
         setNotes("");
@@ -391,10 +401,14 @@ export default function EnrollmentPanel({
             </select>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
-            <input type="date" min={todayIST()} value={date} onChange={(e) => setDate(e.target.value)} className={input} />
-            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={input} />
-          </div>
+          {isTrial ? (
+            <SlotPicker leadId={lead.leadId} options={slotOptions} value={slot} onChange={setSlot} />
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              <input type="date" min={todayIST()} value={date} onChange={(e) => setDate(e.target.value)} className={input} />
+              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={input} />
+            </div>
+          )}
 
           <textarea
             rows={2}
@@ -406,7 +420,7 @@ export default function EnrollmentPanel({
 
           <button
             type="button"
-            disabled={Boolean(busy) || !date || !time || (!fixedTrainerId && !trainerId)}
+            disabled={Boolean(busy) || (isTrial ? !slot : !date || !time) || (!fixedTrainerId && !trainerId)}
             onClick={() => schedule(fixedTrainerId)}
             className={`${btn} w-full`}
           >

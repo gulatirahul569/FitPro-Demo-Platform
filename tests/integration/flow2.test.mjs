@@ -13,6 +13,17 @@ for (const id of ["t1", "t2", "t3", "t4"]) await db.collection("trainerProfiles"
 await db.collection("trainerProfiles").insertOne({ userId: "hidden", name: "Hidden", isListed: false });
 await db.collection("packages").insertOne({ slug: "mini", type: "main", active: true, sessions: "2 Sessions", price: 5000 });
 
+// Intro sessions must use one of the customer's preferred times, so these older tests first
+// add the time they are about to book to the customer's list. (flow4 tests the rule itself.)
+const realSchedule = scheduleEnrollmentSession;
+async function sched(args) {
+  const enr = await E.getEnrollmentById(args.enrollmentId);
+  if (enr && args.date && args.time) {
+    await db.collection("leads").updateOne({ leadId: enr.leadId }, { $push: { slots: { priority: 9, date: args.date, time: args.time } } });
+  }
+  return realSchedule(args);
+}
+
 const user = { id: "sales1", name: "Sales One" };
 let n = 0;
 async function mainLead(over = {}) {
@@ -38,31 +49,31 @@ test("schedule intro: booking + attempt + lead status; rotation guards", async (
   const lead = await mainLead();
   const { enrollment } = await E.createEnrollmentForLead(lead, { startMode: "trial" });
 
-  const r = await scheduleEnrollmentSession({ enrollmentId: enrollment.enrollmentId, trainerId: "t1", date: day(1), time: "10:00", user });
+  const r = await sched({ enrollmentId: enrollment.enrollmentId, trainerId: "t1", date: day(1), time: "10:00", user });
   assert.equal(r.kind, "intro");
   assert.equal(r.booking.status, "Waiting for Trainer");
   assert.equal(r.booking.attemptNumber, 1);
   assert.equal(r.booking.paymentStatus, "Paid");
   assert.equal(await leadStatus(lead.leadId), "Intro Scheduled");
 
-  await assert.rejects(() => scheduleEnrollmentSession({ enrollmentId: enrollment.enrollmentId, trainerId: "t2", date: day(2), time: "10:00", user }), (e) => e.code === "ATTEMPT_OPEN");
-  await assert.rejects(() => scheduleEnrollmentSession({ enrollmentId: enrollment.enrollmentId, trainerId: "t2", date: "2000-01-01", time: "10:00", user }), (e) => e.code === "ATTEMPT_OPEN" || e.code === "SLOT_IN_PAST");
+  await assert.rejects(() => sched({ enrollmentId: enrollment.enrollmentId, trainerId: "t2", date: day(2), time: "10:00", user }), (e) => e.code === "ATTEMPT_OPEN");
+  await assert.rejects(() => sched({ enrollmentId: enrollment.enrollmentId, trainerId: "t2", date: "2000-01-01", time: "10:00", user }), (e) => e.code === "ATTEMPT_OPEN" || e.code === "SLOT_IN_PAST");
 });
 
 test("past slot and unlisted trainer are rejected before anything is saved", async () => {
   const lead = await mainLead();
   const { enrollment } = await E.createEnrollmentForLead(lead, { startMode: "trial" });
   const before = dbStore.demoBookings.docs.length;
-  await assert.rejects(() => scheduleEnrollmentSession({ enrollmentId: enrollment.enrollmentId, trainerId: "t1", date: "2000-01-01", time: "10:00", user }), (e) => e.code === "SLOT_IN_PAST");
-  await assert.rejects(() => scheduleEnrollmentSession({ enrollmentId: enrollment.enrollmentId, trainerId: "hidden", date: day(3), time: "10:00", user }), (e) => e.code === "TRAINER_NOT_AVAILABLE");
-  await assert.rejects(() => scheduleEnrollmentSession({ enrollmentId: enrollment.enrollmentId, trainerId: "t1", date: "2099-02-30", time: "10:00", user }), (e) => e.code === "INVALID_SLOT");
+  await assert.rejects(() => sched({ enrollmentId: enrollment.enrollmentId, trainerId: "t1", date: "2000-01-01", time: "10:00", user }), (e) => e.code === "SLOT_IN_PAST");
+  await assert.rejects(() => sched({ enrollmentId: enrollment.enrollmentId, trainerId: "hidden", date: day(3), time: "10:00", user }), (e) => e.code === "TRAINER_NOT_AVAILABLE");
+  await assert.rejects(() => sched({ enrollmentId: enrollment.enrollmentId, trainerId: "t1", date: "2099-02-30", time: "10:00", user }), (e) => e.code === "INVALID_SLOT");
   assert.equal(dbStore.demoBookings.docs.length, before); // nothing left behind
 });
 
 test("trainer declines an intro: attempt freed (not counted), lead -> Availability Check, same trainer allowed later", async () => {
   const lead = await mainLead();
   const { enrollment } = await E.createEnrollmentForLead(lead, { startMode: "trial" });
-  const { booking } = await scheduleEnrollmentSession({ enrollmentId: enrollment.enrollmentId, trainerId: "t1", date: day(4), time: "09:00", user });
+  const { booking } = await sched({ enrollmentId: enrollment.enrollmentId, trainerId: "t1", date: day(4), time: "09:00", user });
 
   const warning = await move(booking.bookingId, "Declined by Trainer");
   assert.equal(warning, "");
@@ -72,14 +83,14 @@ test("trainer declines an intro: attempt freed (not counted), lead -> Availabili
   assert.equal(await leadStatus(lead.leadId), "Availability Check");
 
   // same trainer, another day: fine, and it is still attempt number 1
-  const again = await scheduleEnrollmentSession({ enrollmentId: enrollment.enrollmentId, trainerId: "t1", date: day(5), time: "09:00", user });
+  const again = await sched({ enrollmentId: enrollment.enrollmentId, trainerId: "t1", date: day(5), time: "09:00", user });
   assert.equal(again.booking.attemptNumber, 1);
 });
 
 test("confirmed -> completed -> approved: lead follows every step, package becomes Active", async () => {
   const lead = await mainLead();
   const { enrollment } = await E.createEnrollmentForLead(lead, { startMode: "trial" });
-  const { booking } = await scheduleEnrollmentSession({ enrollmentId: enrollment.enrollmentId, trainerId: "t2", date: day(6), time: "09:00", user });
+  const { booking } = await sched({ enrollmentId: enrollment.enrollmentId, trainerId: "t2", date: day(6), time: "09:00", user });
 
   await move(booking.bookingId, "Confirmed");
   assert.equal(await leadStatus(lead.leadId), "Intro Scheduled");
@@ -101,11 +112,11 @@ test("package sessions: fixed trainer, capped by what is left, counted once, com
   const { enrollment } = await E.createEnrollmentForLead(lead, { startMode: "direct", trainer: { trainerId: "t3", trainerName: "Trainer t3" } });
   assert.equal(enrollment.sessionsTotal, 2);
 
-  const s1 = await scheduleEnrollmentSession({ enrollmentId: enrollment.enrollmentId, trainerId: "t4", date: day(7), time: "07:00", user });
+  const s1 = await sched({ enrollmentId: enrollment.enrollmentId, trainerId: "t4", date: day(7), time: "07:00", user });
   assert.equal(s1.kind, "package-session");
   assert.equal(s1.booking.trainerId, "t3"); // the package's trainer wins over the form value
-  const s2 = await scheduleEnrollmentSession({ enrollmentId: enrollment.enrollmentId, trainerId: "t3", date: day(8), time: "07:00", user });
-  await assert.rejects(() => scheduleEnrollmentSession({ enrollmentId: enrollment.enrollmentId, trainerId: "t3", date: day(9), time: "07:00", user }), (e) => e.code === "ALL_SESSIONS_SCHEDULED");
+  const s2 = await sched({ enrollmentId: enrollment.enrollmentId, trainerId: "t3", date: day(8), time: "07:00", user });
+  await assert.rejects(() => sched({ enrollmentId: enrollment.enrollmentId, trainerId: "t3", date: day(9), time: "07:00", user }), (e) => e.code === "ALL_SESSIONS_SCHEDULED");
 
   await move(s1.booking.bookingId, "Confirmed");
   await move(s1.booking.bookingId, "Completed");
@@ -129,7 +140,7 @@ async function toRefundReview(lead) {
   refundDayOffset += 3; // every call uses fresh dates: the same trainer cannot be double booked
   const { enrollment } = await E.createEnrollmentForLead(lead, { startMode: "trial" });
   for (const [i, t] of ["t1", "t2", "t3"].entries()) {
-    const { booking } = await scheduleEnrollmentSession({ enrollmentId: enrollment.enrollmentId, trainerId: t, date: `2098-01-${String(base + i).padStart(2, "0")}`, time: "11:00", user });
+    const { booking } = await sched({ enrollmentId: enrollment.enrollmentId, trainerId: t, date: `2098-01-${String(base + i).padStart(2, "0")}`, time: "11:00", user });
     await move(booking.bookingId, "Confirmed");
     await move(booking.bookingId, "Completed");
     await E.recordAttemptOutcome(enrollment.enrollmentId, { bookingId: booking.bookingId, outcome: "rejected", reason: "no", byName: "S" });
@@ -194,11 +205,11 @@ test("admin can reopen the trial after 3 rejections: a 4th trainer is allowed", 
   const r = await E.reopenTrial(id, { extraAttempts: 1, reason: "Customer asked", byName: "Admin" });
   assert.equal(r.enrollment.status, "Trial");
   assert.equal(await leadStatus(lead.leadId), "Trainer Change");
-  const s = await scheduleEnrollmentSession({ enrollmentId: id, trainerId: "t4", date: day(20), time: "11:00", user });
+  const s = await sched({ enrollmentId: id, trainerId: "t4", date: day(20), time: "11:00", user });
   assert.equal(s.booking.attemptNumber, 4);
   // t1 was rejected earlier and stays blocked
   await move(s.booking.bookingId, "Cancelled");
-  await assert.rejects(() => scheduleEnrollmentSession({ enrollmentId: id, trainerId: "t1", date: day(15), time: "11:00", user }), (e) => e.code === "TRAINER_ALREADY_TRIED");
+  await assert.rejects(() => sched({ enrollmentId: id, trainerId: "t1", date: day(15), time: "11:00", user }), (e) => e.code === "TRAINER_ALREADY_TRIED");
 });
 
 test("demo package: booking status changes drive the lead pipeline", async () => {

@@ -1,5 +1,7 @@
 import { getDb } from "@/lib/db";
 import { randomBytes } from "crypto";
+import { parseSlotIST } from "@/lib/pipelineRules";
+import { listPreferredSlots, formatSlotLabel, MAX_PREFERRED_SLOTS } from "@/lib/preferredSlots";
 import {
   LEAD_STATUSES,
   SYSTEM_LEAD_STATUSES,
@@ -330,6 +332,52 @@ export async function setLeadCustomerType(leadId, customerType, by, byName) {
   );
 
   if (!result) throw new Error("ENROLLMENT_EXISTS");
+
+  return plain(result);
+}
+
+// Sales adds a time the customer agreed to on the phone. Only used when none of the
+// customer's own preferred times is left (they passed, or were already tried).
+export async function addLeadSlot(leadId, { date, time }, by, byName) {
+  const at = parseSlotIST(date, time);
+
+  if (!at) throw new Error("INVALID_SLOT");
+  if (at.getTime() <= Date.now()) throw new Error("SLOT_IN_PAST");
+
+  const db = await getDb();
+  const lead = await db.collection("leads").findOne({ leadId });
+
+  if (!lead) return null;
+
+  const existing = listPreferredSlots(lead.slots);
+
+  if (existing.some((s) => s.date === date && s.time === time)) {
+    throw new Error("SLOT_EXISTS");
+  }
+
+  if (existing.length >= MAX_PREFERRED_SLOTS) {
+    throw new Error("TOO_MANY_SLOTS");
+  }
+
+  const now = new Date();
+  const priority = Math.max(0, ...existing.map((s) => s.priority)) + 1;
+
+  const result = await db.collection("leads").findOneAndUpdate(
+    { leadId },
+    {
+      $push: {
+        slots: { priority, date, time, addedBySales: true, addedBy: byName || by, addedAt: now },
+        callNotes: {
+          text: `Added a preferred time the customer agreed to: ${formatSlotLabel(date, time)}.`,
+          by,
+          byName: byName || "Sales",
+          at: now,
+        },
+      },
+      $set: { updatedAt: now },
+    },
+    { returnDocument: "after" }
+  );
 
   return plain(result);
 }

@@ -15,8 +15,8 @@ All sessions are booked through the demo form. Customers do **not** book trainer
 **Demo package**
 
 1. Customer fills the form at `/book-demo` and pays (Razorpay). A **lead** is created; it becomes visible to sales only after payment is confirmed.
-2. Sales creates a **demo booking** with a trainer and a time.
-3. The trainer accepts, declines or proposes another time. Sales approves a new time after the customer agrees.
+2. Sales creates a **demo booking** with a trainer and **one of the 3 times the customer chose** (a dropdown; the server enforces it).
+3. The trainer accepts, declines, or proposes **one of the customer's other times**. Sales approves a new time after the customer agrees.
 4. The session happens and is marked **Completed**.
 
 **Main package**
@@ -46,6 +46,7 @@ The lead status, trainer attempts and package sessions are kept in step automati
 | Lead statuses and options | `src/lib/leadOptions.js` |
 | Trainer rotation, refund and session rules (pure, tested) | `src/lib/enrollmentRules.js` |
 | Booking status → lead status rules (pure, tested) | `src/lib/pipelineRules.js` |
+| The customer's preferred times: what sales and trainers may pick (pure, tested) | `src/lib/preferredSlots.js` |
 | Package enrollments (database layer) | `src/lib/models/enrollment.js` |
 | Scheduling intro and package sessions | `src/lib/models/enrollmentSessions.js` |
 | Keeping lead, attempt and sessions in step | `src/lib/models/pipelineSync.js` |
