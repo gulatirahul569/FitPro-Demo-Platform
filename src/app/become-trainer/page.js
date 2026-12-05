@@ -20,7 +20,7 @@ const SPECIALIZATIONS = [
 ];
 
 const CONSENT_TEXT =
-  "I consent to FitPro collecting and verifying my application details, resume, and certification documents for trainer recruitment and onboarding.";
+  "I consent to KP WELLORA collecting and verifying my application details, resume, and certification documents for trainer recruitment and onboarding.";
 
 const inputClass =
   "w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-black focus:border-black focus:outline-none";
@@ -180,10 +180,10 @@ export default function BecomeTrainerPage() {
       <div className="mx-auto max-w-3xl">
         <div className="mb-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
           <div className="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">
-            <Award className="h-3.5 w-3.5" /> FitPro Trainer Recruitment
+            <Award className="h-3.5 w-3.5" /> KP WELLORA Trainer Recruitment
           </div>
           <h1 className="mt-3 text-2xl font-bold text-black sm:text-3xl">
-            Apply to coach with FitPro
+            Apply to coach with KP WELLORA
           </h1>
           <p className="mt-2 text-sm text-gray-600">
             No login required to apply. Our recruitment pipeline includes application review, an interview,

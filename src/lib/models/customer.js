@@ -19,7 +19,7 @@ import { notifyOnboardingCompleted } from "@/lib/notifications";
 
 export const CUSTOMER_CONSENT_VERSION = "customer-onboarding-v1";
 export const CUSTOMER_CONSENT_TEXT =
-  "I consent to FitPro collecting my personal details, fitness goal, health/injury notes, emergency contact, and Aadhaar offline e-KYC data (name, DOB, gender, address, photo, and last 4 digits) solely to verify identity, deliver safe personal training, and maintain package records. Sensitive documents are stored privately and kept only as long as needed for service and legal compliance.";
+  "I consent to KP WELLORA collecting my personal details, fitness goal, health/injury notes, emergency contact, and Aadhaar offline e-KYC data (name, DOB, gender, address, photo, and last 4 digits) solely to verify identity, deliver safe personal training, and maintain package records. Sensitive documents are stored privately and kept only as long as needed for service and legal compliance.";
 
 const plain = (doc) => (doc ? JSON.parse(JSON.stringify(doc)) : null);
 

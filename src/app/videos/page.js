@@ -124,7 +124,7 @@ function VideosContent() {
               </h1>
 
               <p className="mt-6 max-w-xl text-sm leading-7 text-black/60 sm:text-base">
-                Explore free demo videos from certified FitPro trainers. Choose
+                Explore training videos from certified KP WELLORA trainers. Choose
                 a workout based on your goal, your energy, and the time you
                 have available today.
               </p>
@@ -138,12 +138,11 @@ function VideosContent() {
 
                   <div>
                     <p className="text-sm font-bold text-black">
-                      Start with a demo
+                      Watch anytime
                     </p>
 
                     <p className="mt-1 text-sm leading-6 text-black/50">
-                      Watch trainer-led workouts before choosing a training
-                      plan or booking a session.
+                      Access trainer-led workouts at your convenience.
                     </p>
                   </div>
                 </div>
@@ -322,7 +321,7 @@ function VideosContent() {
                       <div className="absolute inset-0 bg-black/25 transition-colors duration-300 group-hover:bg-black/40" />
 
                       <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-black/25 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-sm">
-                        Free video
+                        Trainer video
                       </span>
 
                       <div className="absolute inset-0 flex items-center justify-center">
@@ -355,7 +354,7 @@ function VideosContent() {
                           </p>
 
                           <p className="mt-1 line-clamp-1 text-sm font-semibold text-black/65">
-                            {video.trainer || "FitPro Trainer"}
+                            {video.trainer || "KP WELLORA Trainer"}
                           </p>
                         </div>
 

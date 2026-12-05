@@ -5,20 +5,13 @@ import {
   ArrowRight,
   Clock,
   Eye,
-  LockKeyhole,
   PlayCircle,
   Star,
   UserRound,
 } from "lucide-react";
 
 import { videos as mockVideos } from "@/data/videos";
-import {
-  getApprovedVideoById,
-  getVideosByTrainer,
-  trainerOwnsVideo,
-} from "@/lib/models/video";
-import { hasUnlockedTrainerVideos } from "@/lib/models/booking";
-import { auth } from "@/auth";
+import { getApprovedVideoById } from "@/lib/models/video";
 
 import VideoPlayer from "./VideoPlayer";
 import Reveal from "@/components/ui/Reveal";
@@ -74,109 +67,6 @@ async function getVideo(id) {
   };
 }
 
-async function getVideoAccess(video, session) {
-  /*
-    Mock videos remain available to everyone.
-  */
-  if (video.isMockVideo) {
-    return {
-      isDemo: true,
-      hasAccess: true,
-    };
-  }
-
-  /*
-    A database video without a trainer relation cannot be
-    checked against booking access. Treat it as not playable.
-  */
-  if (!video.trainerId) {
-    return {
-      isDemo: false,
-      hasAccess: false,
-    };
-  }
-
-  /*
-    Admins and the trainer who owns this video always have access.
-  */
-  if (session?.user) {
-    const isAdmin = session.user.role === "admin";
-
-    const isTrainerOwner =
-      session.user.role === "trainer" &&
-      (await trainerOwnsVideo(session.user.id, video.id));
-
-    if (isAdmin || isTrainerOwner) {
-      return {
-        isDemo: false,
-        hasAccess: true,
-      };
-    }
-  }
-
-  /*
-    Get all videos from this trainer, keep approved content,
-    then sort old -> new.
-
-    The first entry is the trainer's oldest approved upload,
-    which is the free demo video.
-  */
-  const trainerVideos = await getVideosByTrainer(video.trainerId);
-
-  const approvedVideos = trainerVideos
-    .filter((item) => item.status === "approved")
-    .sort((firstVideo, secondVideo) => {
-      const firstDate = new Date(
-        firstVideo.createdAt || firstVideo.uploadedAt || 0
-      ).getTime();
-
-      const secondDate = new Date(
-        secondVideo.createdAt || secondVideo.uploadedAt || 0
-      ).getTime();
-
-      return firstDate - secondDate;
-    });
-
-  const firstUploadedVideo = approvedVideos[0];
-
-  /*
-    Compare MongoDB IDs safely.
-  */
-  const isDemo =
-    firstUploadedVideo &&
-    firstUploadedVideo._id.toString() === String(video.id);
-
-  /*
-    The demo is public.
-  */
-  if (isDemo) {
-    return {
-      isDemo: true,
-      hasAccess: true,
-    };
-  }
-
-  /*
-    Every other video requires login plus unlocked booking access.
-  */
-  if (!session?.user?.id) {
-    return {
-      isDemo: false,
-      hasAccess: false,
-    };
-  }
-
-  const hasUnlocked = await hasUnlockedTrainerVideos(
-    session.user.id,
-    video.trainerId
-  );
-
-  return {
-    isDemo: false,
-    hasAccess: hasUnlocked,
-  };
-}
-
 export default async function VideoDetailPage({ params }) {
   const { id } = await params;
 
@@ -186,30 +76,20 @@ export default async function VideoDetailPage({ params }) {
     notFound();
   }
 
-  const session = await auth();
-
-  /*
-    Server-side authorization:
-    This must happen before passing `videoUrl` into VideoPlayer.
-  */
-  const { isDemo, hasAccess } = await getVideoAccess(video, session);
-
-  const trainerInitial = video.trainer?.charAt(0)?.toUpperCase() || "F";
-
-  /*
-    Never expose a locked video URL to an unauthorised browser.
-  */
-  const safeVideoUrl = hasAccess ? video.videoUrl : null;
+  const trainerInitial = video.trainer?.charAt(0)?.toUpperCase() || "K";
+  const safeVideoUrl = video.videoUrl;
+  const backHref = video.trainerId ? `/trainers/${video.trainerId}` : "/videos";
+  const backLabel = video.trainerId ? `Back to ${video.trainer}` : "Back to videos";
 
   return (
     <section className="min-h-screen bg-gray-50 pt-10 md:pt-20 lg:pt-20">
       <div className="mx-auto max-w-6xl px-6 pb-20 md:px-12">
         <Link
-          href="/videos"
+          href={backHref}
           className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-black/55 transition-all duration-300 hover:-translate-x-1 hover:text-black"
         >
           <ArrowLeft size={17} />
-          Back to videos
+          {backLabel}
         </Link>
 
         {/* Video player */}
@@ -220,8 +100,8 @@ export default async function VideoDetailPage({ params }) {
               thumbnail={video.thumbnail}
               title={video.title}
               isPlayable={Boolean(safeVideoUrl)}
-              isLocked={!hasAccess}
-              isDemo={isDemo}
+              isLocked={false}
+              isDemo={false}
             />
           </div>
         </Reveal>
@@ -231,7 +111,7 @@ export default async function VideoDetailPage({ params }) {
           <div>
             <Reveal delay={80}>
               <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-black/40 sm:text-xs">
-                {isDemo ? "Free demo video" : "Trainer video"}
+                Trainer Video
               </p>
 
               <h1 className="text-3xl font-black leading-tight text-black sm:text-4xl md:text-5xl">
@@ -265,57 +145,11 @@ export default async function VideoDetailPage({ params }) {
                 )}
 
                 <div className="flex items-center gap-2">
-                  {hasAccess ? (
-                    <>
-                      <PlayCircle size={17} />
-                      <span>{isDemo ? "Free demo" : "Unlocked"}</span>
-                    </>
-                  ) : (
-                    <>
-                      <LockKeyhole size={17} />
-                      <span>Locked content</span>
-                    </>
-                  )}
+                  <PlayCircle size={17} />
+                  <span>Available to watch</span>
                 </div>
               </div>
             </Reveal>
-
-            {!hasAccess && (
-              <Reveal delay={120}>
-                <div className="mt-7 rounded-2xl border border-black/10 bg-white p-5">
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black text-white">
-                      <LockKeyhole size={19} />
-                    </div>
-
-                    <div>
-                      <h2 className="font-bold text-black">
-                        This video is locked
-                      </h2>
-
-                      <p className="mt-1 text-sm leading-6 text-black/55">
-                        Book a session with {video.trainer || "this trainer"} to
-                        unlock their complete training video library.
-                      </p>
-
-                      {video.trainerId && (
-                        <Link
-                          href={`/trainers/${video.trainerId}`}
-                          className="group mt-4 inline-flex items-center gap-2 rounded-full bg-black px-5 py-3 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-gray-800 hover:shadow-lg"
-                        >
-                          View trainer and book
-
-                          <ArrowRight
-                            size={16}
-                            className="transition-transform duration-300 group-hover:translate-x-1"
-                          />
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
-            )}
 
             <Reveal delay={160}>
               <div className="mt-8">
@@ -345,7 +179,7 @@ export default async function VideoDetailPage({ params }) {
 
                 <div className="min-w-0">
                   <p className="truncate font-bold text-black">
-                    {video.trainer || "FitPro Trainer"}
+                    {video.trainer || "KP WELLORA Trainer"}
                   </p>
 
                   <p className="mt-1 text-sm text-black/45">
@@ -370,7 +204,7 @@ export default async function VideoDetailPage({ params }) {
               ) : (
                 <div className="mt-6 flex w-full items-center justify-center gap-2 rounded-full border border-black/10 bg-gray-50 px-4 py-3 text-sm font-semibold text-black/45">
                   <UserRound size={17} />
-                  FitPro trainer
+                  KP WELLORA trainer
                 </div>
               )}
             </aside>

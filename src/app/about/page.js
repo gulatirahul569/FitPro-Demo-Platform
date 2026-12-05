@@ -9,7 +9,7 @@ import AboutFinalCta from "@/components/about/AboutFinalCta";
 export const metadata = {
   title: "About Us",
   description:
-    "Learn how FitPro coordinates in-home fitness demos with suitable trainers based on your goals, location, and preferred timings.",
+    "Learn how KP WELLORA coordinates in-home fitness demos with suitable trainers based on your goals, location, and preferred timings.",
 };
 
 export default function AboutPage() {

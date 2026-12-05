@@ -17,7 +17,7 @@ import { isTrainerProfileComplete } from "@/lib/trainerEligibility";
 import { MAX_PRIVATE_FILE_BYTES } from "@/lib/fileValidation";
 
 const CONSENT_TEXT =
-  "I consent to FitPro collecting and verifying my Aadhaar offline e-KYC data, live selfie, certificates, police clearance, emergency contact, and payout details for trainer onboarding and platform safety.";
+  "I consent to KP WELLORA collecting and verifying my Aadhaar offline e-KYC data, live selfie, certificates, police clearance, emergency contact, and payout details for trainer onboarding and platform safety.";
 
 export default function TrainerOnboardingClient({ initialProfile, userName = "" }) {
   const [profile, setProfile] = useState(initialProfile || {});

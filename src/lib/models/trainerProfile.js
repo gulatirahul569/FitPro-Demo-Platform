@@ -32,7 +32,7 @@ import {
 
 export const TRAINER_CONSENT_VERSION = "trainer-onboarding-v1";
 export const TRAINER_CONSENT_TEXT =
-  "I consent to FitPro collecting and verifying my Aadhaar offline e-KYC data, live selfie, certificates, police clearance, emergency contact, and payout details for trainer onboarding and platform safety.";
+  "I consent to KP WELLORA collecting and verifying my Aadhaar offline e-KYC data, live selfie, certificates, police clearance, emergency contact, and payout details for trainer onboarding and platform safety.";
 
 const plain = (doc) => (doc ? JSON.parse(JSON.stringify(doc)) : null);
 

@@ -78,7 +78,7 @@ export default async function GymDetailPage({ params }) {
             <div className="max-w-3xl">
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/20 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white/85 backdrop-blur-sm">
                 <Building2 size={13} />
-                FitPro partner gym
+                KP WELLORA partner gym
               </div>
 
               <h1 className="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl md:text-6xl">
@@ -115,7 +115,7 @@ export default async function GymDetailPage({ params }) {
 
                 <p className="mt-5 max-w-3xl text-sm leading-7 text-black/60 sm:text-base">
                   {gym.description ||
-                    "Explore this FitPro partner gym, discover its training environment, and connect with certified trainers affiliated with this branch."}
+                    "Explore this KP WELLORA partner gym, discover its training environment, and connect with certified trainers affiliated with this branch."}
                 </p>
               </section>
             </Reveal>

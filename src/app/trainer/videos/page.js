@@ -6,7 +6,7 @@ import Reveal from "@/components/ui/Reveal";
 import { Play } from "lucide-react";
 
 export const metadata = {
-  title: "My Videos | FitPro Trainer",
+  title: "My Videos | KP WELLORA Trainer",
   description: "Manage and preview your uploaded training videos.",
 };
 

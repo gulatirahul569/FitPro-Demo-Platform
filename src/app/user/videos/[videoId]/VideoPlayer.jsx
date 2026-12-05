@@ -6,12 +6,9 @@ export default function VideoPlayer({
   videoUrl,
   thumbnail,
   title,
-  isPlayable,
-  isLocked,
-  isDemo,
+  isPlayable = true,
 }) {
-  if (!isPlayable || isLocked) {
-    // Locked state – show thumbnail + lock overlay
+  if (!isPlayable || !videoUrl) {
     return (
       <div className="relative aspect-video w-full overflow-hidden bg-black">
         {thumbnail ? (
@@ -35,15 +32,31 @@ export default function VideoPlayer({
     );
   }
 
-  // Playable state – render iframe
+  // If it's a standard web video (mp4, webm, etc.) or youtube/embed
+  const isEmbed = videoUrl.includes("youtube") || videoUrl.includes("vimeo") || videoUrl.includes("embed");
+
+  if (isEmbed) {
+    return (
+      <div className="aspect-video w-full overflow-hidden bg-black">
+        <iframe
+          src={videoUrl}
+          title={title}
+          className="h-full w-full"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="aspect-video w-full overflow-hidden bg-black">
-      <iframe
+      <video
         src={videoUrl}
-        title={title}
-        className="h-full w-full"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowFullScreen
+        poster={thumbnail}
+        controls
+        playsInline
+        className="h-full w-full object-contain"
       />
     </div>
   );

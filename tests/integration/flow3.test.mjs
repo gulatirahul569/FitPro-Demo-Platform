@@ -131,7 +131,7 @@ const realFetch = globalThis.fetch;
 function captureEmails() {
   sent.length = 0;
   process.env.RESEND_API_KEY = "test-key";
-  process.env.NOTIFY_FROM_EMAIL = "FitPro <no-reply@test.com>";
+  process.env.NOTIFY_FROM_EMAIL = "KP WELLORA <no-reply@test.com>";
   process.env.SALES_NOTIFY_EMAIL = "sales@team.com";
   process.env.ADMIN_NOTIFY_EMAIL = "admin@team.com";
   globalThis.fetch = async (url, init) => {

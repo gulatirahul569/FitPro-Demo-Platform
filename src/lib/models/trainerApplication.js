@@ -22,7 +22,7 @@ import {
 
 export const TRAINER_APP_CONSENT_VERSION = "trainer-apply-v1";
 export const TRAINER_APP_CONSENT_TEXT =
-  "I consent to FitPro collecting and verifying my application details, resume, and certification documents for trainer recruitment and onboarding.";
+  "I consent to KP WELLORA collecting and verifying my application details, resume, and certification documents for trainer recruitment and onboarding.";
 
 const EMAIL_VERIFY_TTL_MS = 48 * 60 * 60 * 1000;
 const INVITE_TOKEN_TTL_MS = 72 * 60 * 60 * 1000;

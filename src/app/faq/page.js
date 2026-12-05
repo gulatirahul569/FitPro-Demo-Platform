@@ -13,7 +13,7 @@ export const metadata = {
 // FAQPage structured data below. Edit freely; the page and JSON-LD update together.
 const groups = [
   {
-    title: "About FitPro",
+    title: "About KP WELLORA",
     items: [
       {
         q: `What is ${BRAND.name}?`,
@@ -72,7 +72,7 @@ const groups = [
     items: [
       {
         q: "Is it safe to start a new workout programme?",
-        a: "Content on FitPro is general information, not medical advice. Consult a qualified healthcare professional before starting any programme, especially if you have a medical condition or injury.",
+        a: "Content on KP WELLORA is general information, not medical advice. Consult a qualified healthcare professional before starting any programme, especially if you have a medical condition or injury.",
       },
       {
         q: "How is my personal data used?",

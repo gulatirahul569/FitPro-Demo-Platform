@@ -101,7 +101,7 @@ export default async function GymsPage() {
 
                   <div className="absolute bottom-0 left-0 right-0 p-6 text-white md:p-8">
                     <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-white/75">
-                      FitPro partner gyms
+                      KP WELLORA partner gyms
                     </p>
 
                     <p className="max-w-sm text-2xl font-bold leading-tight md:text-3xl">
@@ -126,7 +126,7 @@ export default async function GymsPage() {
                 </h1>
 
                 <p className="mt-6 max-w-xl text-sm leading-7 text-black/60 sm:text-base">
-                  Explore gyms listed on FitPro and discover trainers affiliated
+                  Explore gyms listed on KP WELLORA and discover trainers affiliated
                   with each gym branch. Select a nearby facility, view approved
                   trainers at that location, and choose a space that supports
                   your fitness routine.

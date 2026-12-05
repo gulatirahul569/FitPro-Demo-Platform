@@ -52,11 +52,11 @@ function BrandLogo({ className = "" }) {
   return (
     <Link
       href="/"
-      aria-label="FITPRO home"
+      aria-label="KP WELLORA home"
       className={`inline-flex w-fit items-center gap-2 text-2xl font-extrabold tracking-widest text-white transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${className}`}
     >
       <Dumbbell size={26} strokeWidth={2.5} />
-      FITPRO
+      KP WELLORA
     </Link>
   );
 }
@@ -138,7 +138,7 @@ export default function LoginPage() {
         className="absolute inset-0 bg-[#070d17]/80 lg:hidden"
       />
 
-      {/* Mobile FITPRO logo */}
+      {/* Mobile KP WELLORA logo */}
       <BrandLogo className="absolute left-6 top-6 z-20 text-xl lg:hidden" />
 
       {/* Desktop brand panel */}
@@ -156,7 +156,7 @@ export default function LoginPage() {
           className="absolute inset-0 bg-gradient-to-t from-[#070d17]/50 via-[#0b1d3a]/20 to-[#0b2a5c]/10"
         />
 
-        {/* Desktop FITPRO logo */}
+        {/* Desktop KP WELLORA logo */}
         <BrandLogo className="relative z-10" />
 
         {/* Brand message */}
@@ -173,7 +173,7 @@ export default function LoginPage() {
 
         {/* Copyright */}
         <p className="relative z-10 text-sm text-white/50">
-          &copy; {new Date().getFullYear()} FITPRO
+          &copy; {new Date().getFullYear()} KP WELLORA
         </p>
       </div>
 

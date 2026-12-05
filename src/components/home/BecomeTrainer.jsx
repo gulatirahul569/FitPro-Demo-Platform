@@ -62,7 +62,7 @@ export default function BecomeTrainer() {
 
               <div>
                 <p className="text-xs font-bold text-black sm:text-sm">
-                  Grow with FitPro
+                  Grow with KP WELLORA
                 </p>
 
                 <p className="mt-0.5 text-[10px] text-black/50 sm:text-xs">
@@ -77,7 +77,7 @@ export default function BecomeTrainer() {
         <Reveal delay={120}>
           <div className="flex flex-col justify-center">
             <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-black/40 sm:text-xs sm:mb-4">
-              Join the FitPro Network
+              Join the KP WELLORA Network
             </p>
 
             <h2 className="text-2xl font-black uppercase leading-tight text-black sm:text-3xl md:text-4xl lg:text-5xl">
@@ -93,7 +93,7 @@ export default function BecomeTrainer() {
               </p>
 
               <p>
-                FitPro gives you the tools to build your professional presence,
+                KP WELLORA gives you the tools to build your professional presence,
                 manage your services, and grow your personal training business.
               </p>
             </div>

@@ -154,7 +154,7 @@ export default function RegisterPage() {
         className="absolute inset-0 bg-[#070d17]/80 lg:hidden"
       />
 
-      {/* Mobile FITPRO logo */}
+      {/* Mobile KP WELLORA logo */}
       <BrandLogo className="absolute left-6 top-6 z-20 text-xl lg:hidden" />
 
       {/* Desktop brand panel */}
@@ -172,7 +172,7 @@ export default function RegisterPage() {
           className="absolute inset-0 bg-gradient-to-t from-[#070d17]/50 via-[#0b1d3a]/20 to-[#0b2a5c]/10"
         />
 
-        {/* Desktop FITPRO logo */}
+        {/* Desktop KP WELLORA logo */}
         <BrandLogo className="relative z-10" />
 
         {/* Brand message */}

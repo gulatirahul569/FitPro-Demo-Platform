@@ -5,12 +5,12 @@ import { BRAND } from "@/lib/brand";
 export const metadata = {
   title: "Privacy Policy",
   description:
-    "FitPro Privacy Policy – how we collect, use, share, and protect your personal information, and the choices and rights you have.",
+    "KP WELLORA Privacy Policy – how we collect, use, share, and protect your personal information, and the choices and rights you have.",
   alternates: { canonical: "/privacy" },
 };
 
 // TODO: replace with your real contact details before launch.
-const CONTACT_EMAIL = "support@fitpro.example";
+const CONTACT_EMAIL = "support@kpwellora.example";
 const LAST_UPDATED = "October 16, 2026";
 
 // Each block is either a paragraph (string) or { list: [...] }.
@@ -19,13 +19,13 @@ const sections = [
     title: "1. Who we are",
     content: [
       `${BRAND.name} (“${BRAND.name}”, “we”, “us”, or “our”) is an online platform that helps people request in-home fitness demos and coordinates those requests with suitable trainers. This Privacy Policy explains what personal information we collect, why we collect it, how we use and protect it, and the rights you have over it.`,
-      "By accessing or using FitPro, you acknowledge that you have read this policy. If you do not agree with it, please do not use the platform.",
+      "By accessing or using KP WELLORA, you acknowledge that you have read this policy. If you do not agree with it, please do not use the platform.",
     ],
   },
   {
     title: "2. Information we collect",
     content: [
-      "We collect only the information we need to handle demo requests and operate FitPro. This includes:",
+      "We collect only the information we need to handle demo requests and operate KP WELLORA. This includes:",
       {
         list: [
           "Demo request information: your name, email address, phone number, address or PIN code, fitness goal, package interest, preferred demo time slots, and any notes you provide.",
@@ -70,9 +70,9 @@ const sections = [
       {
         list: [
           "Assigned trainers: where a demo is being coordinated, we may share the minimum necessary details, such as your name, contact information, location or PIN code, fitness goal, and agreed demo time, with the trainer assigned to the demo.",
-          "Service providers: trusted vendors that help us operate FitPro, such as hosting, database, authentication, analytics, email delivery, payment processing, and customer-support tools. They may process data only on our instructions and under confidentiality obligations.",
-          "Legal and safety: where required by law, court order, or government request, or where necessary to protect the rights, safety, or property of FitPro, our users, or the public.",
-          "Business transfers: if FitPro is involved in a merger, acquisition, or sale of assets, your information may be transferred, and we will notify you of any material change in how it is handled.",
+          "Service providers: trusted vendors that help us operate KP WELLORA, such as hosting, database, authentication, analytics, email delivery, payment processing, and customer-support tools. They may process data only on our instructions and under confidentiality obligations.",
+          "Legal and safety: where required by law, court order, or government request, or where necessary to protect the rights, safety, or property of KP WELLORA, our users, or the public.",
+          "Business transfers: if KP WELLORA is involved in a merger, acquisition, or sale of assets, your information may be transferred, and we will notify you of any material change in how it is handled.",
         ],
       },
     ],
@@ -98,7 +98,7 @@ const sections = [
   {
     title: "9. International data transfers",
     content: [
-      "FitPro is hosted on cloud infrastructure that may be located outside your country, including outside India. By using the platform, you understand that your information may be processed and stored in other jurisdictions. Where required, we take steps to ensure that such transfers are protected by appropriate safeguards and comply with applicable law.",
+      "KP WELLORA is hosted on cloud infrastructure that may be located outside your country, including outside India. By using the platform, you understand that your information may be processed and stored in other jurisdictions. Where required, we take steps to ensure that such transfers are protected by appropriate safeguards and comply with applicable law.",
     ],
   },
   {
@@ -122,13 +122,13 @@ const sections = [
   {
     title: "11. Children’s privacy",
     content: [
-      "FitPro is intended for users who are 18 years of age or older. We do not knowingly collect personal data from children. If you believe a child has provided us with personal data, please contact us and we will delete it promptly.",
+      "KP WELLORA is intended for users who are 18 years of age or older. We do not knowingly collect personal data from children. If you believe a child has provided us with personal data, please contact us and we will delete it promptly.",
     ],
   },
   {
     title: "12. Third-party links and services",
     content: [
-      "FitPro may contain links to third-party websites, social media pages, or services. We are not responsible for their privacy practices or content, and we encourage you to read their policies before sharing any information.",
+      "KP WELLORA may contain links to third-party websites, social media pages, or services. We are not responsible for their privacy practices or content, and we encourage you to read their policies before sharing any information.",
     ],
   },
   {
@@ -140,7 +140,7 @@ const sections = [
   {
     title: "14. Changes to this policy",
     content: [
-      'We may update this Privacy Policy from time to time. When we make material changes, we will update the “Last updated” date above and, where appropriate, notify you through the platform or by email. Your continued use of FitPro after changes take effect means you accept the updated policy.',
+      'We may update this Privacy Policy from time to time. When we make material changes, we will update the “Last updated” date above and, where appropriate, notify you through the platform or by email. Your continued use of KP WELLORA after changes take effect means you accept the updated policy.',
     ],
   },
 ];

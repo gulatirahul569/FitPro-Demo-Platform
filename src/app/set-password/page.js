@@ -96,7 +96,7 @@ function SetPasswordInner() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-black">Set your trainer password</h1>
-            <p className="text-xs text-gray-500">FitPro Trainer Onboarding</p>
+            <p className="text-xs text-gray-500">KP WELLORA Trainer Onboarding</p>
           </div>
         </div>
 

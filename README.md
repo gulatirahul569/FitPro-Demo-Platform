@@ -1,6 +1,6 @@
-# FitPro — Personal Training Platform
+# KP WELLORA — Personal Training Platform
 
-FitPro sells at-home personal training. A customer pays online for a **demo session** or a **main package**; the FitPro sales team then arranges a trainer and a time. This repository is the website plus the internal tools (sales, trainer, admin).
+KP WELLORA sells at-home personal training. A customer pays online for a **demo session** or a **main package**; the KP WELLORA sales team then arranges a trainer and a time. This repository is the website plus the internal tools (sales, trainer, admin).
 
 Live: https://fit-pro-demo-platform.vercel.app/
 

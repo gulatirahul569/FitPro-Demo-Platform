@@ -12,8 +12,8 @@ export const metadata = {
 };
 
 
-const EMAIL = "support@fitpro.example";
-const COMPANY = "FitPro Fitness Pvt. Ltd.";
+const EMAIL = "support@kpwellora.example";
+const COMPANY = "KP WELLORA Fitness Pvt. Ltd.";
 const ADDRESS = {
   street: "example",
   city: "panchkula",

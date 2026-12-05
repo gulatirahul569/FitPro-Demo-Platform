@@ -12,7 +12,7 @@ export default async function AdminProfilePage() {
   return (
     <div>
       <h1 className="text-2xl font-bold text-black mb-1">My Profile</h1>
-      <p className="text-gray-500 mb-8">Your FitPro administrator account.</p>
+      <p className="text-gray-500 mb-8">Your KP WELLORA administrator account.</p>
 
       <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 max-w-lg">
         <div className="flex items-center gap-4 mb-8 pb-8 border-b border-gray-100">

@@ -18,6 +18,7 @@ import {
   Menu,
   X,
   ShieldCheck,
+  Trophy,
 } from "lucide-react";
 import { useState } from "react";
 import { FEATURES } from "@/lib/features";
@@ -28,6 +29,7 @@ const VERIFIED_STAGES = new Set(["verified", "listing_requested", "listed"]);
 const allNavItems = [
   { href: "/trainer/onboarding", label: "Onboarding & KYC", icon: ShieldCheck, flag: "trainerVerification", allowOnboarding: true },
   { href: "/trainer/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/trainer/leaderboard", label: "Leaderboard", icon: Trophy },
   { href: "/trainer/profile", label: "My Profile", icon: User, allowOnboarding: true },
   { href: "/trainer/videos", label: "My Videos", icon: Video },
   { href: "/trainer/clients", label: "My Clients", icon: Users },

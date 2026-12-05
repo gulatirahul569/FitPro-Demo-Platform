@@ -79,7 +79,7 @@ export default function PublicOnboardingPage() {
             href="/"
             className="mt-6 inline-block rounded-lg bg-black px-5 py-2.5 text-sm font-semibold text-white"
           >
-            Back to FitPro
+            Back to KP WELLORA
           </Link>
         </div>
       </main>
@@ -99,7 +99,7 @@ export default function PublicOnboardingPage() {
                 : "Link unavailable"}
           </h1>
           <p className="mt-2 text-sm text-gray-600">
-            {state.error || "Please contact the FitPro sales team for a fresh onboarding link."}
+            {state.error || "Please contact the KP WELLORA sales team for a fresh onboarding link."}
           </p>
         </div>
       </main>
@@ -111,7 +111,7 @@ export default function PublicOnboardingPage() {
       <div className="mx-auto max-w-2xl rounded-2xl border border-gray-200 bg-white p-6 sm:p-8">
         <div className="mb-6 border-b border-gray-100 pb-4">
           <p className="text-xs font-bold uppercase tracking-widest text-gray-400">
-            FitPro Customer Onboarding
+            KP WELLORA Customer Onboarding
           </p>
           <h1 className="mt-1 text-2xl font-bold text-black">
             {state.packageName || "Complete your onboarding"}

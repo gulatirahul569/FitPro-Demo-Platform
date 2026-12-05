@@ -5,12 +5,12 @@ import { BRAND } from "@/lib/brand";
 export const metadata = {
   title: "Cookie Policy",
   description:
-    "FitPro Cookie Policy – what cookies and similar technologies we use, why we use them, and how you can control them.",
+    "KP WELLORA Cookie Policy – what cookies and similar technologies we use, why we use them, and how you can control them.",
   alternates: { canonical: "/cookies" },
 };
 
 // TODO: replace with your real contact details before launch.
-const CONTACT_EMAIL = "support@fitpro.example";
+const CONTACT_EMAIL = "support@kpwellora.example";
 const LAST_UPDATED = "October 16, 2026";
 
 const cookieTypes = [
@@ -27,7 +27,7 @@ const cookieTypes = [
   {
     name: "Analytics and performance",
     purpose:
-      "Help us understand how visitors use FitPro, which pages are popular, and where errors occur, so we can improve speed and usability. Data is aggregated and not used to identify you personally.",
+      "Help us understand how visitors use KP WELLORA, which pages are popular, and where errors occur, so we can improve speed and usability. Data is aggregated and not used to identify you personally.",
   },
 ];
 
@@ -36,7 +36,7 @@ const sections = [
   {
     title: "1. What are cookies?",
     content: [
-      "Cookies are small text files placed on your device when you visit a website. They allow the site to recognise your device, remember your actions and preferences over time, and help us provide a better, more secure experience. Cookies set by FitPro are called first-party cookies; those set by other companies whose services we use are called third-party cookies.",
+      "Cookies are small text files placed on your device when you visit a website. They allow the site to recognise your device, remember your actions and preferences over time, and help us provide a better, more secure experience. Cookies set by KP WELLORA are called first-party cookies; those set by other companies whose services we use are called third-party cookies.",
     ],
   },
   {
@@ -63,7 +63,7 @@ const sections = [
   {
     title: "4. Third-party cookies",
     content: [
-      "Some cookies are set by trusted third parties that provide services to us, such as our hosting platform, analytics tools, payment providers, and embedded content like maps or fonts. These providers may collect information about your use of FitPro and other sites according to their own privacy policies. We do not control those cookies, so please review the relevant provider’s policy for details.",
+      "Some cookies are set by trusted third parties that provide services to us, such as our hosting platform, analytics tools, payment providers, and embedded content like maps or fonts. These providers may collect information about your use of KP WELLORA and other sites according to their own privacy policies. We do not control those cookies, so please review the relevant provider’s policy for details.",
     ],
   },
   {
@@ -84,7 +84,7 @@ const sections = [
           "Clear cookies automatically each time you close the browser.",
         ],
       },
-      "Blocking strictly necessary cookies may prevent you from signing in or using some features of FitPro. Because settings differ between browsers and devices, see your browser’s help pages (for example Chrome, Safari, Firefox, or Edge) for step-by-step instructions.",
+      "Blocking strictly necessary cookies may prevent you from signing in or using some features of KP WELLORA. Because settings differ between browsers and devices, see your browser’s help pages (for example Chrome, Safari, Firefox, or Edge) for step-by-step instructions.",
     ],
   },
   {

@@ -15,7 +15,7 @@ import { createNotification } from "@/lib/models/notification";
 //
 // Environment variables (all optional):
 //   RESEND_API_KEY       your Resend API key
-//   NOTIFY_FROM_EMAIL    sender, e.g.  FitPro <no-reply@yourdomain.com>  (domain verified in Resend)
+//   NOTIFY_FROM_EMAIL    sender, e.g.  KP WELLORA <no-reply@yourdomain.com>  (domain verified in Resend)
 //   SALES_NOTIFY_EMAIL   who is told about new paid leads and trainer responses (comma separated)
 //   ADMIN_NOTIFY_EMAIL   who is told about refunds (comma separated, falls back to sales)
 
@@ -566,7 +566,7 @@ export async function notifyTrainerApplicationVerify({ application, verifyUrl })
       lines: [
         `Hi ${application.name || "there"},`,
         "",
-        "Thank you for applying to become a FitPro trainer.",
+        "Thank you for applying to become a KP WELLORA trainer.",
         "Please click the link below to verify your email address so our team can review your application:",
         verifyUrl,
         "",
@@ -625,7 +625,7 @@ export async function notifyApplicantShortlisted({ application }) {
       lines: [
         `Hi ${application.name || "there"},`,
         "",
-        "Good news! Your FitPro trainer application has been shortlisted.",
+        "Good news! Your KP WELLORA trainer application has been shortlisted.",
         "Our team will contact you shortly with interview details.",
       ],
     }),
@@ -642,10 +642,10 @@ export async function notifyApplicantInterviewScheduled({ application }) {
       lines: [
         `Hi ${application.name || "there"},`,
         "",
-        "Your FitPro trainer interview has been scheduled:",
+        "Your KP WELLORA trainer interview has been scheduled:",
         `When: ${iv.at || "TBD"}`,
         `Mode: ${iv.mode || "call"}`,
-        `Interviewer: ${iv.interviewer || "FitPro Team"}`,
+        `Interviewer: ${iv.interviewer || "KP WELLORA Team"}`,
       ],
     }),
   ]);
@@ -660,7 +660,7 @@ export async function notifyApplicantRejected({ application, reason }) {
       lines: [
         `Hi ${application.name || "there"},`,
         "",
-        "Thank you for taking the time to apply to FitPro.",
+        "Thank you for taking the time to apply to KP WELLORA.",
         "After reviewing your application, we are unable to move forward at this time.",
         reason ? `Feedback: ${reason}` : "",
         "",
@@ -680,9 +680,9 @@ export async function notifyTrainerInvited({ application, userId, inviteUrl, upg
         lines: [
           `Hi ${application.name || "there"},`,
           "",
-          "Congratulations! You passed the FitPro trainer interview.",
+          "Congratulations! You passed the KP WELLORA trainer interview.",
           upgradedExisting
-            ? "Your existing FitPro account has been upgraded to Trainer. You can set or update your password with the link below (valid 72 hours):"
+            ? "Your existing KP WELLORA account has been upgraded to Trainer. You can set or update your password with the link below (valid 72 hours):"
             : "Please set your password using this one-time link (valid 72 hours) to begin identity onboarding:",
           inviteUrl,
         ],

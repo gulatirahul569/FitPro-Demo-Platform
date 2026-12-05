@@ -182,7 +182,7 @@ export default function UsersTable({ users, currentAdminId }) {
                 onChange={(e) =>
                   setNewAccount((prev) => ({ ...prev, email: e.target.value }))
                 }
-                placeholder="sales@fitpro.com"
+                placeholder="sales@kpwellora.com"
                 className="w-full px-3.5 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-black"
               />
             </div>

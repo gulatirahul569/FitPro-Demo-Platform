@@ -169,7 +169,7 @@ export default async function AdminDashboardPage() {
       </h1>
 
       <p className="text-gray-500 mb-8">
-        Here&apos;s an overview of the FitPro platform.
+        Here&apos;s an overview of the KP WELLORA platform.
       </p>
 
       {/* Stats grid */}

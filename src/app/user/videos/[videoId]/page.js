@@ -42,31 +42,10 @@ async function getVideo(id) {
 }
 
 async function getVideoAccess(video, session) {
-  // No trainer relation → cannot check access → treat as locked
-  if (!video.trainerId) {
-    return {
-      isDemo: false,
-      hasAccess: false,
-    };
-  }
-
-  // For user videos, we don't have a “demo” concept like public videos.
-  // Access is based purely on unlocked trainer videos via bookings.
-  if (!session?.user?.id) {
-    return {
-      isDemo: false,
-      hasAccess: false,
-    };
-  }
-
-  const hasUnlocked = await hasUnlockedTrainerVideos(
-    session.user.id,
-    video.trainerId
-  );
-
+  // For user videos, we treat all videos as accessible.
   return {
     isDemo: false,
-    hasAccess: hasUnlocked,
+    hasAccess: true,
   };
 }
 
@@ -118,7 +97,7 @@ export default async function UserVideoDetailPage({ params }) {
           <div>
             <Reveal delay={80}>
               <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-black/40 sm:text-xs">
-                {isDemo ? "Free demo video" : "Paid session video"}
+                Training session video
               </p>
 
               <h1 className="text-3xl font-black leading-tight text-black sm:text-4xl md:text-5xl">
@@ -152,17 +131,8 @@ export default async function UserVideoDetailPage({ params }) {
                 )}
 
                 <div className="flex items-center gap-2">
-                  {hasAccess ? (
-                    <>
-                      <PlayCircle size={17} />
-                      <span>Unlocked</span>
-                    </>
-                  ) : (
-                    <>
-                      <LockKeyhole size={17} />
-                      <span>Locked content</span>
-                    </>
-                  )}
+                  <PlayCircle size={17} />
+                  <span>Available to watch</span>
                 </div>
               </div>
             </Reveal>
@@ -232,7 +202,7 @@ export default async function UserVideoDetailPage({ params }) {
 
                 <div className="min-w-0">
                   <p className="truncate font-bold text-black">
-                    {video.trainer || "FitPro Trainer"}
+                    {video.trainer || "KP WELLORA Trainer"}
                   </p>
 
                   <p className="mt-1 text-sm text-black/45">
@@ -257,7 +227,7 @@ export default async function UserVideoDetailPage({ params }) {
               ) : (
                 <div className="mt-6 flex w-full items-center justify-center gap-2 rounded-full border border-black/10 bg-gray-50 px-4 py-3 text-sm font-semibold text-black/45">
                   <UserRound size={17} />
-                  FitPro trainer
+                  KP WELLORA trainer
                 </div>
               )}
             </aside>

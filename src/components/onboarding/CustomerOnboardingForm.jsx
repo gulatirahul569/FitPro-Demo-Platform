@@ -5,7 +5,7 @@ import { Loader2, Upload, ShieldCheck } from "lucide-react";
 import { FITNESS_GOALS } from "@/lib/leadOptions";
 
 export const CONSENT_TEXT =
-  "I consent to FitPro collecting my personal details, fitness goal, health/injury notes, emergency contact, and Aadhaar offline e-KYC data (name, DOB, gender, address, photo, and last 4 digits) solely to verify identity, deliver safe personal training, and maintain package records. Sensitive documents are stored privately and kept only as long as needed for service and legal compliance.";
+  "I consent to KP WELLORA collecting my personal details, fitness goal, health/injury notes, emergency contact, and Aadhaar offline e-KYC data (name, DOB, gender, address, photo, and last 4 digits) solely to verify identity, deliver safe personal training, and maintain package records. Sensitive documents are stored privately and kept only as long as needed for service and legal compliance.";
 
 const inputClass =
   "w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-black focus:border-black focus:outline-none";

@@ -12,7 +12,7 @@ import { signOnboardingVerification, verifyOnboardingCookie } from "@/lib/onboar
 
 export const runtime = "nodejs";
 
-const COOKIE_NAME = "fitpro_ob_v";
+const COOKIE_NAME = "kpwellora_ob_v";
 
 export async function GET(request, { params }) {
   if (!FEATURES.customerOnboarding) {

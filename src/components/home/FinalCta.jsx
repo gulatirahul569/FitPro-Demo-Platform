@@ -46,7 +46,7 @@ export default function FinalCta() {
                 >
                   <defs>
                     <path
-                      id="fitpro-badge-circle"
+                      id="kpwellora-badge-circle"
                       d="M 50,50 m -38,0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0"
                     />
                   </defs>
@@ -55,7 +55,7 @@ export default function FinalCta() {
                     style={{ fontSize: 9, fontWeight: 700 }}
                   >
                     <textPath
-                      href="#fitpro-badge-circle"
+                      href="#kpwellora-badge-circle"
                       textLength="236"
                       lengthAdjust="spacing"
                     >

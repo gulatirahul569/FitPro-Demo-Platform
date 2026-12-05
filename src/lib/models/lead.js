@@ -450,7 +450,7 @@ export async function verifyOnboardingLinkPhone(rawToken, phoneInput, now = new 
   }
 
   if (lead.onboardingTokenExpiresAt && new Date(lead.onboardingTokenExpiresAt).getTime() <= now.getTime()) {
-    return { ok: false, status: 410, error: "This onboarding link has expired. Please ask FitPro for a new link." };
+    return { ok: false, status: 410, error: "This onboarding link has expired. Please ask KP WELLORA for a new link." };
   }
 
   if (lead.onboardingLockedAt || (lead.onboardingPhoneAttempts || 0) >= MAX_ONBOARDING_PHONE_ATTEMPTS) {
@@ -458,7 +458,7 @@ export async function verifyOnboardingLinkPhone(rawToken, phoneInput, now = new 
       ok: false,
       status: 423,
       locked: true,
-      error: "This onboarding link is locked after too many incorrect phone attempts. Please ask FitPro for a new link.",
+      error: "This onboarding link is locked after too many incorrect phone attempts. Please ask KP WELLORA for a new link.",
     };
   }
 

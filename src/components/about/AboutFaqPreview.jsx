@@ -66,7 +66,7 @@ export default function AboutFaqPreview() {
               </h2>
 
               <p className="mt-6 max-w-md text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
-                Here are a few common questions about how the FitPro demo
+                Here are a few common questions about how the KP WELLORA demo
                 process works.
               </p>
 

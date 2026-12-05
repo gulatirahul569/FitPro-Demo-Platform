@@ -8,6 +8,7 @@ import {
 } from "@/lib/models/review";
 import { getDb } from "@/lib/db";
 import { parseSlotIST } from "@/lib/pipelineRules";
+import { getTrainerLeaderboardData } from "@/lib/models/leaderboard";
 import StarRating from "@/components/ui/StarRating";
 import {
   Users,
@@ -17,6 +18,7 @@ import {
   Video,
   Clock,
   ArrowRight,
+  Trophy,
 } from "lucide-react";
 
 export default async function TrainerDashboardPage() {
@@ -35,7 +37,7 @@ export default async function TrainerDashboardPage() {
   const FINAL = ["Completed", "Cancelled", "No Show", "Declined by Trainer"];
   const WAITING = ["Waiting for Trainer", "Waiting for Customer", "Pending Payment"];
 
-  const [enrollments, myBookings, allReviews, ratingSummary, demoBookings] =
+  const [enrollments, myBookings, allReviews, ratingSummary, demoBookings, leaderboardData] =
     await Promise.all([
       listEnrollmentsByTrainer(session.user.id, ["Active"]),
       db
@@ -52,6 +54,7 @@ export default async function TrainerDashboardPage() {
         .sort({ date: 1, time: 1 })
         .limit(5)
         .toArray(),
+      getTrainerLeaderboardData(session.user.id, "week"),
     ]);
 
   const nowMs = new Date().getTime();
@@ -65,6 +68,8 @@ export default async function TrainerDashboardPage() {
   }).length;
 
   const completedSessions = myBookings.filter((b) => b.status === "Completed").length;
+
+  const myRank = leaderboardData.myRank;
 
   const stats = [
     {
@@ -193,6 +198,31 @@ export default async function TrainerDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {/* Leaderboard widget */}
+        <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-6 lg:col-span-3">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md">
+                <Trophy size={24} />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-blue-900">Weekly Leaderboard</h2>
+                <p className="text-xs text-blue-700/70">
+                  {myRank
+                    ? `You are ranked #${myRank.rank} with ${myRank.points} pts this week!`
+                    : "Complete sessions to start earning leaderboard points."}
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/trainer/leaderboard"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white transition-all hover:bg-blue-700"
+            >
+              View Full Leaderboard <ArrowRight size={14} />
+            </Link>
+          </div>
+        </div>
+
         {/* Active packages */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 lg:col-span-2">
           <div className="mb-5 flex items-center justify-between">
