@@ -1,253 +1,194 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { Search, Calendar, CheckCircle2 } from "lucide-react";
+import { STAGE_LABELS } from "@/lib/trainerStageRules";
 
-const statusStyles = {
-  pending: "bg-yellow-100 text-yellow-700",
-  approved: "bg-green-100 text-green-700",
-  rejected: "bg-red-100 text-red-700",
-};
+const STAGE_TABS = [
+  { key: "all", label: "All" },
+  { key: "applied", label: "Applied" },
+  { key: "shortlisted", label: "Shortlisted" },
+  { key: "interview_scheduled", label: "Interview Scheduled" },
+  { key: "interview_passed", label: "Interview Passed" },
+  { key: "invited", label: "Invited" },
+  { key: "onboarding", label: "Onboarding" },
+  { key: "rejected", label: "Rejected" },
+];
+
+function resolveStage(app) {
+  if (app.stage) return app.stage;
+  if (app.status === "approved") return "listed";
+  if (app.status === "rejected") return "rejected";
+  return "applied";
+}
+
+function stageBadgeClass(stage) {
+  switch (stage) {
+    case "applied":
+      return "bg-amber-50 text-amber-800 border-amber-200";
+    case "shortlisted":
+      return "bg-blue-50 text-blue-800 border-blue-200";
+    case "interview_scheduled":
+      return "bg-indigo-50 text-indigo-800 border-indigo-200";
+    case "interview_passed":
+      return "bg-emerald-50 text-emerald-800 border-emerald-200";
+    case "invited":
+    case "onboarding":
+      return "bg-purple-50 text-purple-800 border-purple-200";
+    case "verified":
+    case "listed":
+      return "bg-green-50 text-green-800 border-green-200";
+    case "rejected":
+    case "suspended":
+      return "bg-red-50 text-red-700 border-red-200";
+    default:
+      return "bg-gray-100 text-gray-700 border-gray-200";
+  }
+}
 
 export default function ApplicationsTable({ applications }) {
-  const [items, setItems] = useState(applications);
-  const [loadingId, setLoadingId] = useState(null);
+  const [stageFilter, setStageFilter] = useState("all");
+  const [query, setQuery] = useState("");
 
-  const updateApplication = async (id, status) => {
-    setLoadingId(id);
-
-    try {
-      const response = await fetch(`/api/admin/applications/${id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ status }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error);
-      }
-
-      setItems((current) =>
-        current.map((item) =>
-          item._id === id ? { ...item, status } : item
-        )
-      );
-    } catch (error) {
-      alert(error.message || "Unable to update the application.");
-    } finally {
-      setLoadingId(null);
+  const counts = useMemo(() => {
+    const map = { all: applications.length };
+    for (const app of applications) {
+      const s = resolveStage(app);
+      map[s] = (map[s] || 0) + 1;
     }
-  };
+    return map;
+  }, [applications]);
 
-  if (items.length === 0) {
-    return (
-      <div className="rounded-2xl border border-gray-200 bg-white p-8 sm:p-12 text-center">
-        <p className="text-sm text-gray-500">No trainer applications yet.</p>
-      </div>
-    );
-  }
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return applications.filter((app) => {
+      const s = resolveStage(app);
+      if (stageFilter !== "all" && s !== stageFilter) return false;
+      if (!q) return true;
+      return (
+        String(app.name || "").toLowerCase().includes(q) ||
+        String(app.email || "").toLowerCase().includes(q) ||
+        String(app.city || "").toLowerCase().includes(q) ||
+        String(app.specialization || "").toLowerCase().includes(q) ||
+        String(app.applicationId || "").toLowerCase().includes(q)
+      );
+    });
+  }, [applications, stageFilter, query]);
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
-      {/* Mobile card layout */}
-      <div className="divide-y divide-gray-100 md:hidden">
-        {items.map((application) => {
-          const isLoading = loadingId === application._id;
-
+    <div className="space-y-4">
+      <div className="flex flex-wrap gap-2">
+        {STAGE_TABS.map((tab) => {
+          const active = stageFilter === tab.key;
+          const count = counts[tab.key] || 0;
           return (
-            <div key={application._id} className="p-4 sm:p-5">
-              {/* Applicant */}
-              <div className="flex items-start justify-between gap-3 mb-4">
-                <div className="min-w-0">
-                  <p className="font-semibold text-black text-sm truncate">
-                    {application.name || "Unnamed Applicant"}
-                  </p>
-
-                  <p className="mt-1 text-xs text-gray-500 truncate">
-                    {application.email || "No email provided"}
-                  </p>
-                </div>
-
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize ${
-                    statusStyles[application.status] || statusStyles.pending
-                  }`}
-                >
-                  {application.status}
-                </span>
-              </div>
-
-              {/* Application details */}
-              <div className="grid grid-cols-2 gap-4 mb-4">
-                <div>
-                  <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-gray-400">
-                    Specialization
-                  </p>
-                  <p className="text-sm text-gray-700 break-words">
-                    {application.specialization || "—"}
-                  </p>
-                </div>
-
-                <div>
-                  <p className="mb-1 text-[11px] font-medium uppercase tracking-wide text-gray-400">
-                    Experience
-                  </p>
-                  <p className="text-sm text-gray-700">
-                    {application.experience
-                      ? `${application.experience} years`
-                      : "—"}
-                  </p>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <Link
-                  href={`/admin/applications/${application._id}`}
-                  className="flex items-center justify-center rounded-lg border border-gray-200 px-3 py-2.5 text-xs font-semibold text-black transition-colors hover:border-black"
-                >
-                  View Details
-                </Link>
-
-                {application.status === "pending" && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateApplication(application._id, "approved")
-                      }
-                      disabled={isLoading}
-                      className="rounded-lg bg-black px-3 py-2.5 text-xs font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {isLoading ? "Updating..." : "Approve"}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateApplication(application._id, "rejected")
-                      }
-                      disabled={isLoading}
-                      className="rounded-lg border border-red-200 px-3 py-2.5 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      Reject
-                    </button>
-                  </>
-                )}
-              </div>
-            </div>
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setStageFilter(tab.key)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                active
+                  ? "bg-black text-white"
+                  : "border border-gray-200 bg-white text-gray-700 hover:bg-gray-100"
+              }`}
+            >
+              {tab.label} ({count})
+            </button>
           );
         })}
       </div>
 
-      {/* Desktop table layout */}
-      <div className="hidden md:block overflow-x-auto">
-        <table className="w-full min-w-[800px] text-left">
-          <thead className="border-b border-gray-200 bg-gray-50">
-            <tr>
-              <th className="px-6 py-4 text-xs font-bold uppercase tracking-wide">
-                Applicant
-              </th>
-              <th className="px-6 py-4 text-xs font-bold uppercase tracking-wide">
-                Specialization
-              </th>
-              <th className="px-6 py-4 text-xs font-bold uppercase tracking-wide">
-                Experience
-              </th>
-              <th className="px-6 py-4 text-xs font-bold uppercase tracking-wide">
-                Status
-              </th>
-              <th className="px-6 py-4 text-xs font-bold uppercase tracking-wide">
-                Action
-              </th>
+      <div className="relative max-w-sm">
+        <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search name, email, city, specialization..."
+          className="w-full rounded-xl border border-gray-200 bg-white pl-9 pr-3 py-2 text-sm text-black focus:border-black focus:outline-none"
+        />
+      </div>
+
+      <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+        <table className="w-full text-left text-sm">
+          <thead>
+            <tr className="border-b border-gray-200 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <th className="px-4 py-3">Applicant</th>
+              <th className="px-4 py-3">City / Track</th>
+              <th className="px-4 py-3">Experience</th>
+              <th className="px-4 py-3">Stage</th>
+              <th className="px-4 py-3">Submitted</th>
+              <th className="px-4 py-3 text-right">Action</th>
             </tr>
           </thead>
-
-          <tbody>
-            {items.map((application) => {
-              const isLoading = loadingId === application._id;
-
+          <tbody className="divide-y divide-gray-100">
+            {filtered.map((app) => {
+              const stage = resolveStage(app);
               return (
-                <tr
-                  key={application._id}
-                  className="border-b border-gray-100 last:border-0"
-                >
-                  <td className="px-6 py-5">
-                    <p className="font-semibold text-black">
-                      {application.name}
-                    </p>
-                    <p className="mt-1 text-sm text-gray-500">
-                      {application.email}
-                    </p>
-                  </td>
-
-                  <td className="px-6 py-5 text-sm text-gray-700">
-                    {application.specialization || "—"}
-                  </td>
-
-                  <td className="px-6 py-5 text-sm text-gray-700">
-                    {application.experience
-                      ? `${application.experience} years`
-                      : "—"}
-                  </td>
-
-                  <td className="px-6 py-5">
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                        statusStyles[application.status] ||
-                        statusStyles.pending
-                      }`}
-                    >
-                      {application.status}
-                    </span>
-                  </td>
-
-                  <td className="px-6 py-5">
+                <tr key={app._id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3.5">
                     <div className="flex items-center gap-2">
-                      <Link
-                        href={`/admin/applications/${application._id}`}
-                        className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-black transition-colors hover:border-black"
-                      >
-                        View
-                      </Link>
-
-                      {application.status === "pending" && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateApplication(application._id, "approved")
-                            }
-                            disabled={isLoading}
-                            className="rounded-lg bg-black px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            {isLoading ? "Updating..." : "Approve"}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateApplication(application._id, "rejected")
-                            }
-                            disabled={isLoading}
-                            className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            Reject
-                          </button>
-                        </>
+                      <span className="font-semibold text-black">{app.name}</span>
+                      {app.emailVerifiedAt && (
+                        <CheckCircle2
+                          className="h-3.5 w-3.5 text-emerald-600"
+                          title="Email verified"
+                        />
                       )}
                     </div>
+                    <div className="text-xs text-gray-500">{app.email}</div>
+                    {app.applicationId && (
+                      <div className="mt-0.5 font-mono text-[11px] text-gray-400">
+                        {app.applicationId}
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <div className="font-medium text-gray-900">{app.specialization}</div>
+                    <div className="text-xs text-gray-500">{app.city || "—"}</div>
+                  </td>
+                  <td className="px-4 py-3.5 text-gray-700">
+                    {typeof app.experience === "number"
+                      ? `${app.experience} yrs`
+                      : app.experience || "—"}
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <span
+                      className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${stageBadgeClass(stage)}`}
+                    >
+                      {STAGE_LABELS[stage] || stage}
+                    </span>
+                    {stage === "interview_scheduled" && app.interview?.at && (
+                      <div className="mt-1 flex items-center gap-1 text-[11px] text-gray-500">
+                        <Calendar className="h-3 w-3" /> {app.interview.at}
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-4 py-3.5 text-xs text-gray-500">
+                    {app.createdAt ? new Date(app.createdAt).toLocaleDateString("en-IN") : "—"}
+                  </td>
+                  <td className="px-4 py-3.5 text-right">
+                    <Link
+                      href={`/admin/applications/${app._id}`}
+                      className="inline-flex items-center rounded-lg bg-black px-3 py-1.5 text-xs font-semibold text-white hover:bg-gray-800"
+                    >
+                      Manage
+                    </Link>
                   </td>
                 </tr>
               );
             })}
+            {filtered.length === 0 && (
+              <tr>
+                <td colSpan={6} className="px-4 py-10 text-center text-sm text-gray-500">
+                  No applications match this filter.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
     </div>
   );
-} 
+}

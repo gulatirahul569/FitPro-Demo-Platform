@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, CheckCheck, Clock, Loader2, UserX, X } from "lucide-react";
+import { Check, CheckCheck, Clock, Loader2, UserX, X, AlertTriangle } from "lucide-react";
+import { checkTrainerScheduleWarning } from "@/lib/trainerScheduleRules";
 
 export default function DemoBookingActions({ booking }) {
   const router = useRouter();
@@ -10,6 +11,7 @@ export default function DemoBookingActions({ booking }) {
   const [busy, setBusy] = useState(false);
   const [pendingAction, setPendingAction] = useState("");
   const [error, setError] = useState("");
+  const [scheduleWarning, setScheduleWarning] = useState("");
   const [showReschedule, setShowReschedule] = useState(false);
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -41,6 +43,15 @@ export default function DemoBookingActions({ booking }) {
 
   async function respond(action, extra = {}) {
     if (busy) return;
+
+    // Phase 5: Check schedule warning on reschedule requests
+    if (action === "reschedule") {
+      const scheduleRes = checkTrainerScheduleWarning(booking.trainerSchedule, extra.date, extra.time);
+      if (!scheduleRes.matches) {
+        setScheduleWarning(scheduleRes.reason);
+        return;
+      }
+    }
 
     setBusy(true);
     setPendingAction(action);
@@ -301,6 +312,48 @@ export default function DemoBookingActions({ booking }) {
         >
           {error}
         </p>
+      )}
+
+      {scheduleWarning && (
+        <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <div>
+            <p className="font-semibold">Schedule Warning</p>
+            <p className="mt-0.5">{scheduleWarning}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setScheduleWarning("");
+                const extra = pickFromList
+                  ? { date: choice.split("|")[0], time: choice.split("|")[1] }
+                  : { date, time };
+                setBusy(true);
+                setPendingAction("reschedule");
+                fetch(`/api/trainer/demo-bookings/${encodeURIComponent(booking.bookingId)}`, {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ action: "reschedule", ...extra }),
+                })
+                  .then((res) => res.json())
+                  .then((data) => {
+                    if (data.error) setError(data.error);
+                    else {
+                      setShowReschedule(false);
+                      router.refresh();
+                    }
+                  })
+                  .catch(() => setError("Network error"))
+                  .finally(() => {
+                    setBusy(false);
+                    setPendingAction("");
+                  });
+              }}
+              className="mt-2 rounded-md bg-amber-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-800"
+            >
+              Send Reschedule Anyway
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );

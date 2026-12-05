@@ -435,6 +435,14 @@ export async function notifyRefundProcessed(enrollment) {
       body: rupees(enrollment.refund?.amount),
       href: leadLink(enrollment.leadId),
     }),
+
+    bell({
+      role: "admin",
+      type: "refund-sent",
+      title: `Refund sent: ${enrollment.customerName}`,
+      body: rupees(enrollment.refund?.amount),
+      href: "/admin/refunds",
+    }),
   ]);
 }
 
@@ -457,4 +465,508 @@ async function notifyTrainer(booking, { subject, lines, title, body, href }) {
   } catch (error) {
     console.error("Trainer notification failed:", error?.message || error);
   }
+}
+
+/* --------------------- customer onboarding events --------------------- */
+
+export async function notifyOnboardingLink({ lead, onboardingUrl }) {
+  if (!lead?.email || !onboardingUrl) return;
+  await sendAll([
+    sendEmail({
+      to: lead.email,
+      subject: `Complete your ${BRAND.name} onboarding`,
+      lines: [
+        `Hi ${lead.name || "there"},`,
+        "",
+        `Please complete your onboarding form before we schedule your sessions for ${lead.packageName || "your package"}:`,
+        onboardingUrl,
+        "",
+        "This link is valid for 7 days. You will be asked to confirm your phone number before filling out the form.",
+      ],
+    }),
+  ]);
+}
+
+export async function notifyOnboardingCompleted({ lead, isPossibleMatch = false }) {
+  const href = leadLink(lead.leadId);
+  const jobs = [];
+
+  if (lead.email) {
+    jobs.push(
+      sendEmail({
+        to: lead.email,
+        subject: `Onboarding received — ${BRAND.name}`,
+        lines: [
+          `Hi ${lead.name || "there"},`,
+          "",
+          "Thank you! We have received your onboarding details.",
+          "Our team will follow up shortly to arrange your training sessions.",
+        ],
+      })
+    );
+  }
+
+  if (isPossibleMatch) {
+    jobs.push(
+      bell({
+        role: "sales",
+        type: "onboarding-possible-match",
+        title: `Possible match: ${lead.name}`,
+        body: `Onboarding submitted (${lead.leadId}). Awaiting admin match review.`,
+        href,
+      }),
+      bell({
+        role: "admin",
+        type: "possible-match",
+        title: `Possible customer match: ${lead.name}`,
+        body: `Lead ${lead.leadId} needs match confirmation or unlinking.`,
+        href: "/admin/customers",
+      }),
+      sendEmail({
+        to: adminEmails(),
+        subject: `Possible customer match needs review: ${lead.name}`,
+        lines: [
+          `Customer onboarding was submitted for ${lead.name} (${lead.leadId}).`,
+          "A potential match was detected where phone or name differs.",
+          "Please review in Admin > Customers > Possible Matches.",
+        ],
+      })
+    );
+  } else {
+    jobs.push(
+      bell({
+        role: "sales",
+        type: "onboarding-complete",
+        title: `Onboarding complete: ${lead.name}`,
+        body: `${lead.packageName || "Lead"} (${lead.leadId}) is ready to start.`,
+        href,
+      }),
+      sendEmail({
+        to: salesEmails(),
+        subject: `Onboarding complete: ${lead.name}`,
+        lines: [
+          `${lead.name} completed onboarding for ${lead.leadId}.`,
+          "You can now start their trial or package from the lead page.",
+        ],
+      })
+    );
+  }
+
+  await sendAll(jobs);
+}
+
+/* --------------------- trainer recruitment events --------------------- */
+
+export async function notifyTrainerApplicationVerify({ application, verifyUrl }) {
+  if (!application?.email || !verifyUrl) return;
+  await sendAll([
+    sendEmail({
+      to: application.email,
+      subject: `Verify your email — ${BRAND.name} Trainer Application`,
+      lines: [
+        `Hi ${application.name || "there"},`,
+        "",
+        "Thank you for applying to become a FitPro trainer.",
+        "Please click the link below to verify your email address so our team can review your application:",
+        verifyUrl,
+        "",
+        "This verification link expires in 48 hours.",
+      ],
+    }),
+  ]);
+}
+
+export async function notifyTrainerEmailVerified({ application }) {
+  if (!application?.email) return;
+  await sendAll([
+    sendEmail({
+      to: application.email,
+      subject: `Application received — ${BRAND.name}`,
+      lines: [
+        `Hi ${application.name || "there"},`,
+        "",
+        "Your email has been verified and your trainer application is now with our recruitment team.",
+        "We will update you by email after reviewing your profile.",
+      ],
+    }),
+  ]);
+}
+
+export async function notifyNewTrainerApplication({ application }) {
+  const id = application.applicationId || application._id;
+  await sendAll([
+    bell({
+      role: "admin",
+      type: "new-trainer-application",
+      title: `New trainer application: ${application.name}`,
+      body: `${application.specialization} · ${application.city || ""}`,
+      href: `/admin/applications/${id}`,
+    }),
+    sendEmail({
+      to: adminEmails(),
+      subject: `New trainer application: ${application.name}`,
+      lines: [
+        `${application.name} verified their email and applied to become a trainer.`,
+        `City: ${application.city || "-"}`,
+        `Specialization: ${application.specialization || "-"}`,
+        `Experience: ${application.experience ?? "-"} years`,
+        "Open Admin > Applications to review.",
+      ],
+    }),
+  ]);
+}
+
+export async function notifyApplicantShortlisted({ application }) {
+  if (!application?.email) return;
+  await sendAll([
+    sendEmail({
+      to: application.email,
+      subject: `You have been shortlisted — ${BRAND.name}`,
+      lines: [
+        `Hi ${application.name || "there"},`,
+        "",
+        "Good news! Your FitPro trainer application has been shortlisted.",
+        "Our team will contact you shortly with interview details.",
+      ],
+    }),
+  ]);
+}
+
+export async function notifyApplicantInterviewScheduled({ application }) {
+  if (!application?.email) return;
+  const iv = application.interview || {};
+  await sendAll([
+    sendEmail({
+      to: application.email,
+      subject: `Interview scheduled — ${BRAND.name}`,
+      lines: [
+        `Hi ${application.name || "there"},`,
+        "",
+        "Your FitPro trainer interview has been scheduled:",
+        `When: ${iv.at || "TBD"}`,
+        `Mode: ${iv.mode || "call"}`,
+        `Interviewer: ${iv.interviewer || "FitPro Team"}`,
+      ],
+    }),
+  ]);
+}
+
+export async function notifyApplicantRejected({ application, reason }) {
+  if (!application?.email) return;
+  await sendAll([
+    sendEmail({
+      to: application.email,
+      subject: `Update on your ${BRAND.name} trainer application`,
+      lines: [
+        `Hi ${application.name || "there"},`,
+        "",
+        "Thank you for taking the time to apply to FitPro.",
+        "After reviewing your application, we are unable to move forward at this time.",
+        reason ? `Feedback: ${reason}` : "",
+        "",
+        "You are welcome to apply again after 30 days.",
+      ],
+    }),
+  ]);
+}
+
+export async function notifyTrainerInvited({ application, userId, inviteUrl, upgradedExisting = false }) {
+  const jobs = [];
+  if (application?.email) {
+    jobs.push(
+      sendEmail({
+        to: application.email,
+        subject: `Welcome to ${BRAND.name} — Set up your trainer account`,
+        lines: [
+          `Hi ${application.name || "there"},`,
+          "",
+          "Congratulations! You passed the FitPro trainer interview.",
+          upgradedExisting
+            ? "Your existing FitPro account has been upgraded to Trainer. You can set or update your password with the link below (valid 72 hours):"
+            : "Please set your password using this one-time link (valid 72 hours) to begin identity onboarding:",
+          inviteUrl,
+        ],
+      })
+    );
+  }
+  if (userId) {
+    jobs.push(
+      bell({
+        userId,
+        type: "trainer-invited",
+        title: "Welcome! Complete your onboarding",
+        body: "Complete your profile, Aadhaar offline e-KYC, and selfie verification.",
+        href: "/trainer/onboarding",
+      })
+    );
+  }
+  await sendAll(jobs);
+}
+
+/* --------------------- Phase 4: Trainer onboarding & compliance --------------------- */
+
+export async function notifyTrainerOnboardingSubmitted({ profile }) {
+  await sendAll([
+    sendEmail({
+      to: adminEmails(),
+      subject: `Trainer onboarding ready for verification: ${profile.name || profile.userId}`,
+      lines: [
+        `${profile.name || "A trainer"} has submitted their profile, Aadhaar offline file, selfie, and consent for verification.`,
+        "Please review their documents and approve or flag any mismatch.",
+      ],
+    }),
+    bell({
+      role: "admin",
+      type: "trainer-onboarding-submitted",
+      title: `Verify trainer: ${profile.name || "Trainer"}`,
+      body: "Onboarding documents and Aadhaar e-KYC submitted for review.",
+      href: `/admin/trainers/${profile.userId}`,
+    }),
+  ]);
+}
+
+export async function notifyTrainerIdentityReviewed({ profile, approved, reason = "" }) {
+  const jobs = [];
+  if (profile?.email) {
+    jobs.push(
+      sendEmail({
+        to: profile.email,
+        subject: approved
+          ? `Identity verified — upload police clearance within 30 days`
+          : `Action needed on your ${BRAND.name} trainer verification`,
+        lines: approved
+          ? [
+              `Hi ${profile.name || "Trainer"},`,
+              "",
+              "Your identity and selfie verification have been approved! Your 6-month selfie verification is now active.",
+              "Next step: please upload your Police Clearance Certificate within 30 days to remain eligible.",
+            ]
+          : [
+              `Hi ${profile.name || "Trainer"},`,
+              "",
+              "Your identity verification could not be approved.",
+              reason ? `Reason: ${reason}` : "",
+              "Please review and resubmit your onboarding documents.",
+            ],
+      })
+    );
+  }
+  if (profile?.userId) {
+    jobs.push(
+      bell({
+        userId: profile.userId,
+        type: approved ? "trainer-identity-approved" : "trainer-identity-rejected",
+        title: approved ? "Identity verified! Upload police clearance within 30 days" : "Verification action needed",
+        body: approved
+          ? "You can now upload your police clearance and request directory listing once complete."
+          : reason || "Please recheck your verification documents.",
+        href: "/trainer/onboarding",
+      })
+    );
+  }
+  await sendAll(jobs);
+}
+
+export async function notifyTrainerPoliceUploaded({ profile }) {
+  await sendAll([
+    sendEmail({
+      to: adminEmails(),
+      subject: `Police clearance uploaded: ${profile.name || profile.userId}`,
+      lines: [
+        `${profile.name || "A trainer"} uploaded a police clearance document.`,
+        "Please review and approve it in the Admin Trainers dashboard.",
+      ],
+    }),
+    bell({
+      role: "admin",
+      type: "trainer-police-uploaded",
+      title: `Police doc uploaded: ${profile.name || "Trainer"}`,
+      body: "Pending verification review.",
+      href: `/admin/trainers/${profile.userId}`,
+    }),
+  ]);
+}
+
+export async function notifyTrainerPoliceReviewed({ profile, approved, reason = "" }) {
+  const jobs = [];
+  if (profile?.email) {
+    jobs.push(
+      sendEmail({
+        to: profile.email,
+        subject: approved
+          ? `Police clearance approved — ${BRAND.name}`
+          : `Police clearance rejected — ${BRAND.name}`,
+        lines: approved
+          ? [
+              `Hi ${profile.name || "Trainer"},`,
+              "",
+              "Your police clearance verification has been approved (valid for 6 months).",
+            ]
+          : [
+              `Hi ${profile.name || "Trainer"},`,
+              "",
+              "Your police clearance upload was not approved.",
+              reason ? `Reason: ${reason}` : "",
+              "Please upload a clear, valid certificate.",
+            ],
+      })
+    );
+  }
+  if (profile?.userId) {
+    jobs.push(
+      bell({
+        userId: profile.userId,
+        type: approved ? "trainer-police-approved" : "trainer-police-rejected",
+        title: approved ? "Police clearance approved" : "Police clearance rejected",
+        body: approved ? "Valid for 6 months." : reason || "Please upload a valid document.",
+        href: "/trainer/onboarding",
+      })
+    );
+  }
+  await sendAll(jobs);
+}
+
+export async function notifyTrainerComplianceReminder({ profile, alert }) {
+  const jobs = [];
+  const docLabel = alert.docType === "selfie" ? "Selfie verification" : "Police clearance";
+  let title = "Compliance reminder";
+  let subject = `Compliance reminder — ${BRAND.name}`;
+  let body = "";
+
+  if (alert.kind === "police_countdown") {
+    title = `Police clearance due in ${alert.daysLeft} day${alert.daysLeft === 1 ? "" : "s"}`;
+    subject = `${title} — ${BRAND.name}`;
+    body = `You have ${alert.daysLeft} day(s) remaining in your 30-day window to submit approved police clearance.`;
+  } else if (alert.kind === "expiry_reminder") {
+    title = `${docLabel} expires in ${alert.daysLeft} day${alert.daysLeft === 1 ? "" : "s"}`;
+    subject = `${title} — ${BRAND.name}`;
+    body = `Please upload a fresh ${docLabel.toLowerCase()} before expiry to avoid automatic delisting.`;
+  } else if (alert.kind === "document_expired") {
+    title = `${docLabel} expired — profile delisted`;
+    subject = `${title} — ${BRAND.name}`;
+    body = `Your ${docLabel.toLowerCase()} has expired, so your profile was automatically delisted until renewed.`;
+  }
+
+  if (profile?.email && body) {
+    jobs.push(
+      sendEmail({
+        to: profile.email,
+        subject,
+        lines: [`Hi ${profile.name || "Trainer"},`, "", body],
+      })
+    );
+  }
+  if (profile?.userId && body) {
+    jobs.push(
+      bell({
+        userId: profile.userId,
+        type: `compliance-${alert.kind}`,
+        title,
+        body,
+        href: "/trainer/onboarding",
+      })
+    );
+  }
+  await sendAll(jobs);
+}
+
+export async function notifyTrainerStrikeChanged({ profile, action, strike, note = "" }) {
+  const jobs = [];
+  const isAdded = action === "added";
+  const subject = isAdded
+    ? `Compliance strike recorded — ${BRAND.name}`
+    : `Compliance strike removed — ${BRAND.name}`;
+  const title = isAdded ? `Compliance strike: ${strike.type}` : `Compliance strike removed`;
+  const body = isAdded
+    ? strike.reason
+    : note || "An administrator removed a compliance strike from your profile.";
+
+  if (profile?.email) {
+    jobs.push(
+      sendEmail({
+        to: profile.email,
+        subject,
+        lines: [`Hi ${profile.name || "Trainer"},`, "", title, body],
+      })
+    );
+  }
+  if (profile?.userId) {
+    jobs.push(
+      bell({
+        userId: profile.userId,
+        type: isAdded ? "trainer-strike-added" : "trainer-strike-removed",
+        title,
+        body,
+        href: "/trainer/dashboard",
+      })
+    );
+  }
+  await sendAll(jobs);
+}
+
+export async function notifyTrainerDelistedWithActiveWork({
+  profile,
+  reason = "Compliance status changed",
+  upcomingCount = 0,
+  activePackagesCount = 0,
+}) {
+  if (upcomingCount === 0 && activePackagesCount === 0) return;
+
+  const summary = `${profile.name || profile.userId} was delisted/suspended (${reason}) with ${upcomingCount} upcoming session(s) and ${activePackagesCount} active package(s).`;
+
+  await sendAll([
+    sendEmail({
+      to: [...new Set([...salesEmails(), ...adminEmails()])],
+      subject: `Urgent: Trainer delisted with active sessions — ${profile.name || profile.userId}`,
+      lines: [summary, "Please reassign affected clients or sessions immediately."],
+    }),
+    bell({
+      role: "sales",
+      type: "trainer-delisted-active",
+      title: `Trainer delisted: ${profile.name || "Trainer"}`,
+      body: summary,
+      href: "/sales/leads",
+    }),
+    bell({
+      role: "admin",
+      type: "trainer-delisted-active",
+      title: `Trainer delisted: ${profile.name || "Trainer"}`,
+      body: summary,
+      href: `/admin/trainers/${profile.userId}`,
+    }),
+  ]);
+}
+
+export async function notifyListingDecision({ profile, approved, adminNote = "" }) {
+  const jobs = [];
+  if (profile?.email) {
+    jobs.push(
+      sendEmail({
+        to: profile.email,
+        subject: approved
+          ? `Your ${BRAND.name} trainer profile is now live`
+          : `Listing request update — ${BRAND.name}`,
+        lines: approved
+          ? [`Hi ${profile.name || "Trainer"},`, "", "Your public profile has been approved and is now listed!"]
+          : [
+              `Hi ${profile.name || "Trainer"},`,
+              "",
+              "Your listing request was not approved at this time.",
+              adminNote ? `Note: ${adminNote}` : "",
+            ],
+      })
+    );
+  }
+  if (profile?.userId) {
+    jobs.push(
+      bell({
+        userId: profile.userId,
+        type: approved ? "listing-approved" : "listing-rejected",
+        title: approved ? "Profile listed!" : "Listing request declined",
+        body: approved ? "Your profile is live in the directory." : adminNote || "Please review admin feedback.",
+        href: "/trainer/profile",
+      })
+    );
+  }
+  await sendAll(jobs);
 }

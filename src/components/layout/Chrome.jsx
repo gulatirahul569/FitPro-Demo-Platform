@@ -7,12 +7,12 @@ import BottomNav from "@/components/layout/Bottomnav";
 import ScrollToTop from "@/components/ui/ScrollToTop";
 
 // Pages that should render without navbar, footer and bottom nav
-const BARE_ROUTES = ["/login", "/register"];
+const BARE_ROUTES = ["/login", "/register", "/set-password"];
 
 export default function Chrome({ children }) {
   const pathname = usePathname();
 
-  if (BARE_ROUTES.includes(pathname)) {
+  if (BARE_ROUTES.includes(pathname) || pathname.startsWith("/onboarding")) {
     return <div className="bg-[#070d17]">{children}</div>;
   }
 

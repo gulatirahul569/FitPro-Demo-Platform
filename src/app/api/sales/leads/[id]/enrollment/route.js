@@ -5,6 +5,9 @@ import { createEnrollmentForLead } from "@/lib/models/enrollment";
 import { getTrainerProfile } from "@/lib/models/trainerProfile";
 import { CUSTOMER_TYPES } from "@/lib/leadOptions";
 import { pipelineErrorResponse } from "@/lib/pipelineErrors";
+import { FEATURES } from "@/lib/features";
+import { assertOnboardingCompleteForPackage } from "@/lib/models/pipelineSync";
+import { checkTrainerSelectable } from "@/lib/trainerEligibility";
 
 // Starts a main package for a lead.
 //   customerType "new"       -> trial first (up to 3 trainers)
@@ -26,10 +29,6 @@ export async function POST(request, { params }) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  if (!CUSTOMER_TYPES.includes(body?.customerType)) {
-    return NextResponse.json({ error: "Choose new or returning customer." }, { status: 400 });
-  }
-
   try {
     const lead = await getLeadByLeadId(id);
 
@@ -44,35 +43,58 @@ export async function POST(request, { params }) {
       );
     }
 
+    // Server-side onboarding gate (enforced when FEATURES.customerOnboarding is active).
+    assertOnboardingCompleteForPackage(lead);
+
+    let effectiveCustomerType;
+    if (FEATURES.customerOnboarding) {
+      // Determined by onboarding match / admin override only — sales cannot pick by hand.
+      effectiveCustomerType =
+        lead.matchStatus === "returning" || lead.customerType === "returning"
+          ? "returning"
+          : "new";
+    } else {
+      if (!CUSTOMER_TYPES.includes(body?.customerType)) {
+        return NextResponse.json({ error: "Choose new or returning customer." }, { status: 400 });
+      }
+      effectiveCustomerType = body.customerType;
+    }
+
     let trainer = null;
 
-    if (body.customerType === "returning" && body.trainerId) {
+    if (effectiveCustomerType === "returning" && body?.trainerId) {
       const profile = await getTrainerProfile(body.trainerId);
+      const check = checkTrainerSelectable(profile, {
+        requireListed: true,
+        enforceVerification: FEATURES.trainerVerification,
+      });
 
-      if (!profile || !profile.isListed) {
-        return NextResponse.json({ error: "This trainer is not available." }, { status: 404 });
+      if (!check.ok) {
+        return NextResponse.json({ error: check.reason }, { status: 404 });
       }
 
       trainer = { trainerId: body.trainerId, trainerName: profile.name };
     }
 
-    try {
-      await setLeadCustomerType(id, body.customerType, user.id, user.name);
-    } catch (error) {
-      if (error.message === "ENROLLMENT_EXISTS") {
-        return NextResponse.json(
-          { error: "This package has already been started." },
-          { status: 409 }
-        );
-      }
+    if (!FEATURES.customerOnboarding) {
+      try {
+        await setLeadCustomerType(id, effectiveCustomerType, user.id, user.name);
+      } catch (error) {
+        if (error.message === "ENROLLMENT_EXISTS") {
+          return NextResponse.json(
+            { error: "This package has already been started." },
+            { status: 409 }
+          );
+        }
 
-      throw error;
+        throw error;
+      }
     }
 
     const fresh = await getLeadByLeadId(id);
 
     const { enrollment, created, warning } = await createEnrollmentForLead(fresh, {
-      startMode: body.customerType === "returning" ? "direct" : "trial",
+      startMode: effectiveCustomerType === "returning" ? "direct" : "trial",
       trainer,
       by: user.id,
       byName: user.name,

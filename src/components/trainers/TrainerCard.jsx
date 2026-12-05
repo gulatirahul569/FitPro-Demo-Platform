@@ -147,23 +147,8 @@ export default function TrainerCard({ trainer }) {
         </p>
 
 
-        {/* Price and CTA */}
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/40">
-              Starting from
-            </p>
-
-
-            <p className="mt-1 text-lg font-black text-white">
-              ₹{trainer.price}
-              <span className="ml-1 text-xs font-medium text-white/50">
-                /month
-              </span>
-            </p>
-          </div>
-
-
+        {/* CTA */}
+        <div className="mt-auto flex items-center justify-end border-t border-white/10 pt-4">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/5 px-4 py-2 text-xs font-bold text-white transition-all duration-300 group-hover:bg-white group-hover:text-black">
             Learn More
 

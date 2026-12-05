@@ -59,6 +59,7 @@ const allExploreLinks = [
   { href: "/#how-it-works", label: "How It Works" },
   // Hidden by feature flags (code kept for later phases)
   { href: "/trainers", label: "Find Trainers", flag: "publicTrainerDirectory" },
+  { href: "/become-trainer", label: "Become a Trainer", flag: "publicTrainerDirectory" },
   { href: "/videos", label: "Fitness Videos", flag: "publicVideoLibrary" },
   { href: "/gyms", label: "Partner Gyms", flag: "gyms" },
 ];

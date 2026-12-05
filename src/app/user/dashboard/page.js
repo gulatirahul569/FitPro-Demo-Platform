@@ -5,7 +5,8 @@ import Link from "next/link";
 import { getBookingsByUser } from "@/lib/models/booking";
 import { FEATURES } from "@/lib/features";
 import { getApplicationByUserId } from "@/lib/models/trainerApplication";
-import { Calendar, Clock, Dumbbell, ArrowRight } from "lucide-react";
+import { findPendingOnboardingLeadsForUser } from "@/lib/models/lead";
+import { Calendar, Clock, Dumbbell, ArrowRight, ShieldCheck } from "lucide-react";
 
 export default async function UserDashboardPage() {
   const session = await auth();
@@ -19,6 +20,9 @@ export default async function UserDashboardPage() {
     ? await getBookingsByUser(session.user.id)
     : [];
   const application = await getApplicationByUserId(session.user.id);
+  const pendingOnboarding = FEATURES.customerOnboarding
+    ? await findPendingOnboardingLeadsForUser(session.user.email)
+    : [];
 
   const upcomingBookings = bookings
     .filter((b) => b.status === "pending" || b.status === "confirmed")
@@ -32,9 +36,30 @@ export default async function UserDashboardPage() {
         </div>
         <div>
           <h1 className="text-2xl font-bold text-black">Welcome back, {firstName}</h1>
-          <p className="text-gray-500 text-sm">Here's an overview of your fitness journey.</p>
+          <p className="text-gray-500 text-sm">Here&apos;s an overview of your fitness journey.</p>
         </div>
       </div>
+
+      {pendingOnboarding.length > 0 && (
+        <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-indigo-200 bg-indigo-50 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="mt-0.5 shrink-0 text-indigo-700" size={20} />
+            <div>
+              <p className="font-semibold text-indigo-950">Complete your onboarding</p>
+              <p className="text-sm text-indigo-800">
+                Finish verifying your details for {pendingOnboarding[0].packageName} so we can assign your trainer.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/user/onboarding"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-800"
+          >
+            Complete onboarding
+            <ArrowRight size={15} />
+          </Link>
+        </div>
+      )}
 
       {FEATURES.directBooking ? (
         <>

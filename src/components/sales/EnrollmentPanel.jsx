@@ -38,13 +38,14 @@ function todayIST() {
 // trial with up to 3 trainers, then the sessions. Every rule is enforced by the server;
 // this screen only guides the sales person and shows the result.
 export default function EnrollmentPanel({
-  lead, // { leadId, packageName }
+  lead, // { leadId, packageName, onboardingStatus, matchStatus, customerType }
   enrollment, // null until the package is started
   bookings = [], // every booking of this enrollment
   trainers = [], // [{ id, name, location }]
   blockedTrainerIds = [],
   attemptsLeft = 0,
   slotOptions = [], // the customer's preferred times that are still in the future
+  customerOnboardingEnabled = false,
 }) {
   const router = useRouter();
 
@@ -162,6 +163,90 @@ export default function EnrollmentPanel({
   /* ---------------------------- not started yet ---------------------------- */
 
   if (!enrollment) {
+    if (customerOnboardingEnabled) {
+      const onboardingDone = lead.onboardingStatus === "complete";
+      const possiblePending = lead.matchStatus === "possible";
+      const isReturning = lead.matchStatus === "returning" || lead.customerType === "returning";
+
+      if (!onboardingDone || possiblePending) {
+        return (
+          <div className={box}>
+            <h2 className="text-lg font-semibold text-black">Package</h2>
+            <p className="mt-1 text-sm text-gray-500">{lead.packageName}</p>
+            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-900">
+              <p className="font-semibold">
+                {possiblePending ? "Start locked — awaiting admin review" : "Start locked — onboarding required"}
+              </p>
+              <p className="mt-1">
+                {possiblePending
+                  ? "A possible customer match was found. Admin must confirm or unlink it before starting the package."
+                  : "Send the onboarding link (or fill on behalf) above before starting a trial or package."}
+              </p>
+            </div>
+            <div className="mt-4 flex gap-2">
+              <button type="button" disabled className={`${btn} opacity-50 cursor-not-allowed`}>
+                {isReturning ? "Start package" : "Start trial"}
+              </button>
+            </div>
+            {messages}
+          </div>
+        );
+      }
+
+      return (
+        <div className={box}>
+          <h2 className="text-lg font-semibold text-black">Package</h2>
+          <p className="mt-1 text-sm text-gray-500">
+            {lead.packageName} ·{" "}
+            <span className="font-medium text-black">
+              {isReturning ? "Returning customer (starts directly)" : "New customer (trial first)"}
+            </span>
+          </p>
+
+          {isReturning ? (
+            <div className="mt-4 space-y-3 rounded-xl border border-gray-200 p-4">
+              <p className="text-xs leading-5 text-gray-500">
+                Verified returning customer. No trial needed — the package starts directly.
+              </p>
+              <select value={directTrainer} onChange={(e) => setDirectTrainer(e.target.value)} className={input}>
+                <option value="">Trainer (optional, can be set with the first session)</option>
+                {trainers.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                    {t.location ? ` — ${t.location}` : ""}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                disabled={Boolean(busy)}
+                onClick={() => start("returning")}
+                className={btn}
+              >
+                {spinner("start")}Start package
+              </button>
+            </div>
+          ) : (
+            <div className="mt-4 rounded-xl border border-gray-200 p-4">
+              <p className="text-xs leading-5 text-gray-500">
+                New customer. The customer tries up to 3 trainers first. After that, the amount goes to refund review.
+              </p>
+              <button
+                type="button"
+                disabled={Boolean(busy)}
+                onClick={() => start("new")}
+                className={`${btn} mt-3`}
+              >
+                {spinner("start")}Start trial
+              </button>
+            </div>
+          )}
+
+          {messages}
+        </div>
+      );
+    }
+
     return (
       <div className={box}>
         <h2 className="text-lg font-semibold text-black">Package</h2>

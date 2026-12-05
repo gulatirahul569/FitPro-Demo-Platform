@@ -110,8 +110,14 @@ export default function ListingRequestsTable({ requests }) {
               Reject
             </button>
             <Link
-              href={`mailto:${req.email}`}
+              href={`/admin/trainers/${req.userId}`}
               className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium hover:border-black transition-colors ml-auto"
+            >
+              Review KYC &amp; Compliance
+            </Link>
+            <Link
+              href={`mailto:${req.email}`}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-gray-200 text-sm font-medium hover:border-black transition-colors"
             >
               Contact Trainer
               <ExternalLink size={13} />

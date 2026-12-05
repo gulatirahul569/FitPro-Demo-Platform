@@ -22,8 +22,8 @@ import { getGymById } from "@/lib/models/gym";
 import { getVideosByTrainer } from "@/lib/models/video";
 import { auth } from "@/auth";
 import { FEATURES } from "@/lib/features";
+import { checkTrainerSelectable } from "@/lib/trainerEligibility";
 
-import BookingModal from "@/components/trainers/BookingModal";
 import RateTrainerSection from "@/components/trainers/RateTrainerSection";
 import StarRating from "@/components/ui/StarRating";
 import TrainerVideoPreview from "@/components/trainers/TrainerVideoPreview";
@@ -45,8 +45,12 @@ async function getTrainer(id) {
     Database trainers use their user/profile ID.
   */
   const profile = await getTrainerProfile(id);
+  const selectable = checkTrainerSelectable(profile, {
+    requireListed: true,
+    enforceVerification: FEATURES.trainerVerification,
+  });
 
-  if (!profile || !profile.isListed) {
+  if (!selectable.ok) {
     return null;
   }
 
@@ -67,7 +71,6 @@ async function getTrainer(id) {
     specialization: profile.specialization,
     experience: profile.experience,
     location: profile.location,
-    price: profile.price,
     bio: profile.bio,
     specialties: profile.specialties || [],
     availability: profile.availability,
@@ -355,49 +358,46 @@ if (
             </Reveal>
           </div>
 
-          {/* Sticky booking sidebar */}
+          {/* Sticky demo & sales contact sidebar */}
           <aside>
             <div className="sticky top-24 rounded-3xl border border-black/10 bg-white p-6 shadow-sm">
-              <p className="text-sm font-medium text-black/45">
-                Starting from
+              <p className="text-sm font-semibold text-black">
+                Ready to train with {trainer.name.split(" ")[0]}?
+              </p>
+              <p className="mt-1 text-xs leading-5 text-black/55">
+                Book a demo session or contact our sales team for package pricing and trainer matching.
               </p>
 
-              <p className="mt-1 text-4xl font-black text-black">
-                ₹{trainer.price}
-                <span className="ml-1 text-base font-medium text-black/45">
-                  /month
-                </span>
-              </p>
+              <div className="my-5 border-t border-black/10" />
 
-              <div className="my-6 border-t border-black/10" />
+              <Link
+                href="/book-demo"
+                className="mb-3 block w-full rounded-lg bg-black px-6 py-3 text-center font-medium text-white transition-colors hover:bg-gray-800"
+              >
+                Book a Demo Session
+              </Link>
 
-              {FEATURES.directBooking ? (
-                <BookingModal
-                  trainerId={String(trainer.id)}
-                  trainerName={trainer.name}
-                />
-              ) : (
-                <Link
-                  href="/book-demo"
-                  className="mb-3 block w-full rounded-lg bg-black px-6 py-3 text-center font-medium text-white transition-colors hover:bg-gray-800"
-                >
-                  Book a Demo Session
-                </Link>
-              )}
+              <Link
+                href={
+                  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER
+                    ? `https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                        `Hi! I'd like to inquire about training with ${trainer.name}.`
+                      )}`
+                    : "/contact"
+                }
+                target={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ? "_blank" : undefined}
+                rel={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ? "noopener noreferrer" : undefined}
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-black px-6 py-3.5 text-sm font-bold text-black transition-all duration-300 hover:-translate-y-0.5 hover:bg-black hover:text-white"
+              >
+                <MessageCircle size={17} />
+                Contact Sales
+              </Link>
 
               {reviewableBooking && (
                 <div className="mt-4">
                   <RateTrainerSection booking={reviewableBooking} />
                 </div>
               )}
-
-              <button
-                type="button"
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-black px-6 py-3.5 text-sm font-bold text-black transition-all duration-300 hover:-translate-y-0.5 hover:bg-black hover:text-white"
-              >
-                <MessageCircle size={17} />
-                Message {trainer.name.split(" ")[0]}
-              </button>
 
               <div className="mt-6 space-y-3 border-t border-black/10 pt-6 text-sm">
                 <div className="flex items-center justify-between gap-4">

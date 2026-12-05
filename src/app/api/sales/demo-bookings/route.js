@@ -11,6 +11,8 @@ import {
 import { getTrainerProfile } from "@/lib/models/trainerProfile";
 import { syncAfterBookingChange } from "@/lib/models/pipelineSync";
 import { checkPreferredSlotChoice } from "@/lib/preferredSlots";
+import { FEATURES } from "@/lib/features";
+import { checkTrainerSelectable } from "@/lib/trainerEligibility";
 
 export async function GET(request) {
   const user = await requireSalesUser();
@@ -110,10 +112,14 @@ export async function POST(request) {
     }
 
     const trainerProfile = await getTrainerProfile(body.trainerId);
+    const selectable = checkTrainerSelectable(trainerProfile, {
+      requireListed: true,
+      enforceVerification: FEATURES.trainerVerification,
+    });
 
-    if (!trainerProfile || !trainerProfile.isListed) {
+    if (!selectable.ok) {
       return NextResponse.json(
-        { error: "This trainer is not available." },
+        { error: selectable.reason || "This trainer is not available." },
         { status: 404 }
       );
     }

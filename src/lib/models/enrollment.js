@@ -11,6 +11,9 @@ import {
   setLeadStatusSystem,
   getLeadByLeadId,
 } from "@/lib/models/lead";
+import { FEATURES } from "@/lib/features";
+import { checkOnboardingGate } from "@/lib/customerMatching";
+import { linkEnrollmentToCustomer } from "@/lib/models/customer";
 import {
   DEFAULT_MAX_TRAINER_ATTEMPTS,
   ENROLLMENT_STATUSES,
@@ -142,7 +145,7 @@ export async function getEnrollmentStats() {
 //                      (optionally with `trainer: { trainerId, trainerName }`)
 export async function createEnrollmentForLead(
   lead,
-  { startMode, trainer = null, by = "system", byName = "Sales" } = {}
+  { startMode, trainer = null, by = "system", byName = "Sales", enforceOnboarding = FEATURES.customerOnboarding } = {}
 ) {
   if (!lead || lead.packageType !== "main") {
     throw new RuleError(
@@ -159,6 +162,11 @@ export async function createEnrollmentForLead(
 
   const existing = await col.findOne({ leadId: lead.leadId });
   if (existing) return { enrollment: plain(existing), created: false, warning: "" };
+
+  const gate = checkOnboardingGate(lead, { customerOnboardingEnabled: enforceOnboarding });
+  if (!gate.ok) {
+    throw new RuleError(gate.code, gate.message);
+  }
 
   const mode =
     startMode || (lead.startMode ? lead.startMode : lead.customerType === "returning" ? "direct" : "trial");
@@ -186,9 +194,12 @@ export async function createEnrollmentForLead(
 
       let warning = "";
 
-      // Best-effort link back to the lead (separate write, not a transaction).
+      // Best-effort link back to the lead and customer (separate write, not a transaction).
       try {
         await linkEnrollmentToLead(lead.leadId, doc.enrollmentId, mode);
+        if (lead.customerId) {
+          await linkEnrollmentToCustomer(lead.customerId, doc.enrollmentId);
+        }
       } catch (error) {
         console.error("Link enrollment to lead failed:", error);
         warning = "Enrollment created, but it could not be linked to the lead.";

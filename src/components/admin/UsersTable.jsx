@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Search } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Search, UserPlus, X } from "lucide-react";
 
 const roleStyles = {
   user: "bg-gray-100 text-gray-700",
@@ -16,6 +16,59 @@ export default function UsersTable({ users, currentAdminId }) {
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [loadingId, setLoadingId] = useState(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const [createdBanner, setCreatedBanner] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [newAccount, setNewAccount] = useState({
+    name: "",
+    email: "",
+    password: "",
+    role: "sales",
+  });
+
+  function generatePassword() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$";
+    let pw = "";
+    for (let i = 0; i < 12; i++) {
+      pw += chars[Math.floor(Math.random() * chars.length)];
+    }
+    setNewAccount((prev) => ({ ...prev, password: pw }));
+    setShowPassword(true);
+  }
+
+  async function handleCreateUser(e) {
+    e.preventDefault();
+    if (creating) return;
+    setCreateError("");
+    setCreatedBanner("");
+    setCreating(true);
+
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newAccount),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCreateError(data.error || "Could not create account.");
+        return;
+      }
+
+      setItems((current) => [data.user, ...current]);
+      setCreatedBanner(
+        `Account created for ${data.user.name} (${data.user.email}) with role "${data.user.role}". They can now log in at /login.`
+      );
+      setNewAccount({ name: "", email: "", password: "", role: "sales" });
+      setShowCreateForm(false);
+    } catch {
+      setCreateError("Network error while creating account.");
+    } finally {
+      setCreating(false);
+    }
+  }
 
   const filtered = useMemo(() => {
     return items.filter((u) => {
@@ -57,6 +110,162 @@ export default function UsersTable({ users, currentAdminId }) {
 
   return (
     <div>
+      {createdBanner && (
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <span>{createdBanner}</span>
+          <button
+            type="button"
+            onClick={() => setCreatedBanner("")}
+            className="text-emerald-700 hover:text-emerald-950"
+            aria-label="Dismiss"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
+      {showCreateForm && (
+        <form
+          onSubmit={handleCreateUser}
+          className="mb-6 rounded-2xl border border-gray-200 bg-white p-5 space-y-4"
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-semibold text-black">
+                Create Team Login
+              </h2>
+              <p className="text-xs text-gray-500">
+                Create a login ID and password directly without self-registration.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowCreateForm(false)}
+              className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-black"
+              aria-label="Close form"
+            >
+              <X size={18} />
+            </button>
+          </div>
+
+          {createError && (
+            <div className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+              {createError}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">
+                Full Name *
+              </label>
+              <input
+                type="text"
+                required
+                value={newAccount.name}
+                onChange={(e) =>
+                  setNewAccount((prev) => ({ ...prev, name: e.target.value }))
+                }
+                placeholder="e.g. Priya Sharma"
+                className="w-full px-3.5 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-black"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">
+                Login Email *
+              </label>
+              <input
+                type="email"
+                required
+                value={newAccount.email}
+                onChange={(e) =>
+                  setNewAccount((prev) => ({ ...prev, email: e.target.value }))
+                }
+                placeholder="sales@fitpro.com"
+                className="w-full px-3.5 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-black"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">
+                Password (min 8 chars) *
+              </label>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    minLength={8}
+                    value={newAccount.password}
+                    onChange={(e) =>
+                      setNewAccount((prev) => ({
+                        ...prev,
+                        password: e.target.value,
+                      }))
+                    }
+                    placeholder="Enter password"
+                    className="w-full pl-3.5 pr-9 py-2 rounded-lg border border-gray-200 text-sm focus:outline-none focus:border-black"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-black"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={generatePassword}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-gray-200 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  <KeyRound size={14} />
+                  Generate
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-gray-700 mb-1">
+                Role
+              </label>
+              <select
+                value={newAccount.role}
+                onChange={(e) =>
+                  setNewAccount((prev) => ({ ...prev, role: e.target.value }))
+                }
+                className="w-full px-3.5 py-2 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:border-black"
+              >
+                <option value="sales">Sales</option>
+                <option value="trainer">Trainer</option>
+                <option value="admin">Admin</option>
+                <option value="gym-owner">Gym Owner</option>
+                <option value="user">User</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setShowCreateForm(false)}
+              className="px-4 py-2 rounded-lg border border-gray-200 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={creating}
+              className="px-4 py-2 rounded-lg bg-black text-white text-xs font-semibold hover:bg-gray-800 disabled:opacity-50"
+            >
+              {creating ? "Creating..." : "Create Account"}
+            </button>
+          </div>
+        </form>
+      )}
+
       {/* Search and filter */}
       <div className="flex flex-col sm:flex-row gap-3 mb-6">
         <div className="relative flex-1">
@@ -86,6 +295,18 @@ export default function UsersTable({ users, currentAdminId }) {
           <option value="gym-owner">Gym Owners</option>
           <option value="admin">Admins</option>
         </select>
+
+        <button
+          type="button"
+          onClick={() => {
+            setCreateError("");
+            setShowCreateForm((v) => !v);
+          }}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-black text-white text-sm font-medium hover:bg-gray-800 transition-colors whitespace-nowrap"
+        >
+          <UserPlus size={16} />
+          Create Sales Account
+        </button>
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">

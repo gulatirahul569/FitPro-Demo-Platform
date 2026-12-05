@@ -14,6 +14,8 @@ import {
 import { RuleError, checkCanStartAttempt } from "@/lib/enrollmentRules";
 import { parseSlotIST } from "@/lib/pipelineRules";
 import { checkPreferredSlotChoice } from "@/lib/preferredSlots";
+import { FEATURES } from "@/lib/features";
+import { checkTrainerSelectable } from "@/lib/trainerEligibility";
 
 // Bookings that still hold a place in the package (not finished, not ended).
 const LIVE_STATUSES = [
@@ -107,9 +109,13 @@ export async function scheduleEnrollmentSession({
   }
 
   const trainerProfile = await getTrainerProfile(chosenTrainerId);
+  const selectable = checkTrainerSelectable(trainerProfile, {
+    requireListed: true,
+    enforceVerification: FEATURES.trainerVerification,
+  });
 
-  if (!trainerProfile || !trainerProfile.isListed) {
-    throw new RuleError("TRAINER_NOT_AVAILABLE", "This trainer is not available.");
+  if (!selectable.ok) {
+    throw new RuleError("TRAINER_NOT_AVAILABLE", selectable.reason || "This trainer is not available.");
   }
 
   const { bookingId } = await createDemoBooking({

@@ -22,11 +22,14 @@ import {
   Layers,
   Undo2,
   X,
+  UserSearch,
+  ShieldCheck,
 } from "lucide-react";
 import { useState } from "react";
 import NotificationBell from "@/components/notifications/NotificationBell";
+import { FEATURES } from "@/lib/features";
 
-const navItems = [
+const allNavItems = [
   {
     href: "/admin/dashboard",
     label: "Dashboard",
@@ -42,6 +45,12 @@ const navItems = [
     label: "Users",
     icon: Users,
   },
+  {
+    href: "/admin/customers",
+    label: "Customers",
+    icon: UserSearch,
+    flag: "customerOnboarding",
+  },
   { href: "/admin/packages",
     label: "Packages",
     icon: Package },
@@ -55,6 +64,17 @@ const navItems = [
     href: "/admin/applications",
     label: "Applications",
     icon: ClipboardList,
+  },
+  {
+    href: "/admin/compliance",
+    label: "Compliance",
+    icon: ShieldCheck,
+    flag: "trainerVerification",
+  },
+  {
+    href: "/admin/payouts",
+    label: "Payouts",
+    icon: CreditCard,
   },
   {
     href: "/admin/listing-requests",
@@ -92,6 +112,8 @@ const navItems = [
     icon: Settings,
   },
 ];
+
+const navItems = allNavItems.filter((item) => !item.flag || FEATURES[item.flag]);
 
 export default function AdminLayout({ children }) {
   const pathname = usePathname();

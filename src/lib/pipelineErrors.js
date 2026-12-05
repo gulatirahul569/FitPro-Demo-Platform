@@ -17,6 +17,8 @@ const BAD_INPUT = [
   "BOOKING_REQUIRED",
 ];
 
+// Onboarding gate codes ("ONBOARDING_REQUIRED", "POSSIBLE_MATCH_PENDING") fall into 409 Conflict.
+
 // Turns a rule or booking error into a clean API response, or returns null when the
 // error is something unexpected (the caller then logs it and answers with a 500).
 export function pipelineErrorResponse(error) {

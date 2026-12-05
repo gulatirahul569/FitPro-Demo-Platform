@@ -1,144 +1,198 @@
 import { auth } from "@/auth";
-import { redirect, notFound } from "next/navigation";
-import { ObjectId } from "mongodb";
-import { getDb } from "@/lib/db";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Mail, Phone, Award, Briefcase, FileText, Calendar } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileText, Mail, MapPin, Phone, User } from "lucide-react";
+import { getTrainerApplicationById } from "@/lib/models/trainerApplication";
+import { STAGE_LABELS } from "@/lib/trainerStageRules";
 import ApplicationActions from "@/components/admin/ApplicationActions";
 
-export default async function ApplicationDetailPage({ params }) {
-  const session = await auth();
+function resolveStage(app) {
+  if (app.stage) return app.stage;
+  if (app.status === "approved") return "listed";
+  if (app.status === "rejected") return "rejected";
+  return "applied";
+}
 
+export default async function ApplicationDetailsPage({ params }) {
+  const session = await auth();
   if (!session?.user || session.user.role !== "admin") {
     redirect("/login");
   }
 
   const { id } = await params;
+  const application = await getTrainerApplicationById(id);
+  if (!application) notFound();
 
-  if (!ObjectId.isValid(id)) {
-    return notFound();
-  }
-
-  const db = await getDb();
-  const application = await db
-    .collection("trainerApplications")
-    .findOne({ _id: new ObjectId(id) });
-
-  if (!application) {
-    return notFound();
-  }
-
-  const serialized = {
-    ...application,
-    _id: application._id.toString(),
-    userId: application.userId?.toString(),
-    reviewedBy: application.reviewedBy?.toString() || null,
-    createdAt: application.createdAt?.toISOString(),
-    updatedAt: application.updatedAt?.toISOString(),
-    reviewedAt: application.reviewedAt?.toISOString() || null,
-  };
+  const stage = resolveStage(application);
+  const resumeFileId = application.files?.resumeFileId || null;
+  const certFileIds = application.files?.certificationFileIds || [];
 
   return (
-    <div>
-      <Link
-        href="/admin/applications"
-        className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 hover:text-black transition-colors mb-6"
-      >
-        <ArrowLeft size={16} />
-        Back to Applications
-      </Link>
+    <div className="space-y-6">
+      <div>
+        <Link
+          href="/admin/applications"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-black"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Recruitment Pipeline
+        </Link>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold text-black">{application.name}</h1>
+            <p className="mt-1 text-sm text-gray-500">
+              {application.applicationId || application._id} · Applied{" "}
+              {application.createdAt
+                ? new Date(application.createdAt).toLocaleString("en-IN")
+                : "—"}
+            </p>
+          </div>
+          <span className="rounded-full border border-gray-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-black">
+            Stage: {STAGE_LABELS[stage] || stage}
+          </span>
+        </div>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left: applicant details */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 p-6 md:p-8">
-          <div className="flex items-start justify-between mb-6 pb-6 border-b border-gray-100">
-            <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-full bg-black text-white flex items-center justify-center text-xl font-bold">
-                {serialized.name?.charAt(0)?.toUpperCase()}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 space-y-5">
+            <h2 className="text-base font-bold text-black">Applicant Profile</h2>
+
+            <div className="grid gap-4 sm:grid-cols-2 text-sm">
+              <div className="flex items-start gap-2.5">
+                <Mail className="mt-0.5 h-4 w-4 text-gray-400" />
+                <div>
+                  <div className="text-xs text-gray-500">Email</div>
+                  <div className="font-medium text-black flex items-center gap-1.5">
+                    {application.email}
+                    {application.emailVerifiedAt && (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                    )}
+                  </div>
+                </div>
               </div>
-              <div>
-                <h1 className="text-xl font-bold text-black">{serialized.name}</h1>
-                <p className="text-sm text-gray-500">{serialized.email}</p>
+
+              <div className="flex items-start gap-2.5">
+                <Phone className="mt-0.5 h-4 w-4 text-gray-400" />
+                <div>
+                  <div className="text-xs text-gray-500">Phone</div>
+                  <div className="font-medium text-black">
+                    {application.phoneE164 || application.phone || "—"}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 text-gray-400" />
+                <div>
+                  <div className="text-xs text-gray-500">City</div>
+                  <div className="font-medium text-black">{application.city || "—"}</div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2.5">
+                <User className="mt-0.5 h-4 w-4 text-gray-400" />
+                <div>
+                  <div className="text-xs text-gray-500">Gender &amp; Experience</div>
+                  <div className="font-medium text-black">
+                    {application.gender || "—"} ·{" "}
+                    {typeof application.experience === "number"
+                      ? `${application.experience} years`
+                      : application.experience || "—"}
+                  </div>
+                </div>
               </div>
             </div>
 
-            <span
-              className={`text-xs font-semibold px-3 py-1.5 rounded-full ${
-                serialized.status === "pending"
-                  ? "bg-yellow-100 text-yellow-700"
-                  : serialized.status === "approved"
-                  ? "bg-green-100 text-green-700"
-                  : "bg-red-100 text-red-700"
-              }`}
-            >
-              {serialized.status}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
-            <DetailField icon={Phone} label="Phone" value={serialized.phone} />
-            <DetailField icon={Award} label="Specialization" value={serialized.specialization} />
-            <DetailField icon={Briefcase} label="Experience" value={`${serialized.experience} years`} />
-            <DetailField icon={FileText} label="Certification" value={serialized.certification} />
-          </div>
-
-          <div className="mb-8">
-            <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2">
-              About / Bio
-            </p>
-            <p className="text-gray-700 leading-relaxed">{serialized.bio}</p>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-gray-400">
-            <Calendar size={14} />
-            Applied on{" "}
-            {new Date(serialized.createdAt).toLocaleDateString("en-IN", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </div>
-
-          {serialized.status !== "pending" && (
-            <div className="mt-6 pt-6 border-t border-gray-100 text-sm text-gray-500">
-              <p>
-                Reviewed on{" "}
-                {serialized.reviewedAt &&
-                  new Date(serialized.reviewedAt).toLocaleDateString("en-IN", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-              </p>
-              {serialized.adminNote && (
-                <p className="mt-2">
-                  <span className="font-medium text-black">Admin note:</span> {serialized.adminNote}
-                </p>
+            <div className="border-t border-gray-100 pt-4 text-sm space-y-3">
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  Specialization
+                </div>
+                <p className="mt-1 font-medium text-black">{application.specialization || "—"}</p>
+              </div>
+              {application.certification && (
+                <div>
+                  <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Listed Certifications
+                  </div>
+                  <p className="mt-1 text-gray-800">{application.certification}</p>
+                </div>
               )}
+              <div>
+                <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  Coaching Bio
+                </div>
+                <p className="mt-1 whitespace-pre-line text-gray-800">{application.bio || "—"}</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-gray-200 bg-white p-6 space-y-4">
+            <h2 className="text-base font-bold text-black">Private Documents</h2>
+            <p className="text-xs text-gray-500">
+              All document views are served through protected endpoints and recorded in audit logs.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              {resumeFileId ? (
+                <a
+                  href={`/api/files/${encodeURIComponent(resumeFileId)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-black hover:bg-gray-100"
+                >
+                  <FileText className="h-4 w-4" /> View Resume PDF
+                </a>
+              ) : (
+                <span className="text-xs text-gray-400">No private resume file attached.</span>
+              )}
+
+              {certFileIds.map((fileId, idx) => (
+                <a
+                  key={fileId}
+                  href={`/api/files/${encodeURIComponent(fileId)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl border border-gray-300 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-black hover:bg-gray-100"
+                >
+                  <FileText className="h-4 w-4" /> Certificate #{idx + 1}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {Array.isArray(application.history) && application.history.length > 0 && (
+            <div className="rounded-2xl border border-gray-200 bg-white p-6 space-y-3">
+              <h2 className="text-base font-bold text-black">Stage History</h2>
+              <div className="space-y-2 text-xs">
+                {application.history.map((item, idx) => (
+                  <div
+                    key={`${item.action}-${idx}`}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2"
+                  >
+                    <div>
+                      <span className="font-semibold text-black">{item.action}</span>
+                      {item.to && (
+                        <span className="text-gray-600">
+                          {" "}
+                          ({item.from || "start"} → {item.to})
+                        </span>
+                      )}
+                      {item.note && <div className="text-gray-500 mt-0.5">{item.note}</div>}
+                    </div>
+                    <div className="text-gray-400">
+                      {item.byName || item.by} ·{" "}
+                      {item.at ? new Date(item.at).toLocaleString("en-IN") : ""}
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>
 
-        {/* Right: actions */}
         <div className="lg:col-span-1">
-          <div className="sticky top-8">
-            <ApplicationActions application={serialized} />
-          </div>
+          <ApplicationActions application={application} />
         </div>
-      </div>
-    </div>
-  );
-}
-
-function DetailField({ icon: Icon, label, value }) {
-  return (
-    <div className="flex items-start gap-3">
-      <div className="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
-        <Icon size={16} className="text-gray-600" />
-      </div>
-      <div>
-        <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-0.5">{label}</p>
-        <p className="text-sm font-medium text-black">{value}</p>
       </div>
     </div>
   );

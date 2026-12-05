@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Star, MapPin, Clock, CheckCircle2, BadgeCheck, Pencil, Globe, EyeOff, Building2 } from "lucide-react";
 import ProfileEditForm from "./ProfileEditForm";
 
@@ -9,31 +10,24 @@ export default function ProfileView({ initialData }) {
   const [isEditing, setIsEditing] = useState(false);
   const [listingLoading, setListingLoading] = useState(false);
   const [listingError, setListingError] = useState("");
-
   const [reapplyLoading, setReapplyLoading] = useState(false);
 
-const handleReapplyToGym = async () => {
-  setReapplyLoading(true);
-
-  try {
-    const res = await fetch("/api/trainer/profile/reapply-gym", {
-      method: "POST",
-    });
-
-    const result = await res.json();
-
-    if (!res.ok) {
-      alert(result.error || "Something went wrong.");
-      return;
+  const handleReapplyToGym = async () => {
+    setReapplyLoading(true);
+    try {
+      const res = await fetch("/api/trainer/profile/reapply-gym", { method: "POST" });
+      const result = await res.json();
+      if (!res.ok) {
+        alert(result.error || "Something went wrong.");
+        return;
+      }
+      setData({ ...data, gymStatus: result.profile.gymStatus });
+    } catch {
+      alert("Something went wrong. Please try again.");
+    } finally {
+      setReapplyLoading(false);
     }
-
-    setData({ ...data, gymStatus: result.profile.gymStatus });
-  } catch (err) {
-    alert("Something went wrong. Please try again.");
-  } finally {
-    setReapplyLoading(false);
-  }
-};
+  };
 
   const hasProfileData = data.specialization || data.bio;
 
@@ -61,7 +55,7 @@ const handleReapplyToGym = async () => {
         listingStatus: result.profile.listingStatus,
         listingAdminNote: result.profile.listingAdminNote,
       });
-    } catch (err) {
+    } catch {
       setListingError("Something went wrong. Please try again.");
     } finally {
       setListingLoading(false);
@@ -85,9 +79,10 @@ const handleReapplyToGym = async () => {
     return (
       <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center">
         <p className="text-gray-500 text-sm mb-4">
-          You haven't completed your trainer profile yet — clients can't find you until you do.
+          You haven&apos;t completed your trainer profile yet — clients can&apos;t find you until you do.
         </p>
         <button
+          type="button"
           onClick={() => setIsEditing(true)}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-black text-white text-sm font-medium hover:bg-gray-800 transition-colors"
         >
@@ -101,7 +96,6 @@ const handleReapplyToGym = async () => {
   return (
     <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-        {/* Left: main content, mirrors public /trainers/[id] layout */}
         <div className="lg:col-span-2">
           <div className="flex flex-col sm:flex-row gap-6 mb-10">
             <div className="w-full sm:w-56 h-64 rounded-2xl overflow-hidden shrink-0 bg-gray-100">
@@ -115,9 +109,14 @@ const handleReapplyToGym = async () => {
             </div>
 
             <div className="flex-1">
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
                 <h2 className="text-2xl font-bold text-black">{data.name}</h2>
                 <BadgeCheck size={20} className="text-black" />
+                {data.isVerifiedTrainer && (
+                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
+                    Verified trainer
+                  </span>
+                )}
               </div>
               <p className="text-lg text-gray-600 mb-4">{data.specialization}</p>
 
@@ -149,6 +148,7 @@ const handleReapplyToGym = async () => {
                           Rejected
                         </span>
                         <button
+                          type="button"
                           onClick={handleReapplyToGym}
                           disabled={reapplyLoading}
                           className="text-xs font-medium text-black underline hover:no-underline disabled:opacity-60"
@@ -163,13 +163,13 @@ const handleReapplyToGym = async () => {
             </div>
           </div>
 
-          <div className="mb-10">
+          <div className="mb-8">
             <h3 className="text-lg font-semibold text-black mb-3">About</h3>
             <p className="text-gray-700 leading-relaxed">{data.bio || "No bio added yet."}</p>
           </div>
 
           {data.specialties?.length > 0 && (
-            <div className="mb-10">
+            <div className="mb-8">
               <h3 className="text-lg font-semibold text-black mb-4">Specialties</h3>
               <div className="flex flex-wrap gap-3">
                 {data.specialties.map((s) => (
@@ -185,6 +185,25 @@ const handleReapplyToGym = async () => {
             </div>
           )}
 
+          <div className="grid gap-4 sm:grid-cols-2 mb-8">
+            <div className="rounded-2xl border border-gray-200 p-4">
+              <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                Languages
+              </div>
+              <p className="mt-1 text-sm text-black">
+                {data.languages?.length ? data.languages.join(", ") : "Not set"}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-gray-200 p-4">
+              <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                Areas Served
+              </div>
+              <p className="mt-1 text-sm text-black">
+                {data.areasServed?.length ? data.areasServed.join(", ") : "Not set"}
+              </p>
+            </div>
+          </div>
+
           <div>
             <h3 className="text-lg font-semibold text-black mb-3">Availability</h3>
             <div className="rounded-2xl border border-gray-200 p-5 flex items-center gap-3">
@@ -194,16 +213,10 @@ const handleReapplyToGym = async () => {
           </div>
         </div>
 
-        {/* Right: summary + edit/listing actions instead of booking buttons */}
         <div className="lg:col-span-1">
           <div className="sticky top-8 rounded-2xl border border-gray-200 p-6">
-            <p className="text-sm text-gray-500 mb-1">Your listed price</p>
-            <p className="text-3xl font-bold text-black mb-6">
-              {data.price ? `₹${data.price}` : "—"}
-              <span className="text-base font-normal text-gray-500">/month</span>
-            </p>
-
             <button
+              type="button"
               onClick={() => setIsEditing(true)}
               className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-black text-white font-medium hover:bg-gray-800 transition-colors mb-3"
             >
@@ -211,15 +224,21 @@ const handleReapplyToGym = async () => {
               Edit Profile
             </button>
 
-            {/* Status badge - always visible, single source of truth */}
+            <Link
+              href="/trainer/onboarding"
+              className="w-full flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors mb-3"
+            >
+              Manage KYC &amp; Compliance
+            </Link>
+
             <div className="mb-3">
               {data.listingStatus === "pending" ? (
                 <div className="w-full px-4 py-2.5 rounded-lg bg-yellow-50 text-yellow-700 text-sm font-medium text-center">
-                  ⏳ Awaiting Admin Review
+                  Awaiting Admin Review
                 </div>
               ) : data.isListed ? (
                 <div className="w-full px-4 py-2.5 rounded-lg bg-green-50 text-green-700 text-sm font-medium text-center">
-                  ✓ Live on the public Trainers page
+                  Live on the public Trainers page
                 </div>
               ) : data.listingStatus === "approved" ? (
                 <div className="w-full px-4 py-2.5 rounded-lg bg-gray-100 text-gray-600 text-sm font-medium text-center">
@@ -227,7 +246,7 @@ const handleReapplyToGym = async () => {
                 </div>
               ) : data.listingStatus === "rejected" ? (
                 <div className="w-full px-4 py-2.5 rounded-lg bg-red-50 text-red-700 text-sm font-medium text-center">
-                  ✕ Listing request rejected
+                  Listing request rejected
                 </div>
               ) : (
                 <div className="w-full px-4 py-2.5 rounded-lg bg-gray-100 text-gray-500 text-sm font-medium text-center">
@@ -236,15 +255,16 @@ const handleReapplyToGym = async () => {
               )}
             </div>
 
-            {/* Action button - only shown when there's actually an action to take */}
             {data.listingStatus !== "pending" && (
               <button
+                type="button"
                 onClick={handleToggleListing}
                 disabled={listingLoading}
-                className={`w-full flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors mb-3 disabled:opacity-60 ${data.isListed
-                  ? "border border-gray-300 text-gray-700 hover:border-gray-400"
-                  : "bg-green-600 text-white hover:bg-green-700"
-                  }`}
+                className={`w-full flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-medium transition-colors mb-3 disabled:opacity-60 ${
+                  data.isListed
+                    ? "border border-gray-300 text-gray-700 hover:border-gray-400"
+                    : "bg-green-600 text-white hover:bg-green-700"
+                }`}
               >
                 {data.isListed ? <EyeOff size={16} /> : <Globe size={16} />}
                 {listingLoading
@@ -259,11 +279,9 @@ const handleReapplyToGym = async () => {
 
             {data.listingStatus === "rejected" && data.listingAdminNote && (
               <p className="text-xs text-gray-500 text-center mb-3">
-                Admin note: "{data.listingAdminNote}"
+                Admin note: &ldquo;{data.listingAdminNote}&rdquo;
               </p>
             )}
-
-
 
             {listingError && (
               <p className="text-xs text-red-600 text-center mb-3">{listingError}</p>
@@ -273,6 +291,10 @@ const handleReapplyToGym = async () => {
               <div className="flex justify-between">
                 <span>Phone</span>
                 <span className="text-black font-medium">{data.phone || "—"}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Gender</span>
+                <span className="text-black font-medium capitalize">{data.gender || "—"}</span>
               </div>
               <div className="flex justify-between">
                 <span>Certification</span>

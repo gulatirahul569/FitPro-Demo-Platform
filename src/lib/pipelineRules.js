@@ -170,3 +170,24 @@ export function checkSalesBookingMove(
 
   return { ok: false, message: "Invalid status." };
 }
+
+// Onboarding gate before starting a main-package trial or direct package.
+export function checkLeadOnboardingForPackage(lead, { customerOnboardingEnabled = false } = {}) {
+  if (!customerOnboardingEnabled) return { ok: true };
+  if (!lead || lead.packageType !== "main") return { ok: true };
+  if (lead.matchStatus === "possible") {
+    return {
+      ok: false,
+      code: "POSSIBLE_MATCH_PENDING",
+      message: "Possible customer match is awaiting admin review before starting the package.",
+    };
+  }
+  if (lead.onboardingStatus !== "complete") {
+    return {
+      ok: false,
+      code: "ONBOARDING_REQUIRED",
+      message: "Customer onboarding must be completed before starting a trial or package.",
+    };
+  }
+  return { ok: true };
+}

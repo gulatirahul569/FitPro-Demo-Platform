@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { getAllTrainerProfilesMap } from "@/lib/models/trainerProfile";
+import { getTrainerEligibility } from "@/lib/trainerEligibility";
 import TrainersTable from "@/components/admin/TrainersTable";
 
 export default async function AdminTrainersPage() {
@@ -22,6 +23,7 @@ export default async function AdminTrainersPage() {
 
   const trainers = trainerUsers.map((user) => {
     const profile = profilesMap.get(user._id.toString());
+    const eligibility = profile ? getTrainerEligibility(profile) : { eligible: false };
 
     return {
       userId: user._id.toString(),
@@ -30,6 +32,9 @@ export default async function AdminTrainersPage() {
       joined: user.createdAt?.toISOString(),
       hasProfile: !!profile,
       isListed: profile?.isListed || false,
+      onboardingStage: profile?.onboardingStage || null,
+      eligible: Boolean(eligibility.eligible),
+      suspended: Boolean(profile?.suspendedAt) || profile?.onboardingStage === "suspended",
       specialization: profile?.specialization || null,
       price: profile?.price || null,
     };

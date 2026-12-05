@@ -2,11 +2,28 @@ import { getLeadByLeadId, setLeadStatusSystem } from "@/lib/models/lead";
 import { endTrialAttempt, recordSessionUsed } from "@/lib/models/enrollment";
 import { isRuleError } from "@/lib/enrollmentRules";
 import { notifyBookingChange } from "@/lib/notifications";
+import { createSessionPayoutIfEligible } from "@/lib/models/payout";
 import {
   leadStatusForBooking,
   attemptStatusForBooking,
   shouldUpdateLeadStatus,
+  checkLeadOnboardingForPackage,
 } from "@/lib/pipelineRules";
+import { FEATURES } from "@/lib/features";
+
+export function assertOnboardingCompleteForPackage(
+  lead,
+  { customerOnboardingEnabled = FEATURES.customerOnboarding } = {}
+) {
+  const gate = checkLeadOnboardingForPackage(lead, { customerOnboardingEnabled });
+  if (!gate.ok) {
+    const err = new Error(gate.message);
+    err.name = "RuleError";
+    err.code = gate.code;
+    throw err;
+  }
+  return true;
+}
 
 // Call this AFTER a demo booking was created or its status changed (by sales, the
 // trainer, or the reschedule approval). It keeps everything else in step:
@@ -98,6 +115,13 @@ export async function syncAfterBookingChange({
   // 4. Tell the people involved. Never throws and never blocks the change.
   if (previousStatus !== status) {
     await notifyBookingChange({ booking, previousStatus });
+  }
+
+  // Phase 6: Automated payout creation
+  if (status === "Completed" && previousStatus !== "Completed") {
+    await createSessionPayoutIfEligible({ booking, previousStatus }).catch((err) => {
+      console.error("Failed to create payout for booking:", booking.bookingId, err);
+    });
   }
 
   return warnings.join(" ");

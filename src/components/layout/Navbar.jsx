@@ -189,18 +189,7 @@ export default function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {!isLoggedIn && (
             <>
-              {showBecomeTrainer && (
-                <Link
-                  href="/become-trainer"
-                  className={`rounded-full px-5 py-2.5 text-lg font-semibold transition-all duration-300 hover:-translate-y-0.5 ${
-                    isDashboard
-                      ? "bg-black text-white hover:bg-gray-800"
-                      : "border border-white/50 text-white hover:bg-white hover:text-black"
-                  }`}
-                >
-                  Become a Trainer
-                </Link>
-              )}
+              
 
               <Link
                 href="/login"
@@ -219,18 +208,7 @@ export default function Navbar() {
 
           {isLoggedIn && (
             <div className="flex items-center gap-3">
-              {showBecomeTrainer && (
-                <Link
-                  href="/become-trainer"
-                  className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 hover:-translate-y-0.5 ${
-                    isDashboard
-                      ? "border border-black text-black hover:bg-black hover:text-white"
-                      : "border border-white/40 text-white hover:bg-white hover:text-black"
-                  }`}
-                >
-                  Become a Trainer
-                </Link>
-              )}
+              
 
               {showBookDemo && bookDemoButton}
 

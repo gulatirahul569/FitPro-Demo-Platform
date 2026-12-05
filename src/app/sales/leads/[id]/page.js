@@ -18,6 +18,7 @@ import LeadActions from "@/components/sales/LeadActions";
 import { fmtDate, fmtDateTime, fmtSlot } from "@/components/sales/format";
 import CreateDemoBooking from "@/components/sales/CreateDemoBooking";
 import EnrollmentPanel from "@/components/sales/EnrollmentPanel";
+import OnboardingPanel from "@/components/sales/OnboardingPanel";
 import BookingStatusActions from "@/components/sales/BookingStatusActions";
 import { getEnrollmentByLeadId } from "@/lib/models/enrollment";
 import { listBookingsForEnrollment } from "@/lib/models/demoBooking";
@@ -25,6 +26,10 @@ import { listPublicTrainerProfiles } from "@/lib/models/trainerProfile";
 import { getBlockedTrainerIds, attemptsRemaining } from "@/lib/enrollmentRules";
 import { whatsappLink, customerMessageFor, leadDialNumber } from "@/lib/customerMessages";
 import { getSelectableSlots } from "@/lib/preferredSlots";
+import { FEATURES } from "@/lib/features";
+import { getCustomerById } from "@/lib/models/customer";
+import { maskAadhaarLast4 } from "@/lib/customerId";
+import { checkTrainerSelectable } from "@/lib/trainerEligibility";
 
 export const metadata = { title: "Lead" };
 
@@ -86,6 +91,16 @@ export default async function LeadDetailPage({ params }) {
   let enrollment = null;
   let enrollmentBookings = [];
   let trainerOptions = [];
+  let aadhaarMasked = "";
+
+  if (FEATURES.customerOnboarding) {
+    if (lead.customerId) {
+      const cust = await getCustomerById(lead.customerId);
+      aadhaarMasked = maskAadhaarLast4(cust?.aadhaarLast4);
+    } else if (lead.onboardingDraft?.aadhaarLast4) {
+      aadhaarMasked = maskAadhaarLast4(lead.onboardingDraft.aadhaarLast4);
+    }
+  }
 
   if (isMain) {
     enrollment = await getEnrollmentByLeadId(lead.leadId);
@@ -95,8 +110,11 @@ export default async function LeadDetailPage({ params }) {
     }
 
     const profiles = await listPublicTrainerProfiles();
+    const eligibleProfiles = FEATURES.trainerVerification
+      ? profiles.filter((p) => checkTrainerSelectable(p, { requireListed: true, enforceVerification: true }).ok)
+      : profiles;
 
-    trainerOptions = profiles.map((p) => ({
+    trainerOptions = eligibleProfiles.map((p) => ({
       id: p.userId,
       name: p.name,
       location: p.location || "",
@@ -402,15 +420,39 @@ export default async function LeadDetailPage({ params }) {
             )}
           </div>
 
+          {FEATURES.customerOnboarding && (
+            <OnboardingPanel
+              lead={{
+                leadId: lead.leadId,
+                name: lead.name,
+                phone: leadDialNumber(lead) || lead.phone,
+                email: lead.email,
+                address: lead.address,
+                pinCode: lead.pinCode,
+                goal: lead.goal,
+                onboardingStatus: lead.onboardingStatus || "not_started",
+                matchStatus: lead.matchStatus || null,
+                aadhaarMasked,
+              }}
+            />
+          )}
+
           {isMain ? (
             <EnrollmentPanel
-              lead={{ leadId: lead.leadId, packageName: lead.packageName }}
+              lead={{
+                leadId: lead.leadId,
+                packageName: lead.packageName,
+                onboardingStatus: lead.onboardingStatus || "not_started",
+                matchStatus: lead.matchStatus || null,
+                customerType: lead.customerType || "new",
+              }}
               enrollment={enrollment}
               bookings={enrollmentBookings}
               trainers={trainerOptions}
               blockedTrainerIds={enrollment ? getBlockedTrainerIds(enrollment) : []}
               attemptsLeft={enrollment ? attemptsRemaining(enrollment) : 0}
               slotOptions={slotOptions}
+              customerOnboardingEnabled={FEATURES.customerOnboarding}
             />
           ) : (
             <CreateDemoBooking

@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   LogOut,
   Menu,
+  Settings,
   X,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
@@ -19,6 +20,7 @@ const navItems = [
   { href: "/sales/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/sales/leads", label: "Leads", icon: ClipboardList },
   { href: "/sales/demo-bookings", label: "Demo-booking", icon: ClipboardList },
+  { href: "/sales/settings", label: "Settings", icon: Settings },
 ];
 
 export default function SalesShell({ children }) {

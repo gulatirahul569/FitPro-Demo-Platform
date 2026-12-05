@@ -1,50 +1,57 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { CheckCircle2, ArrowRight } from "lucide-react";
+import { MailCheck } from "lucide-react";
 
-export default function ApplicationSuccessPage() {
+async function SuccessContent({ searchParams }) {
+  const sp = await searchParams;
+  const email = sp?.email || "";
+  const id = sp?.id || "";
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f5f5f3] px-6">
-
-      <div className="max-w-xl text-center">
-
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-black text-white">
-          <CheckCircle2 size={30} />
+    <div className="min-h-screen bg-gray-50 px-4 py-12 flex items-center justify-center">
+      <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-sm space-y-4">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+          <MailCheck className="h-6 w-6" />
         </div>
-
-        <p className="mt-8 text-xs font-bold uppercase tracking-[0.25em] text-gray-500">
-          Application Submitted
+        <h1 className="text-2xl font-bold text-black">Check your inbox</h1>
+        <p className="text-sm text-gray-600">
+          We&apos;ve received your trainer application
+          {id ? (
+            <>
+              {" "}
+              (<span className="font-mono text-xs text-black">{id}</span>)
+            </>
+          ) : null}
+          .
         </p>
-
-        <h1 className="mt-4 text-4xl font-black uppercase tracking-tight">
-          You're one step closer.
-        </h1>
-
-        <p className="mt-5 leading-7 text-gray-600">
-          Your trainer application has been submitted successfully.
-          Our admin team will review your application and update its status.
+        <p className="text-sm text-gray-600">
+          Please click the verification link sent to{" "}
+          <span className="font-semibold text-black">{email || "your email address"}</span> within 48 hours so
+          our team can review your profile.
         </p>
-
-        <div className="mt-8 flex justify-center gap-3">
-
+        <div className="pt-2">
           <Link
             href="/"
-            className="border border-black px-6 py-3 text-sm font-semibold"
+            className="inline-block rounded-xl bg-black px-5 py-2.5 text-sm font-semibold text-white hover:bg-gray-800"
           >
-            Back to Website
+            Back to Home
           </Link>
-
-          <Link
-            href="/user/dashboard"
-            className="flex items-center gap-2 bg-black px-6 py-3 text-sm font-semibold text-white"
-          >
-            Dashboard
-            <ArrowRight size={16} />
-          </Link>
-
         </div>
-
       </div>
+    </div>
+  );
+}
 
-    </main>
+export default function BecomeTrainerSuccessPage(props) {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-gray-50 flex items-center justify-center text-sm text-gray-500">
+          Loading...
+        </div>
+      }
+    >
+      <SuccessContent {...props} />
+    </Suspense>
   );
 }

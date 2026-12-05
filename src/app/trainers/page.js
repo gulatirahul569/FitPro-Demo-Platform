@@ -4,7 +4,6 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import TrainersAccessPopup from "@/components/trainers/TrainersAccessPopup";
 import {
   ArrowLeft,
   ArrowRight,
@@ -236,8 +235,8 @@ function TrainersContent() {
 
 
                     <p className="mt-1 text-sm leading-6 text-white/55">
-                      View experience, specialties, availability, reviews, and
-                      pricing before booking.
+                      View experience, specialties, availability, and reviews —
+                      then book a demo or contact sales.
                     </p>
                   </div>
                 </div>
@@ -490,7 +489,6 @@ export default function TrainersPage() {
       }
     >
       <TrainersContent />
-      <TrainersAccessPopup />
     </Suspense>
   );
 }

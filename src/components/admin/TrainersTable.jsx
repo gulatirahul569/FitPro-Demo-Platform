@@ -109,37 +109,44 @@ export default function TrainersTable({ trainers }) {
                         <AlertCircle size={12} className="text-red-500" />
                         {profileStatus}
                       </span>
+                    ) : trainer.suspended ? (
+                      <span className="inline-flex text-xs font-medium px-2.5 py-1 rounded-full bg-red-50 text-red-700">
+                        Suspended
+                      </span>
                     ) : trainer.isListed ? (
                       <span className="inline-flex text-xs font-medium px-2.5 py-1 rounded-full bg-green-50 text-green-700">
                         {profileStatus}
                       </span>
                     ) : (
                       <span className="inline-flex text-xs font-medium px-2.5 py-1 rounded-full bg-yellow-50 text-yellow-700">
-                        {profileStatus}
+                        {trainer.onboardingStage || profileStatus}
                       </span>
                     )}
                   </div>
 
                   {/* Actions */}
-                  <div className="md:col-span-2 flex flex-col md:flex-row md:justify-end">
+                  <div className="md:col-span-2 flex flex-col md:flex-row gap-2 md:justify-end">
                     <p className="text-[11px] uppercase tracking-wide text-gray-400 mb-1 md:hidden">
                       Actions
                     </p>
 
-                    {trainer.isListed ? (
+                    <Link
+                      href={`/admin/trainers/${trainer.userId}`}
+                      className="w-full md:w-auto flex items-center justify-center px-3 py-2 rounded-lg bg-black text-white text-xs font-medium hover:bg-gray-800 transition-colors"
+                    >
+                      Manage
+                    </Link>
+
+                    {trainer.isListed && (
                       <Link
                         href={`/trainers/${trainer.userId}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-full md:w-auto flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 text-xs font-medium hover:border-black hover:bg-gray-50 transition-colors"
                       >
-                        View Profile
+                        Public
                         <ExternalLink size={12} className="text-blue-600" />
                       </Link>
-                    ) : (
-                      <span className="text-xs text-gray-400 py-2 md:py-0">
-                        Not public yet
-                      </span>
                     )}
                   </div>
                 </div>

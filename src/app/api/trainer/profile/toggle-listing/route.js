@@ -5,7 +5,11 @@ import {
   requestListing,
   unlistProfile,
   republish,
+  sanitizeTrainerProfileForRole,
 } from "@/lib/models/trainerProfile";
+import { FEATURES } from "@/lib/features";
+import { checkTrainerSelectable } from "@/lib/trainerEligibility";
+import { StageRuleError } from "@/lib/trainerStageRules";
 
 const REQUIRED_FIELDS = ["specialization", "bio", "price", "location", "category"];
 
@@ -18,14 +22,31 @@ export async function POST(request) {
 
   const { listed } = await request.json();
   const profile = await getTrainerProfile(session.user.id);
+  const role = session.user.role === "admin" ? "admin" : "trainer";
 
-  // Turning OFF is always allowed instantly, no review needed
   if (!listed) {
-    const updated = await unlistProfile(session.user.id);
-    return NextResponse.json({ profile: updated });
+    const updated = await unlistProfile(session.user.id, {
+      reason: "Trainer unlisted from directory",
+      actor: {
+        id: session.user.id,
+        role: session.user.role,
+        name: session.user.name || "Trainer",
+      },
+    });
+    return NextResponse.json({ profile: sanitizeTrainerProfileForRole(updated, role) });
   }
 
-  // Turning ON — behavior depends on current listingStatus
+  const selectable = checkTrainerSelectable(profile, {
+    requireListed: false,
+    enforceVerification: FEATURES.trainerVerification,
+  });
+  if (!selectable.ok) {
+    return NextResponse.json(
+      { error: selectable.reasons[0] || selectable.reason },
+      { status: 400 }
+    );
+  }
+
   const missing = REQUIRED_FIELDS.filter((field) => !profile?.[field]);
   if (missing.length > 0) {
     return NextResponse.json(
@@ -34,20 +55,28 @@ export async function POST(request) {
     );
   }
 
-  if (profile?.listingStatus === "approved") {
-    // Already vetted before — can go live again instantly
-    const updated = await republish(session.user.id);
-    return NextResponse.json({ profile: updated });
-  }
+  try {
+    if (profile?.listingStatus === "approved") {
+      const updated = await republish(session.user.id);
+      return NextResponse.json({ profile: sanitizeTrainerProfileForRole(updated, role) });
+    }
 
-  if (profile?.listingStatus === "pending") {
-    return NextResponse.json(
-      { error: "Your listing request is already pending admin review." },
-      { status: 409 }
-    );
-  }
+    if (profile?.listingStatus === "pending") {
+      return NextResponse.json(
+        { error: "Your listing request is already pending admin review." },
+        { status: 409 }
+      );
+    }
 
-  // First-time request (or previously rejected) — goes to admin review
-  const updated = await requestListing(session.user.id);
-  return NextResponse.json({ profile: updated, requiresReview: true });
+    const updated = await requestListing(session.user.id);
+    return NextResponse.json({
+      profile: sanitizeTrainerProfileForRole(updated, role),
+      requiresReview: true,
+    });
+  } catch (err) {
+    if (err instanceof StageRuleError) {
+      return NextResponse.json({ error: err.message, code: err.code }, { status: 400 });
+    }
+    throw err;
+  }
 }

@@ -1,7 +1,9 @@
 import { getDb } from "@/lib/db";
-import { randomBytes } from "crypto";
+import { randomBytes, createHash } from "crypto";
 import { parseSlotIST } from "@/lib/pipelineRules";
 import { listPreferredSlots, formatSlotLabel, MAX_PREFERRED_SLOTS } from "@/lib/preferredSlots";
+import { FEATURES } from "@/lib/features";
+import { phonesMatch } from "@/lib/customerMatching";
 import {
   LEAD_STATUSES,
   SYSTEM_LEAD_STATUSES,
@@ -41,6 +43,8 @@ async function ensureIndexes(db) {
   await col.createIndex({ email: 1 });
   await col.createIndex({ status: 1, createdAt: -1 });
   await col.createIndex({ razorpayOrderId: 1 }, { sparse: true });
+  await col.createIndex({ onboardingTokenHash: 1 }, { sparse: true });
+  await col.createIndex({ customerId: 1 }, { sparse: true });
   indexesReady = true;
 }
 
@@ -288,9 +292,19 @@ export async function setLeadStatusSystem(
 // Sales marks the customer as new (trial first) or returning (starts directly).
 // Only allowed before the enrollment exists. For demo packages the choice is stored
 // but startMode stays null, because only main packages have a trial.
-export async function setLeadCustomerType(leadId, customerType, by, byName) {
+export async function setLeadCustomerType(
+  leadId,
+  customerType,
+  by,
+  byName,
+  { adminOverride = false, reason = "" } = {}
+) {
   if (!CUSTOMER_TYPES.includes(customerType)) {
     throw new Error("Invalid customer type");
+  }
+
+  if (FEATURES.customerOnboarding && !adminOverride) {
+    throw new Error("ONBOARDING_CONTROLS_CUSTOMER_TYPE");
   }
 
   const db = await getDb();
@@ -310,6 +324,7 @@ export async function setLeadCustomerType(leadId, customerType, by, byName) {
       : null;
 
   const now = new Date();
+  const noteSuffix = reason ? ` Reason: ${String(reason).trim().slice(0, 300)}` : "";
 
   const result = await db.collection("leads").findOneAndUpdate(
     // enrollmentId null also matches old leads that have no such field
@@ -319,11 +334,11 @@ export async function setLeadCustomerType(leadId, customerType, by, byName) {
       $push: {
         callNotes: {
           text:
-            customerType === "returning"
+            (customerType === "returning"
               ? "Marked as a returning customer (package starts directly)."
-              : "Marked as a new customer (trial with trainers first).",
+              : "Marked as a new customer (trial with trainers first).") + noteSuffix,
           by,
-          byName: byName || "Sales",
+          byName: byName || (adminOverride ? "Admin" : "Sales"),
           at: now,
         },
       },
@@ -334,6 +349,239 @@ export async function setLeadCustomerType(leadId, customerType, by, byName) {
   if (!result) throw new Error("ENROLLMENT_EXISTS");
 
   return plain(result);
+}
+
+export async function overrideLeadCustomerType(leadId, { customerType, reason, actor }) {
+  const cleanReason = String(reason || "").trim().slice(0, 500);
+  if (!cleanReason) throw new Error("REASON_REQUIRED");
+  const updated = await setLeadCustomerType(
+    leadId,
+    customerType,
+    actor?.id || "admin",
+    actor?.name || "Admin",
+    { adminOverride: true, reason: cleanReason }
+  );
+  if (!updated) return null;
+
+  const { writeAuditLog } = await import("@/lib/models/auditLog");
+  await writeAuditLog({
+    actor,
+    action: "lead.customer_type_overridden",
+    targetType: "lead",
+    targetId: leadId,
+    reason: cleanReason,
+    meta: { customerType },
+  });
+  return updated;
+}
+
+const ONBOARDING_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_ONBOARDING_PHONE_ATTEMPTS = 5;
+
+export function hashOnboardingToken(rawToken) {
+  return createHash("sha256").update(String(rawToken || "")).digest("hex");
+}
+
+export async function createLeadOnboardingLink(leadId, { by = "system", byName = "Sales" } = {}) {
+  const db = await getDb();
+  await ensureIndexes(db);
+  const col = db.collection("leads");
+
+  const lead = await col.findOne({ leadId });
+  if (!lead) return null;
+
+  const rawToken = randomBytes(32).toString("hex");
+  const tokenHash = hashOnboardingToken(rawToken);
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + ONBOARDING_TOKEN_TTL_MS);
+
+  const nextStatus = lead.onboardingStatus === "complete" ? "complete" : "pending";
+
+  const updated = await col.findOneAndUpdate(
+    { leadId },
+    {
+      $set: {
+        onboardingStatus: nextStatus,
+        onboardingTokenHash: tokenHash,
+        onboardingTokenExpiresAt: expiresAt,
+        onboardingPhoneAttempts: 0,
+        onboardingLockedAt: null,
+        updatedAt: now,
+      },
+      $push: {
+        callNotes: {
+          text: "Onboarding link generated for customer.",
+          by,
+          byName,
+          at: now,
+        },
+      },
+    },
+    { returnDocument: "after" }
+  );
+
+  return {
+    rawToken,
+    expiresAt,
+    lead: plain(updated),
+  };
+}
+
+export async function getLeadByOnboardingToken(rawToken) {
+  if (!rawToken || typeof rawToken !== "string") return null;
+  const db = await getDb();
+  await ensureIndexes(db);
+  const tokenHash = hashOnboardingToken(rawToken);
+  return plain(await db.collection("leads").findOne({ onboardingTokenHash: tokenHash }));
+}
+
+export async function verifyOnboardingLinkPhone(rawToken, phoneInput, now = new Date()) {
+  const db = await getDb();
+  const col = db.collection("leads");
+  const tokenHash = hashOnboardingToken(rawToken);
+  const lead = await col.findOne({ onboardingTokenHash: tokenHash });
+
+  if (!lead) {
+    return { ok: false, status: 404, error: "This onboarding link is invalid or has already been used." };
+  }
+
+  if (lead.onboardingStatus === "complete") {
+    return { ok: false, status: 409, error: "Onboarding for this request is already complete." };
+  }
+
+  if (lead.onboardingTokenExpiresAt && new Date(lead.onboardingTokenExpiresAt).getTime() <= now.getTime()) {
+    return { ok: false, status: 410, error: "This onboarding link has expired. Please ask FitPro for a new link." };
+  }
+
+  if (lead.onboardingLockedAt || (lead.onboardingPhoneAttempts || 0) >= MAX_ONBOARDING_PHONE_ATTEMPTS) {
+    return {
+      ok: false,
+      status: 423,
+      locked: true,
+      error: "This onboarding link is locked after too many incorrect phone attempts. Please ask FitPro for a new link.",
+    };
+  }
+
+  const matched = phonesMatch(lead.phoneE164 || lead.phone, phoneInput);
+  if (matched) {
+    return { ok: true, lead: plain(lead) };
+  }
+
+  const nextAttempts = (lead.onboardingPhoneAttempts || 0) + 1;
+  const lockedNow = nextAttempts >= MAX_ONBOARDING_PHONE_ATTEMPTS;
+
+  await col.updateOne(
+    { leadId: lead.leadId },
+    {
+      $set: {
+        onboardingPhoneAttempts: nextAttempts,
+        ...(lockedNow ? { onboardingLockedAt: now } : {}),
+        updatedAt: now,
+      },
+    }
+  );
+
+  if (lockedNow) {
+    return {
+      ok: false,
+      status: 423,
+      locked: true,
+      attemptsLeft: 0,
+      error: "Too many incorrect phone attempts. This link is now locked.",
+    };
+  }
+
+  return {
+    ok: false,
+    status: 403,
+    locked: false,
+    attemptsLeft: MAX_ONBOARDING_PHONE_ATTEMPTS - nextAttempts,
+    error: `Phone number does not match our record (${MAX_ONBOARDING_PHONE_ATTEMPTS - nextAttempts} tries remaining).`,
+  };
+}
+
+export async function markLeadOnboardingComplete(
+  leadId,
+  {
+    customerId = null,
+    matchStatus = "new",
+    customerType = "new",
+    startMode = null,
+    filledBy = "customer",
+    by = "system",
+    byName = "System",
+    onboardingDraft = null,
+    possibleMatchCustomerIds = [],
+  }
+) {
+  const db = await getDb();
+  const now = new Date();
+
+  const setFields = {
+    onboardingStatus: "complete",
+    onboardingCompletedAt: now,
+    onboardingFilledBy: filledBy,
+    matchStatus,
+    customerType,
+    startMode,
+    updatedAt: now,
+  };
+
+  if (customerId) setFields.customerId = customerId;
+  if (onboardingDraft !== undefined) setFields.onboardingDraft = onboardingDraft;
+  if (possibleMatchCustomerIds) setFields.possibleMatchCustomerIds = possibleMatchCustomerIds;
+
+  const noteText =
+    matchStatus === "possible"
+      ? `Customer onboarding submitted (${filledBy}). Possible match flagged for admin review.`
+      : `Customer onboarding completed (${filledBy}). Match: ${matchStatus}.`;
+
+  const result = await db.collection("leads").findOneAndUpdate(
+    { leadId },
+    {
+      $set: setFields,
+      $unset: {
+        onboardingTokenHash: "",
+        onboardingTokenExpiresAt: "",
+      },
+      $push: {
+        callNotes: {
+          text: noteText,
+          by: by || "system",
+          byName: byName || "System",
+          at: now,
+        },
+        history: {
+          status: "Onboarding Completed",
+          action: "onboarding-complete",
+          matchStatus,
+          at: now,
+          by: byName || "System",
+        },
+      },
+    },
+    { returnDocument: "after" }
+  );
+
+  return plain(result);
+}
+
+export async function findPendingOnboardingLeadsForUser(email) {
+  if (!email) return [];
+  const db = await getDb();
+  const cleanEmail = String(email).trim().toLowerCase();
+  const leads = await db
+    .collection("leads")
+    .find({
+      email: cleanEmail,
+      paymentStatus: { $ne: "pending" },
+      packageType: "main",
+      onboardingStatus: { $ne: "complete" },
+    })
+    .sort({ createdAt: -1 })
+    .limit(10)
+    .toArray();
+  return plain(leads);
 }
 
 // Sales adds a time the customer agreed to on the phone. Only used when none of the

@@ -10,12 +10,16 @@ import {
   Loader2,
   CheckCircle2,
   AlertCircle,
+  Eye,
+  EyeOff,
+  Shield,
 } from "lucide-react";
 
 export default function SettingsClient() {
   const [settings, setSettings] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [savingNotifications, setSavingNotifications] = useState(false);
+  const [savingPassword, setSavingPassword] = useState(false);
 
   const [passwords, setPasswords] = useState({
     currentPassword: "",
@@ -29,28 +33,31 @@ export default function SettingsClient() {
   });
 
   useEffect(() => {
-    fetchSettings();
-  }, []);
-
-  async function fetchSettings() {
-    try {
-      const res = await fetch("/api/user/settings");
-
-      if (!res.ok) {
-        throw new Error("Failed to load settings");
+    let active = true;
+    async function load() {
+      try {
+        const res = await fetch("/api/user/settings");
+        if (!res.ok) {
+          throw new Error("Failed to load settings");
+        }
+        const data = await res.json();
+        if (active) setSettings(data.settings);
+      } catch (error) {
+        if (active) {
+          setMessage({
+            type: "error",
+            text: error.message,
+          });
+        }
+      } finally {
+        if (active) setLoading(false);
       }
-
-      const data = await res.json();
-      setSettings(data.settings);
-    } catch (error) {
-      setMessage({
-        type: "error",
-        text: error.message,
-      });
-    } finally {
-      setLoading(false);
     }
-  }
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function handleNotificationChange(field) {
     setSettings((prev) => ({
@@ -60,20 +67,23 @@ export default function SettingsClient() {
   }
 
   async function saveNotifications() {
-    setSaving(true);
+    setSavingNotifications(true);
     setMessage({ type: "", text: "" });
 
     try {
+      const payload = {
+        emailNotifications: settings.emailNotifications,
+      };
+      if (settings.role === "user" || settings.role === "trainer") {
+        payload.bookingNotifications = settings.bookingNotifications;
+      }
+
       const res = await fetch("/api/user/settings", {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          emailNotifications: settings.emailNotifications,
-          bookingNotifications: settings.bookingNotifications,
-          trainingNotifications: settings.trainingNotifications,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -94,14 +104,14 @@ export default function SettingsClient() {
         text: error.message,
       });
     } finally {
-      setSaving(false);
+      setSavingNotifications(false);
     }
   }
 
   async function changePassword(e) {
     e.preventDefault();
 
-    setSaving(true);
+    setSavingPassword(true);
     setMessage({ type: "", text: "" });
 
     if (passwords.newPassword !== passwords.confirmPassword) {
@@ -109,7 +119,7 @@ export default function SettingsClient() {
         type: "error",
         text: "New password and confirm password do not match.",
       });
-      setSaving(false);
+      setSavingPassword(false);
       return;
     }
 
@@ -144,7 +154,7 @@ export default function SettingsClient() {
         text: error.message,
       });
     } finally {
-      setSaving(false);
+      setSavingPassword(false);
     }
   }
 
@@ -241,6 +251,20 @@ export default function SettingsClient() {
               </span>
             </div>
           </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium text-gray-700">
+              Role
+            </label>
+
+            <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
+              <Shield size={18} className="text-gray-400" />
+
+              <span className="text-sm font-medium capitalize text-gray-700">
+                {settings.role || "user"}
+              </span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -272,32 +296,25 @@ export default function SettingsClient() {
             }
           />
 
-          <NotificationToggle
-            title="Booking Notifications"
-            description="Get notified when your booking status changes."
-            checked={settings.bookingNotifications}
-            onChange={() =>
-              handleNotificationChange("bookingNotifications")
-            }
-          />
-
-          <NotificationToggle
-            title="Training Notifications"
-            description="Receive updates related to your training."
-            checked={settings.trainingNotifications}
-            onChange={() =>
-              handleNotificationChange("trainingNotifications")
-            }
-          />
+          {(settings.role === "user" || settings.role === "trainer") && (
+            <NotificationToggle
+              title="Booking Notifications"
+              description="Get notified when your booking status changes."
+              checked={settings.bookingNotifications}
+              onChange={() =>
+                handleNotificationChange("bookingNotifications")
+              }
+            />
+          )}
         </div>
 
         <div className="mt-6 flex justify-end">
           <button
             onClick={saveNotifications}
-            disabled={saving}
+            disabled={savingNotifications}
             className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {saving ? (
+            {savingNotifications ? (
               <Loader2 size={18} className="animate-spin" />
             ) : (
               <Save size={18} />
@@ -363,10 +380,10 @@ export default function SettingsClient() {
           <div className="flex justify-end">
             <button
               type="submit"
-              disabled={saving}
+              disabled={savingPassword}
               className="flex items-center gap-2 rounded-xl bg-gray-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {saving ? (
+              {savingPassword ? (
                 <Loader2 size={18} className="animate-spin" />
               ) : (
                 <Lock size={18} />
@@ -418,21 +435,33 @@ function NotificationToggle({
 }
 
 function PasswordInput({ label, value, onChange }) {
+  const [visible, setVisible] = useState(false);
+
   return (
     <div>
       <label className="mb-2 block text-sm font-medium text-gray-700">
         {label}
       </label>
 
-      <input
-        type="password"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        required
-        minLength={6}
-        className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-        placeholder={`Enter ${label.toLowerCase()}`}
-      />
+      <div className="relative">
+        <input
+          type={visible ? "text" : "password"}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          required
+          minLength={6}
+          className="w-full rounded-xl border border-gray-200 px-4 py-3 pr-11 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          placeholder={`Enter ${label.toLowerCase()}`}
+        />
+        <button
+          type="button"
+          onClick={() => setVisible((v) => !v)}
+          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+          aria-label={visible ? `Hide ${label}` : `Show ${label}`}
+        >
+          {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+        </button>
+      </div>
     </div>
   );
 }
