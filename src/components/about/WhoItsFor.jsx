@@ -80,25 +80,25 @@ const HEADING_CHIPS = [
 
 export default function WhoItsFor() {
   return (
-    <section className="relative overflow-hidden bg-[#e6e8f2] px-6 py-10 sm:py-14 md:px-8 lg:px-12">
+    <section className="relative overflow-hidden bg-white px-6 py-10 sm:py-14 md:px-8 lg:px-12">
       <FloatingChips items={HEADING_CHIPS} className="hidden xl:block" />
 
       <div className="relative z-10 mx-auto max-w-full">
         <Reveal>
           <div className="max-w-3xl">
-            <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-slate-600 sm:text-xs">
+            <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-gray-500 sm:text-xs">
               Who It Is For
             </p>
 
-            <h2 className="text-3xl font-black leading-tight text-slate-900 sm:text-4xl md:text-5xl">
+            <h2 className="text-3xl font-black leading-tight text-black sm:text-4xl md:text-5xl">
               Designed for people who want
               <br />
-              <span className="bg-gradient-to-r from-slate-500 to-slate-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-gray-600 to-gray-500 bg-clip-text text-transparent">
                 guidance before committing.
               </span>
             </h2>
 
-            <p className="mt-6 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
+            <p className="mt-6 max-w-2xl text-sm leading-7 text-gray-500 sm:text-base sm:leading-8">
               {BRAND.name} is for people who want to experience an in-home
               fitness demo before deciding on a training package. You share
               your goals and preferences, and our team helps coordinate the
@@ -113,7 +113,7 @@ export default function WhoItsFor() {
 
             return (
               <Reveal key={item.title} delay={index * 80}>
-                <div className="group relative flex h-full min-h-[240px] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl hover:shadow-slate-900/15">
+                <div className="group relative flex h-full min-h-[240px] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-xl hover:shadow-black/15">
                   {/* Background image */}
                   <PackageImage
                     src={item.image}
@@ -128,7 +128,7 @@ export default function WhoItsFor() {
 
                   {/* Card content */}
                   <div className="relative flex h-full flex-col p-6">
-                    <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-sm transition-all duration-300 group-hover:border-transparent group-hover:bg-slate-500">
+                    <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-sm transition-all duration-300 group-hover:border-transparent group-hover:bg-gray-500">
                       <Icon size={20} />
                     </div>
 

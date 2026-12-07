@@ -111,11 +111,11 @@ function TrainersContent() {
 
 
   return (
-    <section className="min-h-screen bg-[#070d17] md:pt-10 lg:pt-20">
+    <section className="min-h-screen bg-surface md:pt-10 lg:pt-20">
       {/* =====================================================
           TOP INTRODUCTION
       ====================================================== */}
-      <div className="border-b border-white/10 bg-[#070d17] px-6 py-12 md:px-12">
+      <div className="border-b border-border bg-surface-muted px-6 py-12 md:px-12">
         <div className="mx-auto max-w-7xl">
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
             {/* Image */}
@@ -126,25 +126,21 @@ function TrainersContent() {
                   : "-translate-x-8 opacity-0"
               }`}
             >
-              <div className="absolute -left-4 -top-4 hidden h-full w-full rounded-3xl border border-white/10 bg-[#0f1a2b] md:block" />
+              <div className="absolute -left-4 -top-4 hidden h-full w-full rounded-3xl border border-border bg-white md:block" />
 
-
-              <div className="relative h-[330px] overflow-hidden rounded-3xl bg-[#0f1a2b] sm:h-[400px] md:h-[570px]">
+              <div className="relative h-[330px] overflow-hidden rounded-3xl bg-surface-muted sm:h-[400px] md:h-[570px]">
                 <img
                   src="https://images.pexels.com/photos/13451904/pexels-photo-13451904.jpeg"
                   alt="Personal trainer helping a client exercise"
                   className="h-full w-full object-cover"
                 />
 
-
-                <div className="absolute inset-0 bg-gradient-to-t from-[#070d17] via-[#070d17]/20 to-transparent" />
-
+                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
 
                 <div className="absolute bottom-0 left-0 right-0 p-6 text-white md:p-8">
-                  <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-white/70">
+                  <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-white/75">
                     Find your fit
                   </p>
-
 
                   <p className="max-w-sm text-2xl font-bold leading-tight md:text-3xl">
                     The right coach makes every step feel possible.
@@ -152,7 +148,6 @@ function TrainersContent() {
                 </div>
               </div>
             </div>
-
 
             {/* Content */}
             <div
@@ -162,79 +157,68 @@ function TrainersContent() {
                   : "translate-x-8 opacity-0"
               }`}
             >
-              <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.22em] text-white/40 sm:text-xs">
+              <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.22em] text-wellness sm:text-xs">
                 Find Your Trainer
               </p>
 
-
-              <h1 className="text-4xl font-black uppercase leading-[1.02] text-white sm:text-5xl md:text-6xl">
+              <h1 className="text-4xl font-black uppercase leading-[1.02] text-ink sm:text-5xl md:text-6xl">
                 Train with
                 <br />
-                <span className="text-white/30">the right coach.</span>
+                <span className="text-ink/20">the right coach.</span>
               </h1>
 
-
-              <p className="mt-6 max-w-xl text-sm leading-7 text-white/65 sm:text-base">
+              <p className="mt-6 max-w-xl text-sm leading-7 text-ink-muted sm:text-base">
                 Every fitness journey is different. Explore certified trainers,
                 compare their specialties, and choose someone who understands
                 your goals, schedule, and training style.
               </p>
 
-
               <div className="mt-8 space-y-4">
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-black">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-wellness text-white">
                     <CheckCircle2 size={17} />
                   </div>
 
-
                   <div>
-                    <p className="text-sm font-bold text-white">
+                    <p className="text-sm font-bold text-ink">
                       Choose by your goal
                     </p>
 
-
-                    <p className="mt-1 text-sm leading-6 text-white/55">
+                    <p className="mt-1 text-sm leading-6 text-ink-muted">
                       Find trainers for muscle building, weight loss, yoga,
                       cardio, and more.
                     </p>
                   </div>
                 </div>
 
-
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-black">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-wellness text-white">
                     <MapPin size={17} />
                   </div>
 
-
                   <div>
-                    <p className="text-sm font-bold text-white">
+                    <p className="text-sm font-bold text-ink">
                       Find someone nearby
                     </p>
 
-
-                    <p className="mt-1 text-sm leading-6 text-white/55">
+                    <p className="mt-1 text-sm leading-6 text-ink-muted">
                       Search by city and connect with trainers that fit your
                       preferred location.
                     </p>
                   </div>
                 </div>
 
-
                 <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-black">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-wellness text-white">
                     <ArrowRight size={17} />
                   </div>
 
-
                   <div>
-                    <p className="text-sm font-bold text-white">
+                    <p className="text-sm font-bold text-ink">
                       Explore their profile
                     </p>
 
-
-                    <p className="mt-1 text-sm leading-6 text-white/55">
+                    <p className="mt-1 text-sm leading-6 text-ink-muted">
                       View experience, specialties, availability, and reviews —
                       then book a demo or contact sales.
                     </p>
@@ -282,51 +266,47 @@ function TrainersContent() {
           </div>
 
 
-          {/* Filter panel */}
-          <div className="rounded-3xl border border-white/10 bg-[#0f1a2b] p-4 sm:p-5">
+      {/* Filter panel */}
+          <div className="rounded-3xl border border-border bg-surface p-4 sm:p-5">
             <div className="flex flex-col gap-3 lg:flex-row">
               {/* Search */}
               <div className="relative flex-1">
                 <Search
                   size={19}
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/40"
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/35"
                 />
-
 
                 <input
                   type="search"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search by name, specialization, or location..."
-                  className="w-full rounded-full border border-white/10 bg-[#070d17] py-3 pl-12 pr-11 text-sm text-white outline-none transition-all duration-300 placeholder:text-white/35 focus:border-white/40 focus:ring-4 focus:ring-white/10 lg:rounded-2xl lg:py-3.5"
+                  className="w-full rounded-full border border-border bg-surface-muted py-3 pl-12 pr-11 text-sm text-ink outline-none transition-all duration-300 placeholder:text-ink/35 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl lg:py-3.5"
                 />
-
 
                 {query && (
                   <button
                     type="button"
                     onClick={() => setQuery("")}
                     aria-label="Clear search"
-                    className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/50 transition-colors hover:bg-white hover:text-black"
+                    className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-ink/40 transition-colors hover:bg-wellness hover:text-white"
                   >
                     <X size={16} />
                   </button>
                 )}
               </div>
 
-
               {/* Select filter */}
               <div className="relative min-w-full sm:min-w-[240px] lg:min-w-[260px]">
                 <SlidersHorizontal
                   size={17}
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/40"
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/40"
                 />
-
 
                 <select
                   value={category}
                   onChange={(event) => setCategory(event.target.value)}
-                  className="w-full cursor-pointer appearance-none rounded-full border border-white/10 bg-[#070d17] py-3 pl-11 pr-10 text-sm font-medium text-white outline-none transition-all duration-300 focus:border-white/40 focus:ring-4 focus:ring-white/10 lg:rounded-2xl lg:py-3.5"
+                  className="w-full cursor-pointer appearance-none rounded-full border border-border bg-surface-muted py-3 pl-11 pr-10 text-sm font-medium text-ink outline-none transition-all duration-300 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl lg:py-3.5"
                 >
                   {categories.map((item) => (
                     <option key={item.value} value={item.value}>
@@ -335,16 +315,14 @@ function TrainersContent() {
                   ))}
                 </select>
 
-
-                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-white/40">
+                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-ink/40">
                   ▼
                 </span>
               </div>
             </div>
 
-
             {/* Goal chips */}
-            <div className="mt-4 flex flex-nowrap gap-2 overflow-x-auto border-t border-white/10 pt-4 [-ms-overflow-style:none] [mask-image:linear-gradient(to_right,black_88%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:justify-center lg:gap-5 lg:overflow-visible lg:[mask-image:none]">
+            <div className="mt-4 flex flex-nowrap gap-2 overflow-x-auto border-t border-border pt-4 [-ms-overflow-style:none] [mask-image:linear-gradient(to_right,black_88%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:justify-center lg:gap-5 lg:overflow-visible lg:[mask-image:none]">
               {categories.map((item) => (
                 <button
                   key={item.value || "all-goals"}
@@ -352,8 +330,8 @@ function TrainersContent() {
                   onClick={() => setCategory(item.value)}
                   className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-semibold transition-all duration-300 lg:py-2 ${
                     category === item.value
-                      ? "bg-white text-black shadow-sm"
-                      : "border border-white/15 bg-white/5 text-white/60 hover:-translate-y-0.5 hover:border-white/40 hover:text-white"
+                      ? "bg-wellness text-white shadow-sm"
+                      : "border border-border bg-surface-muted text-ink/60 hover:-translate-y-0.5 hover:border-wellness hover:text-wellness"
                   }`}
                 >
                   {item.label}
@@ -362,41 +340,37 @@ function TrainersContent() {
             </div>
           </div>
 
-
           {/* Active filters */}
           {hasFilters && (
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <p className="text-sm text-white/50">Active filters:</p>
-
+              <p className="text-sm text-ink/50">Active filters:</p>
 
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                  className="flex items-center gap-1.5 rounded-full border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-ink/80 transition-colors hover:bg-wellness hover:text-white"
                 >
                   Search: {query}
                   <X size={13} />
                 </button>
               )}
 
-
               {category && (
                 <button
                   type="button"
                   onClick={() => setCategory("")}
-                  className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                  className="flex items-center gap-1.5 rounded-full border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-ink/80 transition-colors hover:bg-wellness hover:text-white"
                 >
                   {activeCategoryLabel}
                   <X size={13} />
                 </button>
               )}
 
-
               <button
                 type="button"
                 onClick={clearFilters}
-                className="text-xs font-bold text-white/60 underline underline-offset-4 transition-colors hover:text-white"
+                className="text-xs font-bold text-ink/60 underline underline-offset-4 transition-colors hover:text-wellness"
               >
                 Clear all
               </button>
@@ -411,15 +385,14 @@ function TrainersContent() {
             {[1, 2, 3, 4, 5, 6].map((item) => (
               <div
                 key={item}
-                className="overflow-hidden rounded-3xl border border-white/10 bg-[#0f1a2b]"
+                className="overflow-hidden rounded-3xl border border-border bg-surface"
               >
-                <div className="h-64 animate-pulse bg-white/5" />
-
+                <div className="h-64 animate-pulse bg-surface-muted" />
 
                 <div className="space-y-3 p-5">
-                  <div className="h-5 w-2/3 animate-pulse rounded bg-white/5" />
-                  <div className="h-4 w-1/2 animate-pulse rounded bg-white/5" />
-                  <div className="h-4 w-full animate-pulse rounded bg-white/5" />
+                  <div className="h-5 w-2/3 animate-pulse rounded bg-surface-muted" />
+                  <div className="h-4 w-1/2 animate-pulse rounded bg-surface-muted" />
+                  <div className="h-4 w-full animate-pulse rounded bg-surface-muted" />
                 </div>
               </div>
             ))}
@@ -443,26 +416,23 @@ function TrainersContent() {
             ))}
           </div>
         ) : (
-          <div className="mt-10 rounded-3xl border border-dashed border-white/20 bg-[#0f1a2b] px-6 py-20 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white/10">
-              <Search size={25} className="text-white/60" />
+          <div className="mt-10 rounded-3xl border border-dashed border-border bg-surface-muted px-6 py-20 text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-wellness/10">
+              <Search size={25} className="text-wellness" />
             </div>
 
-
-            <h2 className="mt-5 text-xl font-black text-white">
+            <h2 className="mt-5 text-xl font-black text-ink">
               No trainers found
             </h2>
 
-
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-white/55">
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-ink-muted">
               Try another name, specialization, location, or fitness goal.
             </p>
-
 
             <button
               type="button"
               onClick={clearFilters}
-              className="mt-6 rounded-full bg-white px-6 py-3 text-sm font-bold text-black transition-all duration-300 hover:-translate-y-1 hover:bg-gray-100 hover:shadow-lg"
+              className="mt-6 rounded-full bg-wellness px-6 py-3 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-wellness-dark hover:shadow-lg"
             >
               Show all trainers
             </button>

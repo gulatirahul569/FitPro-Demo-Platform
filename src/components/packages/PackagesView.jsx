@@ -26,30 +26,30 @@ export default async function PackagesView() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
-          <DriftBlobs className="opacity-50" />
+          <DriftBlobs className="opacity-20" />
 
-          <OrbitRing className="right-0 top-0 -translate-y-1/4 translate-x-1/4 opacity-25" />
+          <OrbitRing className="right-0 top-0 -translate-y-1/4 translate-x-1/4 opacity-10" />
 
-          <FloatingChips className="hidden opacity-30 md:block" />
+          <FloatingChips className="hidden opacity-20 md:block" />
         </div>
 
         {/* Section content */}
         <div className="relative z-10">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-wellness">
             Start Here
           </p>
 
-          <h2 className="mt-2 text-2xl font-bold text-slate-900 md:text-3xl">
+          <h2 className="mt-2 text-2xl font-bold text-ink md:text-3xl">
             Demo Packages
           </h2>
 
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-muted">
             Try before you commit. Experience our training style with a
             one-session demo.
           </p>
 
           {demoPackages.length === 0 ? (
-            <p className="mt-6 rounded-2xl border border-slate-200 bg-white/70 p-5 text-sm text-slate-600">
+            <p className="mt-6 rounded-2xl border border-border bg-surface-muted p-5 text-sm text-ink-muted">
               No demo packages available right now.
             </p>
           ) : (
@@ -77,30 +77,30 @@ export default async function PackagesView() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
         >
-          <DriftBlobs className="opacity-40" />
+          <DriftBlobs className="opacity-20" />
 
-          <OrbitRing className="left-0 top-8 -translate-x-1/3 opacity-20" />
+          <OrbitRing className="left-0 top-8 -translate-x-1/3 opacity-10" />
 
-          <FloatingChips className="hidden opacity-25 md:block" />
+          <FloatingChips className="hidden opacity-20 md:block" />
         </div>
 
         {/* Section content */}
         <div className="relative z-10">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-wellness">
             Long-Term Training
           </p>
 
-          <h2 className="mt-2 text-2xl font-bold text-slate-900 md:text-3xl">
+          <h2 className="mt-2 text-2xl font-bold text-ink md:text-3xl">
             Our Main Packages
           </h2>
 
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-muted">
             Long-term programs designed to help you build consistency and
             achieve real results.
           </p>
 
           {mainPackages.length === 0 ? (
-            <p className="mt-6 rounded-2xl border border-slate-200 bg-white/70 p-5 text-sm text-slate-600">
+            <p className="mt-6 rounded-2xl border border-border bg-surface-muted p-5 text-sm text-ink-muted">
               No main packages available right now.
             </p>
           ) : (

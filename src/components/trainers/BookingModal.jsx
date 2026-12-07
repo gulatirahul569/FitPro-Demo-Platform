@@ -166,7 +166,7 @@ export default function BookingModal({
     <>
       <button
         onClick={handleOpen}
-        className="w-full px-6 py-3 rounded-lg bg-black text-white font-medium hover:bg-gray-800 transition-colors mb-3"
+        className="w-full px-6 py-3 rounded-lg bg-wellness text-white font-medium hover:bg-wellness-dark transition-colors mb-3 shadow-md"
       >
         Book a Demo Session
       </button>
@@ -325,7 +325,7 @@ export default function BookingModal({
                         onClick={() => setType("demo")}
                         className={`flex-1 py-2.5 rounded-lg text-sm font-medium border transition-colors ${
                           type === "demo"
-                            ? "border-black bg-black text-white"
+                            ? "border-wellness bg-wellness text-white"
                             : "border-gray-200 text-gray-600 hover:border-gray-300"
                         }`}
                       >
@@ -337,7 +337,7 @@ export default function BookingModal({
                         onClick={() => setType("session")}
                         className={`flex-1 py-2.5 rounded-lg text-sm font-medium border transition-colors ${
                           type === "session"
-                            ? "border-black bg-black text-white"
+                            ? "border-wellness bg-wellness text-white"
                             : "border-gray-200 text-gray-600 hover:border-gray-300"
                         }`}
                       >
@@ -365,7 +365,7 @@ export default function BookingModal({
                         onChange={(e) =>
                           setDate(e.target.value)
                         }
-                        className="w-full pl-11 pr-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all"
+                        className="w-full pl-11 pr-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-wellness/20 focus:border-wellness transition-all"
                       />
                     </div>
                   </div>
@@ -434,7 +434,7 @@ export default function BookingModal({
                               onClick={() => setTime(slot)}
                               className={`py-2 rounded-lg text-xs font-medium border transition-colors ${
                                 time === slot
-                                  ? "border-black bg-black text-white"
+                                  ? "border-wellness bg-wellness text-white"
                                   : "border-gray-200 text-gray-600 hover:border-gray-300"
                               }`}
                             >
@@ -454,7 +454,7 @@ export default function BookingModal({
                       !date ||
                       !time
                     }
-                    className="w-full py-3 rounded-lg bg-black text-white font-medium hover:bg-gray-800 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="w-full py-3 rounded-lg bg-wellness text-white font-medium hover:bg-wellness-dark transition-colors disabled:opacity-60 disabled:cursor-not-allowed shadow-md"
                   >
                     {submitting
                       ? "Sending Request..."

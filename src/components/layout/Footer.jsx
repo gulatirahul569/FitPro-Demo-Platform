@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowUpRight, Dumbbell } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import { BRAND } from "@/lib/brand";
 import { FEATURES } from "@/lib/features";
@@ -57,15 +57,13 @@ const allExploreLinks = [
   { href: "/packages", label: "Packages" },
   { href: "/book-demo", label: "Book a Demo" },
   { href: "/#how-it-works", label: "How It Works" },
-  // Hidden by feature flags (code kept for later phases)
   { href: "/trainers", label: "Find Trainers", flag: "publicTrainerDirectory" },
-  { href: "/become-trainer", label: "Become a Trainer", flag: "publicTrainerDirectory" },
   { href: "/videos", label: "Fitness Videos", flag: "publicVideoLibrary" },
   { href: "/gyms", label: "Partner Gyms", flag: "gyms" },
 ];
 
 const exploreLinks = allExploreLinks.filter(
-  (link) => !link.flag || FEATURES[link.flag],
+  (link) => !link.flag || FEATURES[link.flag]
 );
 
 const companyLinks = [
@@ -80,7 +78,6 @@ const legalLinks = [
   { href: "/cookies", label: "Cookies" },
 ];
 
-// Replace these with the client's real social pages
 const socialLinks = [
   {
     icon: InstagramIcon,
@@ -101,32 +98,30 @@ const socialLinks = [
 
 export default function Footer() {
   return (
-    <footer className="overflow-hidden bg-[#070d17] text-white">
+    <footer className="overflow-hidden bg-ink text-white">
       <Reveal>
         <div className="mx-auto grid max-w-full grid-cols-2 gap-x-6 gap-y-10 px-6 py-14 sm:gap-x-10 md:grid-cols-[1.5fr_1fr_1fr_1fr] md:gap-10 md:px-12 md:py-16">
           {/* Brand */}
           <div className="col-span-2 md:col-span-1">
             <Link
               href="/"
-              className="group mb-5 flex w-fit items-center gap-2.5"
+              className="mb-5 flex w-fit items-center gap-2.5"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-black transition-transform duration-300 group-hover:rotate-12">
-                <Dumbbell size={19} />
-              </div>
-
-              <h2 className="text-xl font-black tracking-tight">
-                {BRAND.name.toUpperCase()}
-              </h2>
+              <img
+                src="/logo1.png"
+                alt="KP WELLORA"
+                className="h-14 w-auto"
+              />
             </Link>
 
-            <p className="max-w-sm text-sm leading-6 text-white/50">
+            <p className="max-w-sm text-sm leading-6 text-white/60">
               Personalized home fitness coaching with a trainer matched to your
               goals and location. Book a demo and see the difference.
             </p>
 
             <Link
               href="/book-demo"
-              className="group mt-6 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black transition-colors hover:bg-gray-100"
+              className="group mt-6 inline-flex items-center gap-2 rounded-full bg-wellness px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-wellness-dark hover:shadow-lg"
             >
               Book a Demo
               <ArrowUpRight
@@ -134,31 +129,18 @@ export default function Footer() {
                 className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
               />
             </Link>
-
-            {FEATURES.becomeTrainer && (
-              <Link
-                href="/become-trainer"
-                className="group mt-4 flex w-fit items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-white/60"
-              >
-                Become a trainer
-                <ArrowUpRight
-                  size={16}
-                  className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
-                />
-              </Link>
-            )}
           </div>
 
           {/* Explore */}
           <div className="border-t border-white/10 pt-7 md:border-0 md:pt-0">
             <h3 className="mb-5 text-sm font-bold text-white">Explore</h3>
 
-            <nav className="flex flex-col gap-3 text-sm text-white/50">
+            <nav className="flex flex-col gap-3 text-sm text-white/60">
               {exploreLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="w-fit transition-colors duration-200 hover:text-white"
+                  className="w-fit transition-colors duration-200 hover:text-wellness"
                 >
                   {link.label}
                 </Link>
@@ -170,12 +152,12 @@ export default function Footer() {
           <div className="border-t border-white/10 pt-7 md:border-0 md:pt-0">
             <h3 className="mb-5 text-sm font-bold text-white">Company</h3>
 
-            <nav className="flex flex-col gap-3 text-sm text-white/50">
+            <nav className="flex flex-col gap-3 text-sm text-white/60">
               {companyLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="w-fit transition-colors duration-200 hover:text-white"
+                  className="w-fit transition-colors duration-200 hover:text-wellness"
                 >
                   {link.label}
                 </Link>
@@ -187,7 +169,7 @@ export default function Footer() {
           <div className="col-span-2 border-t border-white/10 pt-7 md:col-span-1 md:border-0 md:pt-0">
             <h3 className="mb-5 text-sm font-bold text-white">Follow us</h3>
 
-            <p className="mb-5 max-w-xs text-sm leading-6 text-white/50">
+            <p className="mb-5 max-w-xs text-sm leading-6 text-white/60">
               Follow {BRAND.name} for training motivation, workout tips, and
               fitness updates.
             </p>
@@ -203,7 +185,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Follow ${BRAND.name} on ${social.label}`}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/60 transition-all duration-300 hover:-translate-y-1 hover:border-white hover:bg-white hover:text-black"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/70 transition-all duration-300 hover:-translate-y-1 hover:border-wellness hover:bg-wellness hover:text-white"
                   >
                     <Icon size={17} />
                   </a>
@@ -226,7 +208,7 @@ export default function Footer() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="transition-colors duration-200 hover:text-white"
+                className="transition-colors duration-200 hover:text-wellness"
               >
                 {link.label}
               </Link>

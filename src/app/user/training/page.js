@@ -1,7 +1,8 @@
 import { auth } from "../../../auth";
 import { redirect } from "next/navigation";
 import { FEATURES } from "@/lib/features";
-import { getEnrollmentsByUserId, getPackageBySlug } from "@/lib/models/enrollment";
+import { getEnrollmentsByUserId } from "@/lib/models/enrollment";
+import { getPackageBySlug } from "@/lib/models/package";
 import { getVideosByTrainer } from "@/lib/models/video";
 import { getBookingsByUser } from "@/lib/models/booking";
 import { getAllVideosForAdmin } from "@/lib/models/video";

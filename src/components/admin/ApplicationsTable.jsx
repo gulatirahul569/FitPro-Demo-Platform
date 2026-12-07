@@ -30,12 +30,12 @@ function stageBadgeClass(stage) {
     case "shortlisted":
       return "bg-blue-50 text-blue-800 border-blue-200";
     case "interview_scheduled":
-      return "bg-indigo-50 text-indigo-800 border-indigo-200";
+      return "bg-[#86bb27]/10 text-[#86bb27] border-[#86bb27]/30";
     case "interview_passed":
       return "bg-emerald-50 text-emerald-800 border-emerald-200";
     case "invited":
     case "onboarding":
-      return "bg-purple-50 text-purple-800 border-purple-200";
+      return "bg-[#86bb27]/10 text-[#86bb27] border-[#86bb27]/30";
     case "verified":
     case "listed":
       return "bg-green-50 text-green-800 border-green-200";

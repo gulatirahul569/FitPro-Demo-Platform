@@ -128,7 +128,7 @@ export default function AdminLayout({ children }) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-white flex">
       {/* =====================================================
           MOBILE OVERLAY
           Stops above the fixed BottomNav (bottom-16, matching its
@@ -157,8 +157,8 @@ export default function AdminLayout({ children }) {
         ================================================== */}
 
         <div className="h-18 flex items-center justify-between px-6 border-b border-gray-100">
-          <Link href="/" className="text-xl font-extrabold text-black">
-            FIT<span className="text-gray-400">PRO</span>
+          <Link href="/" className="text-xl font-extrabold text-[#86bb27]">
+            KP <span className="text-black">WELLORA</span>
           </Link>
 
           <button
@@ -185,8 +185,8 @@ export default function AdminLayout({ children }) {
                 onClick={() => setSidebarOpen(false)}
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-black text-white"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-black"
+                    ? "bg-[#86bb27] text-white"
+                    : "text-gray-600 hover:bg-[#86bb27]/10 hover:text-[#86bb27]"
                 }`}
               >
                 <Icon size={18} />

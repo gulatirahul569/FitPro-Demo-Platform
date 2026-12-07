@@ -43,11 +43,11 @@ const PODIUM_CONFIG = {
     pointsSize: "text-2xl",
   },
   3: {
-    gradient: "from-orange-300 via-orange-400 to-orange-500",
-    bg: "bg-gradient-to-b from-orange-50 to-amber-50",
-    ring: "ring-orange-300",
-    text: "text-orange-700",
-    icon: <Medal size={28} className="text-orange-400 drop-shadow-md" />,
+    gradient: "from-[#86bb27] via-[#94c835] to-[#75a522]",
+    bg: "bg-gradient-to-b from-[#86bb27]/10 to-emerald-50",
+    ring: "ring-[#86bb27]/40",
+    text: "text-[#75a522]",
+    icon: <Medal size={28} className="text-[#86bb27] drop-shadow-md" />,
     height: "h-40",
     avatarSize: "h-16 w-16",
     fontSize: "text-base",
@@ -93,7 +93,7 @@ export default function LeaderboardClient({ currentUserId }) {
   const rest = leaderboard.slice(3);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="mx-auto w-full space-y-8">
       {/* Hero Header */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-6 text-white shadow-2xl sm:p-8">
         <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-blue-500/20 blur-3xl" />

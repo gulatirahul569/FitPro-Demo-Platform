@@ -137,7 +137,7 @@ export default function ScheduleClient() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-5 pb-6 sm:space-y-6 sm:px-6 lg:px-0">
+    <div className="mx-auto w-full space-y-5 pb-6 sm:space-y-6 sm:px-6 lg:px-0">
       {/* Header */}
       <div className="flex items-start gap-3 sm:items-center">
         <div className="shrink-0 rounded-xl bg-blue-50 p-2.5 text-blue-600 sm:p-3">

@@ -13,7 +13,7 @@ const STATUS_BADGES = {
 
 const MATCH_BADGES = {
   new: { label: "New customer (no match)", cls: "bg-gray-100 text-gray-700" },
-  returning: { label: "Returning customer (match found)", cls: "bg-indigo-50 text-indigo-700" },
+  returning: { label: "Returning customer (match found)", cls: "bg-wellness/10 text-wellness-dark" },
   possible: { label: "Possible match: awaiting admin", cls: "bg-amber-50 text-amber-800" },
 };
 

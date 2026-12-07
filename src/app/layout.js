@@ -16,13 +16,13 @@ export const metadata = {
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#070d17",
+  themeColor: "#86bb27",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className="bg-[#070d17]">
-      <body className="bg-[#070d17]">
+    <html lang="en" data-scroll-behavior="smooth" className="bg-white">
+      <body className="bg-white text-ink">
         <SessionWrapper>
           <Chrome>{children}</Chrome>
         </SessionWrapper>

@@ -23,21 +23,21 @@ import {
   toE164,
 } from "@/lib/phone";
 
-// Light theme to match the rest of the site (page bg #e6e8f2, white cards, slate-900 accents).
+// Light theme to match the rest of the site (page bg surface-muted, white cards, ink accents).
 // Mobile-first sizing (below lg); lg: values match the original desktop design.
 // text-base on mobile also stops iOS from zooming when an input is focused.
 const inputBase = (hasError) =>
-  `w-full rounded-lg border bg-white text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2 ${
+  `w-full rounded-lg border bg-white text-ink placeholder:text-ink-muted outline-none transition focus:ring-2 ${
     hasError
       ? "border-red-400 focus:border-red-500 focus:ring-red-400/20"
-      : "border-slate-300 focus:border-slate-900 focus:ring-slate-900/10"
+      : "border-border focus:border-wellness focus:ring-wellness/10"
   }`;
 
 const inputClass = (hasError = false) =>
   `${inputBase(hasError)} px-4 py-2.5 text-base lg:py-3 lg:text-sm`;
 const slotInputClass = `${inputBase(false)} min-w-0 px-3 py-2.5 text-base sm:px-4 lg:py-3 lg:text-sm`;
 const iconInputClass = (hasError = false) => `${inputClass(hasError)} pl-11`;
-const labelClass = "mb-1.5 block text-sm font-medium text-slate-800 lg:mb-2";
+const labelClass = "mb-1.5 block text-sm font-medium text-ink lg:mb-2";
 const SLOT_LABELS = ["First choice *", "Second choice", "Third choice"];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -169,9 +169,9 @@ function FieldError({ message }) {
 function SectionHeading({ title, description }) {
   return (
     <div className="mb-4 lg:mb-5">
-      <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+      <h3 className="text-base font-semibold text-ink">{title}</h3>
       {description && (
-        <p className="mt-1 text-[13px] leading-5 text-slate-500 lg:text-sm lg:leading-6">
+        <p className="mt-1 text-[13px] leading-5 text-ink-muted lg:text-sm lg:leading-6">
           {description}
         </p>
       )}
@@ -362,36 +362,36 @@ export default function DemoRequestForm({
   }
 
   return (
-    <div className="mt-4 overflow-visible rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10 lg:mt-8 lg:rounded-2xl">
+    <div className="mt-4 overflow-visible rounded-xl border border-border bg-white shadow-xl shadow-ink/5 lg:mt-8 lg:rounded-2xl">
       <div className="grid items-start lg:grid-cols-[0.8fr_1.2fr]">
         {/* Info panel: hidden on mobile/tablet, visible and sticky on desktop (lg and up). */}
-        <aside className="hidden border-slate-200 bg-[#f3f4fa] p-9 lg:sticky lg:top-6 lg:block lg:self-start lg:rounded-l-2xl lg:border-r">
+        <aside className="hidden border-border bg-surface-muted p-9 lg:sticky lg:top-6 lg:block lg:self-start lg:rounded-l-2xl lg:border-r">
           <div className="flex items-center gap-5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-900 text-white">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-wellness text-white">
               <Dumbbell size={22} />
             </div>
-            <p className="text-sm font-medium text-slate-600">
+            <p className="text-sm font-medium text-ink-muted">
               In-home fitness demo
             </p>
           </div>
-          <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-slate-900">
+          <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-ink">
             Let’s find a time that works for you.
           </h2>
-          <p className="mt-4 text-sm leading-7 text-slate-600">
+          <p className="mt-4 text-sm leading-7 text-ink-muted">
             Share a few details about yourself and your fitness goals. Our team
             will get in touch to discuss trainer availability and arrange your
             demo.
           </p>
 
-          <div className="my-7 border-t border-slate-200" />
+          <div className="my-7 border-t border-border" />
           <div className="space-y-5">
             <div className="flex gap-3">
-              <Dumbbell size={19} className="mt-0.5 shrink-0 text-slate-700" />
+              <Dumbbell size={19} className="mt-0.5 shrink-0 text-wellness" />
               <div>
-                <p className="text-sm font-medium text-slate-900">
+                <p className="text-sm font-medium text-ink">
                   Built around your goals
                 </p>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
+                <p className="mt-1 text-sm leading-6 text-ink-muted">
                   Tell us what you’re working towards so we can understand what
                   kind of support you need.
                 </p>
@@ -400,39 +400,39 @@ export default function DemoRequestForm({
             <div className="flex gap-3">
               <CalendarDays
                 size={19}
-                className="mt-0.5 shrink-0 text-slate-700"
+                className="mt-0.5 shrink-0 text-wellness"
               />
               <div>
-                <p className="text-sm font-medium text-slate-900">
+                <p className="text-sm font-medium text-ink">
                   Your preferred schedule
                 </p>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
+                <p className="mt-1 text-sm leading-6 text-ink-muted">
                   Add up to three date and time options that suit you. Our team
                   will confirm availability with you.
                 </p>
               </div>
             </div>
             <div className="flex gap-3">
-              <MapPin size={19} className="mt-0.5 shrink-0 text-slate-700" />
+              <MapPin size={19} className="mt-0.5 shrink-0 text-wellness" />
               <div>
-                <p className="text-sm font-medium text-slate-900">
+                <p className="text-sm font-medium text-ink">
                   Trainer availability near you
                 </p>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
+                <p className="mt-1 text-sm leading-6 text-ink-muted">
                   We’ll use your area to check whether a trainer is available
                   nearby.
                 </p>
               </div>
             </div>
           </div>
-          <p className="mt-8 rounded-lg border border-slate-200 bg-white p-4 text-sm leading-6 text-slate-700">
-            <span className="font-medium text-slate-900">
+          <p className="mt-8 rounded-lg border border-border bg-white p-4 text-sm leading-6 text-ink-muted">
+            <span className="font-medium text-ink">
               Secure online payment.
             </span>{" "}
             Your package amount is paid when you submit, which confirms your
             request. If we can’t arrange a demo for you, you’ll be refunded.
           </p>
-          <p className="mt-4 text-sm leading-6 text-slate-600">
+          <p className="mt-4 text-sm leading-6 text-ink-muted">
             We’ll contact you to discuss availability, answer any questions, and
             confirm the arrangements before your demo.
           </p>
@@ -441,10 +441,10 @@ export default function DemoRequestForm({
         {/* The form remains in normal page flow and scrolls while the left panel sticks on desktop. */}
         <div className="min-w-0 p-4 sm:p-6 lg:p-9">
           <div className="mb-5 lg:mb-8">
-            <h2 className="text-xl font-semibold tracking-tight text-slate-900 lg:text-2xl">
+            <h2 className="text-xl font-semibold tracking-tight text-ink lg:text-2xl">
               Request a demo
             </h2>
-            <p className="mt-1 text-[13px] leading-5 text-slate-500 lg:mt-2 lg:text-sm lg:leading-6">
+            <p className="mt-1 text-[13px] leading-5 text-ink-muted lg:mt-2 lg:text-sm lg:leading-6">
               Fill in the form, pay securely online, and we’ll contact you to
               take it from there.
             </p>
@@ -475,7 +475,7 @@ export default function DemoRequestForm({
                   <div className="relative">
                     <User
                       size={17}
-                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted"
                     />
                     <input
                       id="field-name"
@@ -510,7 +510,7 @@ export default function DemoRequestForm({
                   <div className="relative">
                     <Mail
                       size={17}
-                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted"
                     />
                     <input
                       id="field-email"
@@ -532,7 +532,7 @@ export default function DemoRequestForm({
                   <div className="relative">
                     <MapPin
                       size={17}
-                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted"
                     />
                     <input
                       id="field-address"
@@ -547,7 +547,7 @@ export default function DemoRequestForm({
                   {fieldErrors.address ? (
                     <FieldError message={fieldErrors.address} />
                   ) : (
-                    <p className="mt-1.5 text-xs leading-5 text-slate-500 lg:mt-2">
+                    <p className="mt-1.5 text-xs leading-5 text-ink-muted lg:mt-2">
                       This helps us check local trainer availability.
                     </p>
                   )}

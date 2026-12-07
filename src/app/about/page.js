@@ -14,7 +14,7 @@ export const metadata = {
 
 export default function AboutPage() {
   return (
-    <main className="bg-[#e6e8f2] text-slate-900">
+    <main className="bg-white text-black">
       <AboutHero />
       <OurStoryDetail />
       <WhatWeDo />

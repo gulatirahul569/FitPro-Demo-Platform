@@ -54,10 +54,13 @@ function BrandLogo({ className = "" }) {
     <Link
       href="/"
       aria-label={`${BRAND.name} home`}
-      className={`inline-flex w-fit items-center gap-2 text-2xl font-extrabold tracking-widest text-white transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${className}`}
+      className={`inline-flex w-fit items-center gap-2 transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${className}`}
     >
-      <Dumbbell size={26} strokeWidth={2.5} />
-      {BRAND.name}
+      <img
+        src="/logo1.png"
+        alt={BRAND.name}
+        className="h-10 w-auto"
+      />
     </Link>
   );
 }

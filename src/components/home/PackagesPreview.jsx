@@ -67,13 +67,13 @@ export default async function                                                   
 
                   <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-white/80 sm:text-xs md:mt-4 md:gap-x-4 md:gap-y-2">
                     <span className="flex min-w-0 items-center gap-1.5">
-                      <User size={13} className="shrink-0 text-orange-300" />
+                      <User size={13} className="shrink-0 text-wellness" />
                       <span className="truncate md:overflow-visible">
                         {pkg.level}
                       </span>
                     </span>
                     <span className="flex min-w-0 items-center gap-1.5">
-                      <Home size={13} className="shrink-0 text-orange-300" />
+                      <Home size={13} className="shrink-0 text-wellness" />
                       <span className="truncate md:overflow-visible">
                         {pkg.format}
                       </span>

@@ -37,7 +37,7 @@ const services = [
 
 export default function WhatWeDo() {
   return (
-    <section className="relative overflow-hidden bg-[#e6e8f2] px-6 py-8 sm:py-8 md:px-8 lg:px-12">
+    <section className="relative overflow-hidden bg-white px-6 py-8 sm:py-8 md:px-8 lg:px-12">
       {/* Rotating orbit in the empty space beside the heading (xl screens only) */}
       <OrbitRing className="right-[6%] top-4 hidden xl:block" />
 
@@ -45,19 +45,19 @@ export default function WhatWeDo() {
         {/* ================= HEADING: FULL WIDTH ================= */}
         <Reveal>
           <div className="max-w-3xl">
-            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.22em] text-slate-600 sm:text-xs">
+            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.22em] text-gray-500 sm:text-xs">
               Our Service
             </p>
 
-            <h2 className="text-3xl font-black leading-[1.05] tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
+            <h2 className="text-3xl font-black leading-[1.05] tracking-tight text-black sm:text-4xl md:text-5xl">
               From your request
               <br />
-              <span className="bg-gradient-to-r from-slate-500 to-slate-400 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-gray-600 to-gray-500 bg-clip-text text-transparent">
                 to your home demo.
               </span>
             </h2>
 
-            <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-gray-600 sm:text-base">
               {BRAND.name} coordinates in-home fitness demos based on your
               goals, location, and preferred timings.
             </p>
@@ -68,7 +68,7 @@ export default function WhatWeDo() {
         <div className="mt-10 grid grid-cols-1 items-center gap-8 sm:mt-12 lg:grid-cols-2 lg:gap-12">
           {/* LEFT: IMAGE */}
           <Reveal>
-            <div className="relative h-64 w-full overflow-hidden rounded-3xl border border-slate-200 bg-slate-100 shadow-xl shadow-slate-900/10 sm:h-80 lg:h-[430px]">
+            <div className="relative h-64 w-full overflow-hidden rounded-3xl border border-gray-200 bg-gray-100 shadow-xl shadow-black/10 sm:h-80 lg:h-[430px]">
               <PackageImage
                 src="https://images.pexels.com/photos/3757374/pexels-photo-3757374.jpeg"
                 alt="Trainer coaching a client at home"
@@ -93,23 +93,23 @@ export default function WhatWeDo() {
 
               return (
                 <Reveal key={service.number} delay={index * 70}>
-                  <div className="group flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-md shadow-slate-900/5 transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg hover:shadow-slate-900/10 sm:p-5">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-slate-500 group-hover:to-slate-400 group-hover:text-white">
+                  <div className="group flex items-start gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-md shadow-black/5 transition-all duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg hover:shadow-black/10 sm:p-5">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600 transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-gray-600 group-hover:to-gray-500 group-hover:text-white">
                       <Icon size={20} />
                     </div>
 
                     <div>
                       <div className="flex flex-wrap items-center gap-3">
-                        <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[11px] font-bold text-slate-500">
+                        <span className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-[11px] font-bold text-gray-500">
                           {service.number}
                         </span>
 
-                        <h3 className="text-base font-bold text-slate-900">
+                        <h3 className="text-base font-bold text-gray-900">
                           {service.title}
                         </h3>
                       </div>
 
-                      <p className="mt-1 text-sm leading-6 text-slate-600">
+                      <p className="mt-1 text-sm leading-6 text-gray-600">
                         {service.description}
                       </p>
                     </div>
@@ -123,11 +123,11 @@ export default function WhatWeDo() {
         {/* ================= FULL-WIDTH CAUTION ================= */}
         <Reveal delay={120}>
           <div className="mt-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-900/5 sm:mt-12 sm:p-8">
-            <h3 className="text-lg font-bold text-slate-900 sm:text-xl">
+            <h3 className="text-lg font-bold text-gray-900 sm:text-xl">
               Important: a request is not a confirmed booking
             </h3>
 
-            <p className="mt-3 max-w-4xl text-sm leading-7 text-slate-600 sm:text-base">
+            <p className="mt-3 max-w-4xl text-sm leading-7 text-gray-600 sm:text-base">
               Submitting a demo request does not confirm a demo. A demo is
               confirmed only after a suitable trainer and time are agreed
               between you and our team and, where applicable, the demo booking
@@ -135,32 +135,32 @@ export default function WhatWeDo() {
             </p>
 
             <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <p className="text-sm font-bold text-slate-900">
+              <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+                <p className="text-sm font-bold text-gray-900">
                   Request received
                 </p>
 
-                <p className="mt-1 text-xs leading-5 text-slate-500">
+                <p className="mt-1 text-xs leading-5 text-gray-500">
                   Your details and preferred slots are recorded.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <p className="text-sm font-bold text-slate-900">
+              <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+                <p className="text-sm font-bold text-gray-900">
                   Team follows up
                 </p>
 
-                <p className="mt-1 text-xs leading-5 text-slate-500">
+                <p className="mt-1 text-xs leading-5 text-gray-500">
                   We contact you to check availability and options.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <p className="text-sm font-bold text-slate-900">
+              <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+                <p className="text-sm font-bold text-gray-900">
                   Demo confirmed
                 </p>
 
-                <p className="mt-1 text-xs leading-5 text-slate-500">
+                <p className="mt-1 text-xs leading-5 text-gray-500">
                   Only after the time and requirements are agreed.
                 </p>
               </div>

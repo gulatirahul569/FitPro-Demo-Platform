@@ -88,10 +88,10 @@ function SetPasswordInner() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-12 flex items-center justify-center">
+    <div className="min-h-screen bg-white px-4 py-12 flex items-center justify-center">
       <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-black text-white">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#86bb27] text-white">
             <KeyRound className="h-5 w-5" />
           </div>
           <div>
@@ -116,7 +116,7 @@ function SetPasswordInner() {
             </div>
             <Link
               href="/login"
-              className="block w-full rounded-xl bg-black py-2.5 text-center text-sm font-semibold text-white hover:bg-gray-800"
+              className="block w-full rounded-xl bg-[#86bb27] py-2.5 text-center text-sm font-semibold text-white hover:bg-[#75a522]"
             >
               Go to Sign In
             </Link>
@@ -134,7 +134,7 @@ function SetPasswordInner() {
             </div>
             <Link
               href="/login"
-              className="block w-full rounded-xl bg-black py-2.5 text-center text-sm font-semibold text-white hover:bg-gray-800"
+              className="block w-full rounded-xl bg-[#86bb27] py-2.5 text-center text-sm font-semibold text-white hover:bg-[#75a522]"
             >
               Sign in now
             </Link>
@@ -185,7 +185,7 @@ function SetPasswordInner() {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-black py-2.5 text-sm font-semibold text-white hover:bg-gray-800 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#86bb27] py-2.5 text-sm font-semibold text-white hover:bg-[#75a522] disabled:opacity-60"
             >
               {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
               {submitting ? "Saving..." : "Activate Trainer Account"}

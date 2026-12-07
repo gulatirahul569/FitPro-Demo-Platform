@@ -66,7 +66,7 @@ export function OrbitRing({ className = "", dark = false }) {
           dark ? "border-white/20" : "border-slate-300"
         }`}
       >
-        <span className="absolute bottom-0 left-1/2 h-3 w-3 -translate-x-1/2 translate-y-1/2 rounded-full bg-orange-500" />
+        <span className="absolute bottom-0 left-1/2 h-3 w-3 -translate-x-1/2 translate-y-1/2 rounded-full bg-wellness" />
         <span className="absolute left-0 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-400" />
       </div>
 
@@ -109,7 +109,7 @@ export function SpinBadge({
           </textPath>
         </text>
       </svg>
-      <span className="absolute inset-0 m-auto flex h-10 w-10 items-center justify-center rounded-full bg-orange-500 text-white shadow-md shadow-orange-500/30 lg:h-12 lg:w-12">
+      <span className="absolute inset-0 m-auto flex h-10 w-10 items-center justify-center rounded-full bg-wellness text-white shadow-md shadow-wellness/30 lg:h-12 lg:w-12">
         <Dumbbell size={18} />
       </span>
     </div>
@@ -145,8 +145,8 @@ export function FloatingChips({
           key={i}
           className={`fp-anim absolute flex h-12 w-12 items-center justify-center rounded-2xl border shadow-lg ${pos} ${
             dark
-              ? "border-white/15 bg-white/10 text-orange-300 shadow-black/20"
-              : "border-slate-200 bg-white text-orange-500 shadow-slate-900/10"
+              ? "border-white/15 bg-white/10 text-wellness shadow-black/20"
+              : "border-slate-200 bg-white text-wellness shadow-slate-900/10"
           }`}
           style={{
             animation: `fp-float ${duration}s ease-in-out ${delay}s infinite`,
@@ -173,13 +173,13 @@ export function PulseRings({ className = "", dark = false }) {
         <span
           key={delay}
           className={`fp-anim absolute inset-0 rounded-full border-2 ${
-            dark ? "border-orange-400/60" : "border-orange-400/70"
+            dark ? "border-wellness/60" : "border-wellness/70"
           }`}
           style={{ animation: `fp-ripple 4s ease-out ${delay}s infinite` }}
         />
       ))}
       <span
-        className="fp-anim absolute inset-0 m-auto flex h-16 w-16 items-center justify-center rounded-full bg-orange-500 text-white shadow-lg shadow-orange-500/30"
+        className="fp-anim absolute inset-0 m-auto flex h-16 w-16 items-center justify-center rounded-full bg-wellness text-white shadow-lg shadow-wellness/30"
         style={{ animation: "fp-breathe 1.6s ease-in-out infinite" }}
       >
         <Heart size={26} fill="currentColor" />

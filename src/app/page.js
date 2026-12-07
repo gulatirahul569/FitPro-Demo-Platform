@@ -14,7 +14,7 @@ import DemoJourney from "@/components/about/DemoJourney";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#070d17] text-white">
+    <main className="min-h-screen bg-white text-slate-900">
       <Hero />
 
       {/* Hidden for Phase 1 (flip the flag in lib/features.js to bring back) */}

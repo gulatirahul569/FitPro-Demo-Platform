@@ -130,7 +130,7 @@ export default function ProfileClient({ initialProfile }) {
         {!isEditing && (
           <button
             onClick={handleEdit}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-black text-white text-sm font-medium hover:bg-gray-800 transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#86bb27] text-white text-sm font-medium hover:bg-[#75a522] transition-colors"
           >
             <Edit3 size={16} />
             Edit Profile
@@ -168,7 +168,7 @@ export default function ProfileClient({ initialProfile }) {
                 className="w-24 h-24 rounded-full object-cover border border-gray-200"
               />
             ) : (
-              <div className="w-24 h-24 rounded-full bg-black text-white flex items-center justify-center text-2xl font-semibold">
+              <div className="w-24 h-24 rounded-full bg-[#86bb27] text-white flex items-center justify-center text-2xl font-semibold">
                 {getInitials(profile.name)}
               </div>
             )}
@@ -181,7 +181,7 @@ export default function ProfileClient({ initialProfile }) {
               {profile.email}
             </p>
 
-            <span className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-medium capitalize">
+            <span className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#86bb27]/10 text-[#86bb27] text-xs font-medium capitalize">
               <Shield size={13} />
               {profile.role}
             </span>
@@ -310,7 +310,7 @@ export default function ProfileClient({ initialProfile }) {
                     onChange={handleChange}
                     required
                     minLength={2}
-                    className="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black"
+                    className="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#86bb27]/20 focus:border-[#86bb27]"
                   />
                 </div>
 
@@ -346,7 +346,7 @@ export default function ProfileClient({ initialProfile }) {
                       value={form.phone}
                       onChange={handleChange}
                       placeholder="Enter phone number"
-                      className="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black"
+                      className="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#86bb27]/20 focus:border-[#86bb27]"
                     />
                   </div>
 
@@ -361,7 +361,7 @@ export default function ProfileClient({ initialProfile }) {
                       value={form.location}
                       onChange={handleChange}
                       placeholder="e.g. Chandigarh"
-                      className="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black"
+                      className="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#86bb27]/20 focus:border-[#86bb27]"
                     />
                   </div>
 
@@ -379,7 +379,7 @@ export default function ProfileClient({ initialProfile }) {
                     value={form.profileImage}
                     onChange={handleChange}
                     placeholder="https://example.com/profile.jpg"
-                    className="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black"
+                    className="w-full px-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#86bb27]/20 focus:border-[#86bb27]"
                   />
 
                   <p className="text-xs text-gray-400 mt-1.5">
@@ -426,7 +426,7 @@ export default function ProfileClient({ initialProfile }) {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-lg bg-black text-white text-sm font-medium hover:bg-gray-800 transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-2"
+                  className="px-5 py-2.5 rounded-lg bg-[#86bb27] text-white text-sm font-medium hover:bg-[#75a522] transition-colors disabled:opacity-60 inline-flex items-center justify-center gap-2"
                 >
                   <Save size={16} />
 

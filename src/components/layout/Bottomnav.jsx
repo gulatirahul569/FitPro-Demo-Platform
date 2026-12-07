@@ -109,7 +109,7 @@ export default function BottomNav() {
         ].slice(0, 5)
       : tabs;
 
-  const activeColor = isDarkPage ? "text-white" : "text-black";
+  const activeColor = isDarkPage ? "text-wellness" : "text-wellness";
 
   const idleColor = isDarkPage ? "text-white/50" : "text-gray-400";
 
@@ -135,7 +135,7 @@ export default function BottomNav() {
               >
                 <span
                   className={`flex h-9 w-9 items-center justify-center rounded-full shadow-sm transition-transform ${
-                    isDarkPage ? "bg-white text-black" : "bg-black text-white"
+                    isDarkPage ? "bg-wellness text-white" : "bg-wellness text-white"
                   } ${tab.isActive ? "scale-110" : ""}`}
                 >
                   <Icon size={20} strokeWidth={2.4} />

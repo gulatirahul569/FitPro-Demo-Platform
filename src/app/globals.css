@@ -1,12 +1,16 @@
 @import "tailwindcss";
 
-/* Brand tokens (light theme: lavender + orange accent) */
+/* Brand tokens — KP WELLORA wellness green theme */
 @theme {
-  --color-ink: #0f172a;
+  --color-ink: #1a1a1a;
+  --color-ink-muted: #525252;
   --color-surface: #ffffff;
-  --color-surface-muted: #f9fafb;
-  --color-lavender: #e6e8f2;
-  --color-accent: #f97316;
+  --color-surface-muted: #f5f5f5;
+  --color-wellness: #86bb27;
+  --color-wellness-dark: #6a941e;
+  --color-wellness-light: #e8f5d0;
+  --color-wellness-lighter: #f3fbe8;
+  --color-border: #e5e5e5;
 }
 
 html {
@@ -18,7 +22,6 @@ body {
   background: var(--color-surface);
   color: var(--color-ink);
 }
-
 
 /* =========================
    Existing animations

@@ -41,7 +41,7 @@ const faqs = [
 
 export default function AboutFaqPreview() {
   return (
-    <section className="bg-[#e6e8f2] px-6 py-16 sm:py-20 md:px-8 lg:px-12">
+    <section className="bg-white px-6 py-16 sm:py-20 md:px-8 lg:px-12">
       <div className="mx-auto max-w-full">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
           {/* ================= HEADING (first on mobile, right on desktop) ================= */}
@@ -53,26 +53,26 @@ export default function AboutFaqPreview() {
                 className="bottom-0 right-4 hidden lg:block"
               />
 
-              <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-slate-600 sm:text-xs">
+              <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-gray-500 sm:text-xs">
                 Common Questions
               </p>
 
-              <h2 className="text-3xl font-black leading-tight text-slate-900 sm:text-4xl md:text-5xl">
+              <h2 className="text-3xl font-black leading-tight text-black sm:text-4xl md:text-5xl">
                 Before you
                 <br />
-                <span className="bg-gradient-to-r from-slate-500 to-slate-400 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-gray-600 to-gray-500 bg-clip-text text-transparent">
                   request a demo.
                 </span>
               </h2>
 
-              <p className="mt-6 max-w-md text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
+              <p className="mt-6 max-w-md text-sm leading-7 text-gray-600 sm:text-base sm:leading-8">
                 Here are a few common questions about how the KP WELLORA demo
                 process works.
               </p>
 
               <Link
                 href="/faq"
-                className="group mt-8 inline-flex w-fit items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-900 transition-all duration-300 hover:-translate-y-1 hover:border-slate-400 hover:text-slate-600 hover:shadow-md"
+                className="group mt-8 inline-flex w-fit items-center gap-2 rounded-full border border-gray-300 bg-white px-6 py-3 text-sm font-bold text-black transition-all duration-300 hover:-translate-y-1 hover:border-gray-400 hover:text-gray-600 hover:shadow-md"
               >
                 View All FAQs
                 <ArrowRight
@@ -89,7 +89,7 @@ export default function AboutFaqPreview() {
               {faqs.map((faq) => (
                 <div
                   key={faq.question}
-                  className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl hover:shadow-slate-900/15"
+                  className="group relative overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-xl hover:shadow-black/15"
                 >
                   {/* Background image */}
                   <PackageImage

@@ -31,7 +31,7 @@ export default async function UserDashboardPage() {
   return (
     <div>
       <div className="flex items-center gap-4 mb-8">
-        <div className="w-14 h-14 rounded-full bg-black text-white flex items-center justify-center text-xl font-bold">
+        <div className="w-14 h-14 rounded-full bg-[#86bb27] text-white flex items-center justify-center text-xl font-bold">
           {firstName?.charAt(0)?.toUpperCase()}
         </div>
         <div>
@@ -41,19 +41,19 @@ export default async function UserDashboardPage() {
       </div>
 
       {pendingOnboarding.length > 0 && (
-        <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-indigo-200 bg-indigo-50 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-[#86bb27]/20 bg-[#86bb27]/5 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 shrink-0 text-indigo-700" size={20} />
+            <ShieldCheck className="mt-0.5 shrink-0 text-[#86bb27]" size={20} />
             <div>
-              <p className="font-semibold text-indigo-950">Complete your onboarding</p>
-              <p className="text-sm text-indigo-800">
+              <p className="font-semibold text-black">Complete your onboarding</p>
+              <p className="text-sm text-gray-700">
                 Finish verifying your details for {pendingOnboarding[0].packageName} so we can assign your trainer.
               </p>
             </div>
           </div>
           <Link
             href="/user/onboarding"
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-indigo-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-800"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-[#86bb27] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#75a522]"
           >
             Complete onboarding
             <ArrowRight size={15} />
@@ -65,24 +65,24 @@ export default async function UserDashboardPage() {
         <>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
         <div className="bg-white rounded-2xl border border-gray-200 p-5">
-          <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center mb-3">
-            <Calendar size={20} className="text-black" />
+          <div className="w-10 h-10 rounded-lg bg-[#86bb27]/10 flex items-center justify-center mb-3">
+            <Calendar size={20} className="text-[#86bb27]" />
           </div>
           <p className="text-2xl font-bold text-black">{bookings.length}</p>
           <p className="text-sm text-gray-500">Total Bookings</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-gray-200 p-5">
-          <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center mb-3">
-            <Clock size={20} className="text-black" />
+          <div className="w-10 h-10 rounded-lg bg-[#86bb27]/10 flex items-center justify-center mb-3">
+            <Clock size={20} className="text-[#86bb27]" />
           </div>
           <p className="text-2xl font-bold text-black">{upcomingBookings.length}</p>
           <p className="text-sm text-gray-500">Upcoming Sessions</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-gray-200 p-5">
-          <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center mb-3">
-            <Dumbbell size={20} className="text-black" />
+          <div className="w-10 h-10 rounded-lg bg-[#86bb27]/10 flex items-center justify-center mb-3">
+            <Dumbbell size={20} className="text-[#86bb27]" />
           </div>
           <p className="text-2xl font-bold text-black">
             {bookings.filter((b) => b.status === "completed").length}
@@ -101,7 +101,7 @@ export default async function UserDashboardPage() {
           </div>
           <Link
             href="/book-demo"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-black text-white text-sm font-medium hover:bg-gray-800 transition-colors shrink-0"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#86bb27] text-white text-sm font-medium hover:bg-[#75a522] transition-colors shrink-0"
           >
             Book a Demo
             <ArrowRight size={15} />
@@ -110,7 +110,7 @@ export default async function UserDashboardPage() {
       )}
 
       {!application && (
-        <div className="bg-black text-white rounded-2xl p-6 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="bg-[#1a1a1a] text-white rounded-2xl p-6 mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <p className="font-semibold mb-1">Want to become a trainer?</p>
             <p className="text-sm text-white/70">

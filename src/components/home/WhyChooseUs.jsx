@@ -49,7 +49,7 @@ export default function WhyChooseUs() {
         {/* ================= BENEFITS / LEFT ================= */}
         <Reveal>
           <div className="flex flex-col justify-center">
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-orange-600 sm:mb-4 sm:text-xs">
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-wellness sm:mb-4 sm:text-xs">
               The {BRAND.name} Difference
             </p>
 
@@ -75,12 +75,12 @@ export default function WhyChooseUs() {
                 return (
                   <div
                     key={benefit.title}
-                    className="group flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 shadow-sm shadow-slate-900/5 transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:bg-white hover:shadow-lg hover:shadow-slate-900/10 sm:rounded-xl sm:px-4 sm:py-4"
+                    className="group flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 shadow-sm shadow-slate-900/5 transition-all duration-300 hover:-translate-y-1 hover:border-wellness hover:bg-white hover:shadow-lg hover:shadow-slate-900/10 sm:rounded-xl sm:px-4 sm:py-4"
                     style={{
                       transitionDelay: `${index * 30}ms`,
                     }}
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-600 transition-all duration-300 group-hover:scale-110 group-hover:bg-gradient-to-br group-hover:from-orange-500 group-hover:to-amber-400 group-hover:text-white sm:h-10 sm:w-10">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-wellness/10 text-wellness transition-all duration-300 group-hover:scale-110 group-hover:bg-wellness group-hover:text-white sm:h-10 sm:w-10">
                       <Icon size={18} strokeWidth={2} />
                     </div>
 

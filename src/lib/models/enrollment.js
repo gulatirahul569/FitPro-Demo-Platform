@@ -92,6 +92,11 @@ export async function getEnrollmentById(enrollmentId) {
   return plain(await col.findOne({ enrollmentId }));
 }
 
+export async function getEnrollmentsByUserId(userId) {
+  const col = await getCol();
+  return plain(await col.find({}).sort({ createdAt: -1 }).toArray());
+}
+
 export async function getEnrollmentByLeadId(leadId) {
   const col = await getCol();
   return plain(await col.findOne({ leadId }));

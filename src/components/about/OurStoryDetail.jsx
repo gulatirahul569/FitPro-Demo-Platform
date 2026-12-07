@@ -40,32 +40,32 @@ const principles = [
 
 export default function OurStoryDetail() {
   return (
-    <section className="relative overflow-hidden bg-[#e6e8f2] px-8 py-8 sm:py-14 md:px-8 lg:px-12">
+    <section className="relative overflow-hidden bg-white px-8 py-8 sm:py-14 md:px-8 lg:px-12">
       <div className="mx-auto max-w-full">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
           {/* Left: heading and intro */}
           <Reveal>
             <div>
-              <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-slate-600 sm:text-xs">
+              <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-gray-500 sm:text-xs">
                 Our Story
               </p>
 
-              <h2 className="text-3xl font-black leading-tight text-slate-900 sm:text-4xl md:text-5xl">
+              <h2 className="text-3xl font-black leading-tight text-black sm:text-4xl md:text-5xl">
                 Making quality fitness guidance
                 <br />
-                <span className="bg-gradient-to-r from-slate-500 to-slate-400 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-gray-600 to-gray-500 bg-clip-text text-transparent">
                   easier to access.
                 </span>
               </h2>
 
-              <p className="mt-6 max-w-xl text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
+              <p className="mt-6 max-w-xl text-sm leading-7 text-gray-600 sm:text-base sm:leading-8">
                 {BRAND.name} was built around a simple idea: finding the right
                 fitness guidance should not feel complicated. Instead of
                 searching on your own, you share your goals, location, and
                 preferred timings, and our team helps coordinate the next step.
               </p>
 
-              <p className="mt-5 max-w-xl text-sm leading-7 text-slate-600 sm:text-base sm:leading-8">
+              <p className="mt-5 max-w-xl text-sm leading-7 text-gray-600 sm:text-base sm:leading-8">
                 We focus on in-home demos so you can experience personalized
                 training in your own space before deciding whether to continue.
               </p>
@@ -81,7 +81,7 @@ export default function OurStoryDetail() {
               {principles.map((item) => (
                 <div
                   key={item.title}
-                  className="group relative min-h-[220px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 transition-all duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl hover:shadow-slate-900/15"
+                  className="group relative min-h-[220px] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg shadow-black/10 transition-all duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-xl hover:shadow-black/15"
                 >
                   {/* Background image */}
                   <PackageImage

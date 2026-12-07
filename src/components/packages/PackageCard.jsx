@@ -18,7 +18,7 @@ export default function PackageCard({ pkg, isDemo = false, showPrice = true }) {
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/70 to-black/5 sm:via-black/60" />
 
       {isDemo && (
-        <span className="absolute left-3 top-3 rounded-md bg-white px-2.5 py-1 text-[11px] font-bold text-black">
+        <span className="absolute left-3 top-3 rounded-md bg-wellness px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
           Demo
         </span>
       )}
@@ -36,11 +36,11 @@ export default function PackageCard({ pkg, isDemo = false, showPrice = true }) {
 
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-white/80 sm:mt-4 sm:gap-y-2">
           <p className="flex min-w-0 items-center gap-1.5">
-            <User size={14} className="shrink-0 text-white" />
+            <User size={14} className="shrink-0 text-wellness" />
             <span className="truncate sm:overflow-visible">{pkg.level}</span>
           </p>
           <p className="flex min-w-0 items-center gap-1.5">
-            <Home size={14} className="shrink-0 text-white" />
+            <Home size={14} className="shrink-0 text-wellness" />
             <span className="truncate sm:overflow-visible">{pkg.format}</span>
           </p>
         </div>
@@ -49,7 +49,7 @@ export default function PackageCard({ pkg, isDemo = false, showPrice = true }) {
           <ul className="mt-3 space-y-1 text-sm text-white/80 sm:mt-4 sm:space-y-1.5">
             {pkg.benefits.map((benefit) => (
               <li key={benefit} className="flex min-w-0 items-center gap-2">
-                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white" />
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-wellness" />
                 <span className="truncate sm:overflow-visible sm:whitespace-normal">
                   {benefit}
                 </span>
@@ -63,13 +63,13 @@ export default function PackageCard({ pkg, isDemo = false, showPrice = true }) {
             <p className="text-2xl font-extrabold text-white">
               {formatPrice(pkg.price)}
             </p>
-            <p className="text-xs text-white/60">{pkg.sessions}</p>
+            <p className="text-xs text-wellnessLight">{pkg.sessions}</p>
           </div>
         )}
 
         <Link
           href={`/book-demo?package=${pkg.slug}`}
-          className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-black transition-colors hover:bg-gray-100 sm:mt-4"
+          className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-wellness px-5 py-3 text-sm font-bold text-white transition-all hover:bg-wellness-dark sm:mt-4 shadow-md"
         >
           {isDemo ? "Book Demo" : "Request a Demo"}
           <ArrowRight size={16} />

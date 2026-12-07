@@ -175,7 +175,7 @@ export default function SettingsClient() {
   }
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="w-full space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-gray-900">
@@ -208,7 +208,7 @@ export default function SettingsClient() {
       {/* Account Information */}
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
         <div className="mb-6 flex items-center gap-3">
-          <div className="rounded-lg bg-blue-50 p-2 text-blue-600">
+          <div className="rounded-lg bg-[#86bb27]/10 p-2 text-[#86bb27]">
             <User size={20} />
           </div>
 
@@ -271,7 +271,7 @@ export default function SettingsClient() {
       {/* Notifications */}
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
         <div className="mb-6 flex items-center gap-3">
-          <div className="rounded-lg bg-purple-50 p-2 text-purple-600">
+          <div className="rounded-lg bg-[#86bb27]/10 p-2 text-[#86bb27]">
             <Bell size={20} />
           </div>
 
@@ -312,7 +312,7 @@ export default function SettingsClient() {
           <button
             onClick={saveNotifications}
             disabled={savingNotifications}
-            className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex items-center gap-2 rounded-xl bg-[#86bb27] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#75a522] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {savingNotifications ? (
               <Loader2 size={18} className="animate-spin" />
@@ -328,7 +328,7 @@ export default function SettingsClient() {
       {/* Password */}
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
         <div className="mb-6 flex items-center gap-3">
-          <div className="rounded-lg bg-orange-50 p-2 text-orange-600">
+          <div className="rounded-lg bg-[#86bb27]/10 p-2 text-[#86bb27]">
             <Lock size={20} />
           </div>
 
@@ -381,7 +381,7 @@ export default function SettingsClient() {
             <button
               type="submit"
               disabled={savingPassword}
-              className="flex items-center gap-2 rounded-xl bg-gray-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex items-center gap-2 rounded-xl bg-[#1a1a1a] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#333] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {savingPassword ? (
                 <Loader2 size={18} className="animate-spin" />
@@ -420,7 +420,7 @@ function NotificationToggle({
         type="button"
         onClick={onChange}
         className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-          checked ? "bg-blue-600" : "bg-gray-300"
+          checked ? "bg-[#86bb27]" : "bg-gray-300"
         }`}
         aria-pressed={checked}
       >
@@ -450,7 +450,7 @@ function PasswordInput({ label, value, onChange }) {
           onChange={(e) => onChange(e.target.value)}
           required
           minLength={6}
-          className="w-full rounded-xl border border-gray-200 px-4 py-3 pr-11 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-xl border border-gray-200 px-4 py-3 pr-11 text-sm outline-none transition focus:border-[#86bb27] focus:ring-2 focus:ring-[#86bb27]/20"
           placeholder={`Enter ${label.toLowerCase()}`}
         />
         <button

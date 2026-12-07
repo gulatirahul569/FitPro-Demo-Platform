@@ -100,7 +100,7 @@ export default function DemoJourney() {
             <div aria-hidden="true" className="relative hidden h-72 lg:block">
               {/* Soft floating color blobs */}
               <div className="animate-float-slow absolute right-6 top-0 h-56 w-56 rounded-full bg-slate-300/40 blur-3xl" />
-              <div className="animate-float-slower absolute bottom-0 left-10 h-44 w-44 rounded-full bg-indigo-300/40 blur-3xl" />
+              <div className="animate-float-slower absolute bottom-0 left-10 h-44 w-44 rounded-full bg-wellness/20 blur-3xl" />
 
               {/* Center progress card */}
               <div className="absolute left-1/2 top-1/2 w-80 -translate-x-1/2 -translate-y-1/2 rounded-3xl border border-white/80 bg-white/90 p-5 shadow-xl shadow-slate-900/10">

@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import {
-  Dumbbell,
   User,
   Calendar,
   BookOpen,
@@ -23,10 +23,9 @@ import { FEATURES } from "@/lib/features";
 
 const allLinks = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About" },   
+  { href: "/about", label: "About" },
   { href: "/packages", label: "Packages" },
   { href: "/trainers", label: "Trainers", flag: "publicTrainerDirectory" },
-  { href: "/contact", label: "Contact" },
   { href: "/videos", label: "Videos", flag: "publicVideoLibrary" },
   { href: "/gyms", label: "Gyms", flag: "gyms" },
 ];
@@ -72,7 +71,8 @@ export default function Navbar() {
     pathname.startsWith("/trainer/") ||
     pathname.startsWith("/admin/") ||
     pathname.startsWith("/sales/") ||
-    pathname.startsWith("/gym-owner/");
+    pathname.startsWith("/gym-owner/") ||
+    pathname.startsWith("/trainers/");
 
   const showBecomeTrainer =
     FEATURES.becomeTrainer && (!isLoggedIn || isNormalUser);
@@ -83,6 +83,12 @@ export default function Navbar() {
   // Dark background appears after scrolling.
   // Dashboard pages remain white.
   const isTransparent = !isDashboard && !isScrolled;
+  const isScrolledStyle = !isDashboard && isScrolled;
+
+  // Public pages use /logo.png, dashboard pages use /logoadmin.png.
+  // To use logoadmin.png only for admin pages, replace isDashboard with:
+  // pathname.startsWith("/admin/")
+  const logoSrc = isDashboard ? "/logo1.png" : "/logo1.png";
 
   const handleLogout = async () => {
     setProfileMenu(false);
@@ -97,13 +103,7 @@ export default function Navbar() {
   const bookDemoButton = (
     <Link
       href="/book-demo"
-      className={`rounded-full px-5 py-2.5 text-lg font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg ${
-        isTransparent
-          ? "bg-white text-black hover:bg-gray-100"
-          : isDashboard
-            ? "bg-black text-white hover:bg-gray-800"
-            : "bg-white text-black hover:bg-gray-100"
-      }`}
+      className="rounded-full bg-[#86bb27] px-5 py-2.5 text-lg font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#75a522] hover:shadow-lg"
     >
       Book a Demo
     </Link>
@@ -113,51 +113,27 @@ export default function Navbar() {
     <header
       className={`z-50 hidden transition-all duration-300 md:block ${
         isDashboard
-          ? "relative border-b border-gray-200 bg-white"
+          ? "relative border-b border-border bg-white"
           : `fixed inset-x-0 top-0 ${
               isTransparent
                 ? "border-b border-transparent bg-transparent"
-                : "border-b border-white/10 bg-[#070d17]/95 shadow-lg backdrop-blur-xl"
+                : isScrolledStyle
+                  ? "border-b border-white/10 bg-[#1a1a1a] shadow-sm"
+                  : "border-b border-border bg-white/95 shadow-sm backdrop-blur-xl"
             }`
       }`}
     >
       <div className="mx-auto flex h-[72px] max-w-full items-center justify-between px-12">
         {/* Logo */}
-        <Link href="/" className="group flex items-center gap-2">
-          <div
-            className={`flex h-10 w-10 items-center justify-center rounded-xl transition-all duration-300 ease-out group-hover:rotate-12 ${
-              isTransparent
-                ? "border border-white/30 bg-white/10 text-white"
-                : isDashboard
-                  ? "bg-black text-white"
-                  : "border border-white/20 bg-white/10 text-white"
-            }`}
-          >
-            <Dumbbell size={22} />
-          </div>
-
-          <span
-            className={`text-3xl font-extrabold tracking-tight transition-colors duration-300 ${
-              isTransparent
-                ? "text-white"
-                : isDashboard
-                  ? "text-black"
-                  : "text-white"
-            }`}
-          >
-            {BRAND.nameParts[0]}
-            <span
-              className={
-                isTransparent
-                  ? "text-white/60"
-                  : isDashboard
-                    ? "text-gray-500"
-                    : "text-white/50"
-              }
-            >
-              {BRAND.nameParts[1]}
-            </span>
-          </span>
+        <Link href="/" className="group flex items-center">
+          <Image
+            src={logoSrc}
+            alt={`${BRAND.nameParts[0]}${BRAND.nameParts[1]} logo`}
+            width={400}
+            height={96}
+            priority
+            className="h-24 w-auto max-w-none shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
+          />
         </Link>
 
         {/* Desktop navigation */}
@@ -167,11 +143,9 @@ export default function Navbar() {
               key={link.href}
               href={link.href}
               className={`group relative text-lg font-medium transition-colors duration-300 ${
-                isTransparent
-                  ? "text-white/90 hover:text-white"
-                  : isDashboard
-                    ? "text-gray-700 hover:text-black"
-                    : "text-white/90 hover:text-white"
+                isDashboard
+                  ? "text-gray-700 hover:text-black"
+                  : "text-white/90 hover:text-white"
               }`}
             >
               {link.label}
@@ -189,14 +163,12 @@ export default function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {!isLoggedIn && (
             <>
-              
-
               <Link
                 href="/login"
                 className={`rounded-full border px-5 py-2.5 text-lg font-semibold transition-all duration-300 hover:-translate-y-0.5 ${
                   isDashboard
-                    ? "border-black text-black hover:bg-black hover:text-white"
-                    : "border-white/50 text-white hover:bg-white hover:text-black"
+                    ? "border-wellness text-wellness hover:bg-wellness hover:text-white"
+                    : "border-white/50 text-white hover:bg-white hover:text-ink"
                 }`}
               >
                 Login
@@ -208,8 +180,6 @@ export default function Navbar() {
 
           {isLoggedIn && (
             <div className="flex items-center gap-3">
-              
-
               {showBookDemo && bookDemoButton}
 
               <div className="relative">
@@ -225,8 +195,8 @@ export default function Navbar() {
                   <div
                     className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${
                       isDashboard
-                        ? "bg-black text-white"
-                        : "bg-white text-black"
+                        ? "bg-wellness text-white"
+                        : "bg-wellness text-white"
                     }`}
                   >
                     {firstName?.charAt(0)?.toUpperCase()}

@@ -74,8 +74,8 @@ export default function TrainerShell({ children, onboardingStage = null }) {
         }`}
       >
         <div className="h-20 flex items-center justify-between px-6 border-b border-gray-100">
-          <Link href="/" className="text-xl font-extrabold text-black">
-            FIT<span className="text-gray-400">PRO</span>
+          <Link href="/" className="text-xl font-extrabold text-[#86bb27]">
+            <img src="/logo1.png" alt="KP WELLORA" className="h-10" />
           </Link>
           <button
             type="button"

@@ -134,7 +134,7 @@ export default function OurStory() {
                     aria-label={`Go to slide ${i + 1}`}
                     className={`h-1.5 rounded-full transition-all duration-300 ${
                       i === activeDot
-                        ? "w-6 bg-orange-500"
+                        ? "w-6 bg-wellness"
                         : "w-1.5 bg-white/70 hover:bg-white"
                     }`}
                   />
@@ -166,7 +166,7 @@ export default function OurStory() {
             <FloatingChips items={STORY_CHIPS} className="hidden md:block" />
 
             <div className="relative z-10 flex flex-col justify-center">
-              <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-orange-600 sm:mb-4 sm:text-xs">
+              <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-wellness sm:mb-4 sm:text-xs">
                 The {BRAND.name} Story
               </p>
 
@@ -202,7 +202,7 @@ export default function OurStory() {
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white transition-transform duration-300 group-hover/heart:scale-110 sm:h-11 sm:w-11 md:h-12 md:w-12">
                     <Heart
                       size={16}
-                      className="transition-colors duration-300 group-hover/heart:fill-orange-400 group-hover/heart:text-orange-400"
+                      className="transition-colors duration-300 group-hover/heart:fill-wellness group-hover/heart:text-wellness"
                     />
                   </div>
 

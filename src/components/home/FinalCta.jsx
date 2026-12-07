@@ -30,12 +30,12 @@ export default function FinalCta() {
 
                 {/* inner ring, spins the opposite way */}
                 <div className="absolute inset-8 animate-[spin_26s_linear_infinite_reverse] rounded-full border border-slate-300 motion-reduce:animate-none">
-                  <span className="absolute bottom-0 left-1/2 h-3 w-3 -translate-x-1/2 translate-y-1/2 rounded-full bg-orange-500" />
+                  <span className="absolute bottom-0 left-1/2 h-3 w-3 -translate-x-1/2 translate-y-1/2 rounded-full bg-wellness" />
                   <span className="absolute left-0 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-slate-400" />
                 </div>
 
                 {/* soft glow in the middle */}
-                <div className="absolute inset-[38%] rounded-full bg-gradient-to-br from-orange-400/30 to-slate-300/30 blur-xl" />
+                <div className="absolute inset-[38%] rounded-full bg-gradient-to-br from-wellness/30 to-slate-300/30 blur-xl" />
               </div>
 
               {/* Rotating text badge, bottom of the column */}
@@ -63,7 +63,7 @@ export default function FinalCta() {
                     </textPath>
                   </text>
                 </svg>
-                <span className="absolute inset-0 m-auto flex h-10 w-10 items-center justify-center rounded-full bg-orange-500 text-white shadow-md shadow-orange-500/30 lg:h-12 lg:w-12">
+                <span className="absolute inset-0 m-auto flex h-10 w-10 items-center justify-center rounded-full bg-wellness text-white shadow-md shadow-wellness/30 lg:h-12 lg:w-12">
                   <Dumbbell size={18} />
                 </span>
               </div>
@@ -71,8 +71,8 @@ export default function FinalCta() {
 
             {/* ---------- Actual content ---------- */}
             <div className="relative z-10 flex flex-col items-start">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3.5 py-2 text-xs font-semibold text-orange-700 sm:mb-5 sm:px-4">
-                <Sparkles size={15} className="animate-pulse text-orange-500" />
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-wellness/20 bg-wellness/5 px-3.5 py-2 text-xs font-semibold text-wellness-dark sm:mb-5 sm:px-4">
+                <Sparkles size={15} className="animate-pulse text-wellness" />
                 Your next step starts here
               </div>
 

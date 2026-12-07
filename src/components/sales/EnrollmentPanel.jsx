@@ -396,20 +396,20 @@ export default function EnrollmentPanel({
 
       {/* Open intro session and the customer's verdict */}
       {isTrial && openAttempt && openBooking && (
-        <div className="mt-5 rounded-xl border border-indigo-200 bg-indigo-50 p-4">
-          <p className="text-sm font-semibold text-indigo-900">
+        <div className="mt-5 rounded-xl border border-wellness/20 bg-wellness/5 p-4">
+          <p className="text-sm font-semibold text-wellness-dark">
             Intro session with {openAttempt.trainerName || openAttempt.trainerId}
           </p>
 
-          <p className="mt-1 text-xs text-indigo-800">
+          <p className="mt-1 text-xs text-wellness-dark">
             {openBooking.date} · {openBooking.time} · {openBooking.status}
           </p>
 
           <BookingStatusActions booking={openBooking} />
 
           {openBooking.status === "Completed" ? (
-            <div className="mt-4 border-t border-indigo-200 pt-4">
-              <p className="text-sm font-semibold text-indigo-900">What did the customer say?</p>
+            <div className="mt-4 border-t border-wellness/20 pt-4">
+              <p className="text-sm font-semibold text-wellness-dark">What did the customer say?</p>
 
               {verdictFor !== openBooking.bookingId ? (
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -454,7 +454,7 @@ export default function EnrollmentPanel({
               )}
             </div>
           ) : (
-            <p className="mt-3 text-xs text-indigo-800">
+            <p className="mt-3 text-xs text-wellness-dark">
               After the session happens, mark it completed. Then you can record the customer&apos;s feedback.
             </p>
           )}

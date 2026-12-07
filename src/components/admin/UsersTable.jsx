@@ -5,8 +5,8 @@ import { Eye, EyeOff, KeyRound, Search, UserPlus, X } from "lucide-react";
 
 const roleStyles = {
   user: "bg-gray-100 text-gray-700",
-  trainer: "bg-blue-50 text-blue-700",
-  "gym-owner": "bg-purple-50 text-purple-700",
+  trainer: "bg-[#86bb27]/10 text-[#86bb27]",
+  "gym-owner": "bg-[#86bb27]/10 text-[#86bb27]",
   sales: "bg-green-50 text-green-700",
   admin: "bg-black text-white",
 };
