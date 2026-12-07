@@ -56,7 +56,7 @@ export default function AboutHero() {
 
           {/* Heading */}
           <h1
-            className="animate-fade-up text-[36px] font-black leading-[1] tracking-[-0.04em] text-black sm:text-6xl md:text-6xl xl:text-7xl"
+            className="animate-fade-up text-[36px] font-black leading-[1] tracking-[-0.04em] text-white sm:text-6xl md:text-6xl xl:text-7xl"
             style={{ animationDelay: "0.25s" }}
           >
             FITNESS GUIDANCE,
@@ -69,7 +69,7 @@ export default function AboutHero() {
 
           {/* Description */}
           <p
-            className="animate-fade-up mt-5 max-w-xl text-[15px] leading-[1.65] text-gray-600 sm:mt-7 sm:text-lg sm:leading-7"
+            className="animate-fade-up mt-5 max-w-xl text-[15px] leading-[1.65] text-white/90 sm:mt-7 sm:text-lg sm:leading-7"
             style={{ animationDelay: "0.4s" }}
           >
             {BRAND.name} helps you request an in-home fitness demo. Share your

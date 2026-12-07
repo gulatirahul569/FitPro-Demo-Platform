@@ -20,7 +20,7 @@ const trustPoints = [
 
 // Desktop-only slider (sm and up). Mobile always shows slide 1, as before.
 const SLIDE_COUNT = 2;
-const SLIDE_DURATION = 8000;
+const SLIDE_DURATION = 6000;
 
 export default function Hero() {
   const [active, setActive] = useState(0);
@@ -105,7 +105,7 @@ export default function Hero() {
           alt="Personal training session at home"
           sizes="(min-width: 640px) 100vw, 1px"
           priority
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="absolute inset-0 h-full w-full object-cover object-[center_23%]"
         />
         {/* Dark overlay so white text stays readable */}
         <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/45 to-black/65" />

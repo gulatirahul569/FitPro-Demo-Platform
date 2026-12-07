@@ -20,24 +20,24 @@ export default function AboutFinalCta() {
             />
 
             {/* Lavender overlay so the slate text stays readable */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/35 to-black/25" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/45 to-black/35" />
 
 
             {/* CTA content */}
             <div className="relative z-10">
-              <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-gray-500 sm:text-xs">
+              <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.22em] text-white/90 sm:text-xs">
                 Get Started
               </p>
 
-              <h2 className="mx-auto max-w-3xl text-3xl font-black leading-tight text-black sm:text-4xl md:text-5xl">
+              <h2 className="mx-auto max-w-3xl text-3xl font-black leading-tight text-white sm:text-4xl md:text-5xl">
                 Ready to experience a
                 <br />
-                <span className="bg-gradient-to-r from-gray-600 to-gray-500 bg-clip-text text-transparent">
+                <span className="text-white bg-clip-text text-transparent">
                   fitness demo at home?
                 </span>
               </h2>
 
-              <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-gray-600 sm:text-base sm:leading-8">
+              <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-white/90 sm:text-base sm:leading-8">
                 Request a demo and our team will contact you to check trainer
                 availability and agree on a suitable time.
               </p>
@@ -45,7 +45,7 @@ export default function AboutFinalCta() {
               <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link
                   href="/book-demo"
-                  className="group relative inline-flex w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-[#86bb27] px-7 py-3.5 text-sm font-bold text-gray-500 shadow-lg shadow-[#86bb27]/30 transition-all duration-300 hover:-translate-y-1 hover:bg-[#75a522] hover:shadow-xl active:scale-[0.98] sm:w-auto"
+                  className="group relative inline-flex w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-[#86bb27] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#86bb27]/30 transition-all duration-300 hover:-translate-y-1 hover:bg-[#75a522] hover:shadow-xl active:scale-[0.98] sm:w-auto"
                 >
                   {/* Shine sweep on hover */}
                   <span
@@ -68,7 +68,7 @@ export default function AboutFinalCta() {
                 </Link>
               </div>
 
-              <p className="mt-6 text-xs text-gray-600 sm:text-sm">
+              <p className="mt-6 text-xs text-white/90 sm:text-sm">
                 Submitting a request does not confirm a demo. Our team will
                 contact you to coordinate the next steps.
               </p>
