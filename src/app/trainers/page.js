@@ -1,23 +1,27 @@
 "use client";
 
-
 import Link from "next/link";
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import Image from "next/image";
 import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  MapPin,
-  Search,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
-
+  Suspense,
+  memo,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import { useSearchParams } from "next/navigation";
+import { ArrowRight, Search, SlidersHorizontal, X } from "lucide-react";
 
 import { trainers } from "@/data/trainers";
 import TrainerCard from "@/components/trainers/TrainerCard";
+import { DriftBlobs, OrbitRing } from "@/components/ui/Decor";
 
+// ====== HERO BACKGROUND IMAGE ======
+const HERO_IMAGE =
+  "https://images.pexels.com/photos/13451904/pexels-photo-13451904.jpeg";
+
+const CACHE_KEY = "trainers:public";
 
 const categories = [
   { label: "All Goals", value: "" },
@@ -27,58 +31,83 @@ const categories = [
   { label: "Fitness & Cardio", value: "fitness-cardio" },
 ];
 
+// Cards only re-render when their own trainer changes (not on every keystroke)
+const MemoTrainerCard = memo(TrainerCard);
 
 function TrainersContent() {
   const searchParams = useSearchParams();
 
-
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState(
-    searchParams.get("category") || ""
-  );
+  const [category, setCategory] = useState(searchParams.get("category") || "");
   const [dbTrainers, setDbTrainers] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isLoading, setIsLoading] = useState(true); // only the database part
+  const [heroReady, setHeroReady] = useState(false);
+  const [intro, setIntro] = useState(true); // first-load card animation only
 
+  // Typing stays instant, the list filters a moment later
+  const deferredQuery = useDeferredValue(query);
 
+  // Hero fades in right away
   useEffect(() => {
-    const loadTrainers = async () => {
-      try {
-        const response = await fetch("/api/trainers/public");
-        const data = await response.json();
+    const id = requestAnimationFrame(() => setHeroReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
+  // Stop the intro animation after the first load so filtering never re-animates
+  useEffect(() => {
+    const id = setTimeout(() => setIntro(false), 1200);
+    return () => clearTimeout(id);
+  }, []);
 
-        setDbTrainers(data.trainers || []);
-      } catch {
-        setDbTrainers([]);
-      } finally {
+  // Load database trainers in the background (local trainers show instantly)
+  useEffect(() => {
+    const controller = new AbortController();
+
+    // 1) Show last result instantly if we have one
+    try {
+      const cached = sessionStorage.getItem(CACHE_KEY);
+      if (cached) {
+        setDbTrainers(JSON.parse(cached));
         setIsLoading(false);
+      }
+    } catch {}
 
-
-        requestAnimationFrame(() => {
-          setIsLoaded(true);
+    // 2) Refresh from the server
+    const load = async () => {
+      try {
+        const response = await fetch("/api/trainers/public", {
+          signal: controller.signal,
         });
+        const data = await response.json();
+        const list = data.trainers || [];
+
+        setDbTrainers(list);
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify(list));
+        } catch {}
+      } catch (error) {
+        if (error?.name !== "AbortError") {
+          // keep whatever we already have
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
       }
     };
 
-
-    loadTrainers();
+    load();
+    return () => controller.abort();
   }, []);
-
 
   useEffect(() => {
     setCategory(searchParams.get("category") || "");
   }, [searchParams]);
 
-
   const allTrainers = useMemo(() => {
     return [...trainers, ...dbTrainers];
   }, [dbTrainers]);
 
-
   const filteredTrainers = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-
+    const normalizedQuery = deferredQuery.trim().toLowerCase();
 
     return allTrainers.filter((trainer) => {
       const matchesSearch =
@@ -86,187 +115,130 @@ function TrainersContent() {
         trainer.specialization?.toLowerCase().includes(normalizedQuery) ||
         trainer.location?.toLowerCase().includes(normalizedQuery);
 
-
-      const matchesCategory = category
-        ? trainer.category === category
-        : true;
-
+      const matchesCategory = category ? trainer.category === category : true;
 
       return matchesSearch && matchesCategory;
     });
-  }, [allTrainers, query, category]);
-
+  }, [allTrainers, deferredQuery, category]);
 
   const activeCategoryLabel =
     categories.find((item) => item.value === category)?.label || "All Goals";
 
-
   const hasFilters = Boolean(query || category);
-
 
   const clearFilters = () => {
     setQuery("");
     setCategory("");
   };
 
+  // Only show the grey skeleton if there is truly nothing to show yet
+  const showSkeleton = isLoading && allTrainers.length === 0;
 
   return (
-    <section className="min-h-screen bg-surface md:pt-10 lg:pt-20">
+    <main className="min-h-screen bg-surface text-ink">
+      {/* Card entrance animation: opacity + transform only (smooth, no layout shift) */}
+      <style>{`
+        @keyframes trainer-in {
+          from { opacity: 0; transform: translateY(16px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .trainer-in { animation: trainer-in 450ms ease-out both; }
+        @media (prefers-reduced-motion: reduce) {
+          .trainer-in { animation: none; }
+        }
+      `}</style>
+
       {/* =====================================================
-          TOP INTRODUCTION
+          HERO (same style as the Packages page)
       ====================================================== */}
-      <div className="border-b border-border bg-surface-muted px-6 py-12 md:px-12">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            {/* Image */}
-            <div
-              className={`relative order-2 transition-all duration-700 lg:order-none ${
-                isLoaded
-                  ? "translate-x-0 opacity-100"
-                  : "-translate-x-8 opacity-0"
-              }`}
+      <section className="relative isolate overflow-hidden border-b border-border bg-surface">
+        <Image
+          src={HERO_IMAGE}
+          alt="Personal trainer helping a client exercise"
+          fill
+          priority
+          sizes="100vw"
+          quality={70}
+          className="-z-20 object-cover object-[center_30%]"
+        />
+
+        {/* Restrained image treatment */}
+        <div className="absolute inset-0 -z-10 bg-wellness/5" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/50 via-black/25 to-black/10" />
+
+        {/* Subtle decorations */}
+        <DriftBlobs className="opacity-25" />
+        <OrbitRing className="-right-24 top-12 opacity-20 sm:right-0 md:top-16" />
+
+        <div
+          className={`relative z-10 mx-auto max-w-full px-6 pb-12 pt-16 transition-[opacity,transform] duration-700 md:px-12 md:pb-20 md:pt-36 ${
+            heroReady ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+          }`}
+        >
+          <p className="mb-4 text-xs text-white font-bold uppercase tracking-[0.2em] text-wellnessLight">
+            Find Your Trainer
+          </p>
+
+          <h1 className="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl md:text-7xl">
+            Train with
+            <span className="block text-wellnessLight">the right coach.</span>
+          </h1>
+
+          <p className="mt-5 max-w-xl text-sm leading-7 text-white/80 sm:text-base sm:leading-8">
+            Every fitness journey is different. Explore certified trainers,
+            compare their specialties, and choose someone who understands your
+            goals, schedule, and training style.
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link
+              href="#trainers-list"
+              className="inline-flex items-center justify-center rounded-xl bg-wellness px-6 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-wellness-dark"
             >
-              <div className="absolute -left-4 -top-4 hidden h-full w-full rounded-3xl border border-border bg-white md:block" />
+              Explore Trainers
+              <ArrowRight size={16} className="ml-2" />
+            </Link>
 
-              <div className="relative h-[330px] overflow-hidden rounded-3xl bg-surface-muted sm:h-[400px] md:h-[570px]">
-                <img
-                  src="https://images.pexels.com/photos/13451904/pexels-photo-13451904.jpeg"
-                  alt="Personal trainer helping a client exercise"
-                  className="h-full w-full object-cover"
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-
-                <div className="absolute bottom-0 left-0 right-0 p-6 text-white md:p-8">
-                  <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-white/75">
-                    Find your fit
-                  </p>
-
-                  <p className="max-w-sm text-2xl font-bold leading-tight md:text-3xl">
-                    The right coach makes every step feel possible.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Content */}
-            <div
-              className={`order-1 transition-all delay-100 duration-700 lg:order-none ${
-                isLoaded
-                  ? "translate-x-0 opacity-100"
-                  : "translate-x-8 opacity-0"
-              }`}
+            <Link
+              href="/book-demo"
+              className="inline-flex items-center justify-center rounded-xl border border-white/40 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/20"
             >
-              <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.22em] text-wellness sm:text-xs">
-                Find Your Trainer
-              </p>
-
-              <h1 className="text-4xl font-black uppercase leading-[1.02] text-ink sm:text-5xl md:text-6xl">
-                Train with
-                <br />
-                <span className="text-ink/20">the right coach.</span>
-              </h1>
-
-              <p className="mt-6 max-w-xl text-sm leading-7 text-ink-muted sm:text-base">
-                Every fitness journey is different. Explore certified trainers,
-                compare their specialties, and choose someone who understands
-                your goals, schedule, and training style.
-              </p>
-
-              <div className="mt-8 space-y-4">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-wellness text-white">
-                    <CheckCircle2 size={17} />
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-bold text-ink">
-                      Choose by your goal
-                    </p>
-
-                    <p className="mt-1 text-sm leading-6 text-ink-muted">
-                      Find trainers for muscle building, weight loss, yoga,
-                      cardio, and more.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-wellness text-white">
-                    <MapPin size={17} />
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-bold text-ink">
-                      Find someone nearby
-                    </p>
-
-                    <p className="mt-1 text-sm leading-6 text-ink-muted">
-                      Search by city and connect with trainers that fit your
-                      preferred location.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-wellness text-white">
-                    <ArrowRight size={17} />
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-bold text-ink">
-                      Explore their profile
-                    </p>
-
-                    <p className="mt-1 text-sm leading-6 text-ink-muted">
-                      View experience, specialties, availability, and reviews —
-                      then book a demo or contact sales.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+              Book a Demo
+            </Link>
           </div>
         </div>
-      </div>
-
+      </section>
 
       {/* =====================================================
           FILTERS AND TRAINER LIST
+          (blobs removed here: big blurred animations make scrolling jittery)
       ====================================================== */}
-      <div className="mx-auto max-w-7xl px-6 py-12 md:px-12 md:py-16 md:pt-8">
+      <section className="relative bg-surface-muted">
         <div
-          className={`transition-all duration-700 ${
-            isLoaded
-              ? "translate-y-0 opacity-100"
-              : "translate-y-5 opacity-0"
-          }`}
+          id="trainers-list"
+          className="mx-auto max-w-full scroll-mt-24 px-6 py-10 md:px-12 md:py-14"
         >
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-white/40 sm:text-xs">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-wellness">
                 Explore trainers
               </p>
 
-
-              <h2 className="text-3xl font-black text-white">
-                Find your match.
-              </h2>
+              <h2 className="text-3xl font-black text-ink">Find your match.</h2>
             </div>
 
-
-            {!isLoading && (
-              <p className="text-sm text-white/50">
-                <span className="font-bold text-white">
-                  {filteredTrainers.length}
-                </span>{" "}
-                trainer{filteredTrainers.length !== 1 && "s"} available
-              </p>
-            )}
+            <p className="text-sm text-ink-muted">
+              <span className="font-bold text-ink">
+                {filteredTrainers.length}
+              </span>{" "}
+              trainer{filteredTrainers.length !== 1 && "s"} available
+              {isLoading && !showSkeleton && (
+                <span className="ml-2 text-ink/40">· loading more…</span>
+              )}
+            </p>
           </div>
 
-
-      {/* Filter panel */}
+          {/* Filter panel */}
           <div className="rounded-3xl border border-border bg-surface p-4 sm:p-5">
             <div className="flex flex-col gap-3 lg:flex-row">
               {/* Search */}
@@ -281,7 +253,7 @@ function TrainersContent() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search by name, specialization, or location..."
-                  className="w-full rounded-full border border-border bg-surface-muted py-3 pl-12 pr-11 text-sm text-ink outline-none transition-all duration-300 placeholder:text-ink/35 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl lg:py-3.5"
+                  className="w-full rounded-full border border-border bg-surface-muted py-3 pl-12 pr-11 text-sm text-ink outline-none transition-colors duration-300 placeholder:text-ink/35 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl lg:py-3.5"
                 />
 
                 {query && (
@@ -306,7 +278,7 @@ function TrainersContent() {
                 <select
                   value={category}
                   onChange={(event) => setCategory(event.target.value)}
-                  className="w-full cursor-pointer appearance-none rounded-full border border-border bg-surface-muted py-3 pl-11 pr-10 text-sm font-medium text-ink outline-none transition-all duration-300 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl lg:py-3.5"
+                  className="w-full cursor-pointer appearance-none rounded-full border border-border bg-surface-muted py-3 pl-11 pr-10 text-sm font-medium text-ink outline-none transition-colors duration-300 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl lg:py-3.5"
                 >
                   {categories.map((item) => (
                     <option key={item.value} value={item.value}>
@@ -328,7 +300,7 @@ function TrainersContent() {
                   key={item.value || "all-goals"}
                   type="button"
                   onClick={() => setCategory(item.value)}
-                  className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-semibold transition-all duration-300 lg:py-2 ${
+                  className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-semibold transition-[transform,background-color,border-color,color] duration-300 lg:py-2 ${
                     category === item.value
                       ? "bg-wellness text-white shadow-sm"
                       : "border border-border bg-surface-muted text-ink/60 hover:-translate-y-0.5 hover:border-wellness hover:text-wellness"
@@ -349,7 +321,7 @@ function TrainersContent() {
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  className="flex items-center gap-1.5 rounded-full border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-ink/80 transition-colors hover:bg-wellness hover:text-white"
+                  className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink/80 transition-colors hover:bg-wellness hover:text-white"
                 >
                   Search: {query}
                   <X size={13} />
@@ -360,7 +332,7 @@ function TrainersContent() {
                 <button
                   type="button"
                   onClick={() => setCategory("")}
-                  className="flex items-center gap-1.5 rounded-full border border-border bg-surface-muted px-3 py-1.5 text-xs font-semibold text-ink/80 transition-colors hover:bg-wellness hover:text-white"
+                  className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink/80 transition-colors hover:bg-wellness hover:text-white"
                 >
                   {activeCategoryLabel}
                   <X size={13} />
@@ -376,84 +348,79 @@ function TrainersContent() {
               </button>
             </div>
           )}
-        </div>
 
+          {/* Trainer cards */}
+          {showSkeleton ? (
+            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3, 4, 5, 6].map((item) => (
+                <div
+                  key={item}
+                  className="overflow-hidden rounded-3xl border border-border bg-surface"
+                >
+                  <div className="h-64 animate-pulse bg-surface-muted" />
 
-        {/* Trainer cards */}
-        {isLoading ? (
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3, 4, 5, 6].map((item) => (
-              <div
-                key={item}
-                className="overflow-hidden rounded-3xl border border-border bg-surface"
-              >
-                <div className="h-64 animate-pulse bg-surface-muted" />
-
-                <div className="space-y-3 p-5">
-                  <div className="h-5 w-2/3 animate-pulse rounded bg-surface-muted" />
-                  <div className="h-4 w-1/2 animate-pulse rounded bg-surface-muted" />
-                  <div className="h-4 w-full animate-pulse rounded bg-surface-muted" />
+                  <div className="space-y-3 p-5">
+                    <div className="h-5 w-2/3 animate-pulse rounded bg-surface-muted" />
+                    <div className="h-4 w-1/2 animate-pulse rounded bg-surface-muted" />
+                    <div className="h-4 w-full animate-pulse rounded bg-surface-muted" />
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        ) : filteredTrainers.length > 0 ? (
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredTrainers.map((trainer, index) => (
-              <div
-                key={trainer.id}
-                className={`transition-all duration-700 ${
-                  isLoaded
-                    ? "translate-y-0 opacity-100"
-                    : "translate-y-8 opacity-0"
-                }`}
-                style={{
-                  transitionDelay: `${Math.min(index * 80, 480)}ms`,
-                }}
-              >
-                <TrainerCard trainer={trainer} />
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="mt-10 rounded-3xl border border-dashed border-border bg-surface-muted px-6 py-20 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-wellness/10">
-              <Search size={25} className="text-wellness" />
+              ))}
             </div>
+          ) : filteredTrainers.length > 0 ? (
+            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredTrainers.map((trainer, index) => (
+                <div
+                  key={trainer.id}
+                  className={intro ? "trainer-in" : undefined}
+                  style={
+                    intro
+                      ? { animationDelay: `${Math.min(index * 50, 250)}ms` }
+                      : undefined
+                  }
+                >
+                  <MemoTrainerCard trainer={trainer} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-10 rounded-3xl border border-dashed border-border bg-surface px-6 py-20 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-wellness/10">
+                <Search size={25} className="text-wellness" />
+              </div>
 
-            <h2 className="mt-5 text-xl font-black text-ink">
-              No trainers found
-            </h2>
+              <h2 className="mt-5 text-xl font-black text-ink">
+                No trainers found
+              </h2>
 
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-ink-muted">
-              Try another name, specialization, location, or fitness goal.
-            </p>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-ink-muted">
+                Try another name, specialization, location, or fitness goal.
+              </p>
 
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="mt-6 rounded-full bg-wellness px-6 py-3 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-wellness-dark hover:shadow-lg"
-            >
-              Show all trainers
-            </button>
-          </div>
-        )}
-      </div>
-    </section>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="mt-6 rounded-full bg-wellness px-6 py-3 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-wellness-dark hover:shadow-lg"
+              >
+                Show all trainers
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
   );
 }
-
 
 export default function TrainersPage() {
   return (
     <Suspense
       fallback={
-        <section className="flex min-h-screen items-center justify-center bg-[#070d17]">
+        <section className="flex min-h-screen items-center justify-center bg-surface">
           <div className="flex flex-col items-center gap-4">
-            <div className="h-10 w-10 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+            <div className="h-10 w-10 animate-spin rounded-full border-2 border-ink/20 border-t-wellness" />
 
-
-            <p className="text-sm text-white/50">Loading trainers...</p>
+            <p className="text-sm text-ink-muted">Loading trainers...</p>
           </div>
         </section>
       }
