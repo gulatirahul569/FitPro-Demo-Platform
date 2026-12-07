@@ -1,24 +1,7 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
-import {
-  ArrowRight,
-  BadgeCheck,
-  Heart,
-  MapPin,
-  Star,
-} from "lucide-react";
+import { ArrowRight, BadgeCheck, MapPin, Star } from "lucide-react";
 
 export default function TrainerCard({ trainer }) {
-  const [isFavorite, setIsFavorite] = useState(false);
-
-  const handleFavoriteClick = (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-    setIsFavorite((previous) => !previous);
-  };
-
   const hasReviews =
     trainer.reviewCount !== undefined &&
     trainer.reviewCount !== null &&
@@ -29,120 +12,100 @@ export default function TrainerCard({ trainer }) {
   return (
     <Link
       href={`/trainers/${trainer.id}`}
-      className="group block h-full overflow-hidden rounded-3xl border border-border bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-wellness hover:shadow-xl"
+      className="group relative isolate block h-[460px] w-full overflow-hidden rounded-3xl bg-ink shadow-lg shadow-slate-900/10 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-slate-900/25 sm:h-[480px]"
     >
-      {/* Image */}
-      <div className="relative h-64 w-full overflow-hidden bg-surface-muted">
-        {trainer.photo ? (
-          <img
-            src={trainer.photo}
-            alt={trainer.name}
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center bg-wellness/10 text-5xl font-black text-wellness">
-            {trainer.name?.charAt(0)?.toUpperCase()}
-          </div>
-        )}
-
-        {/* Image gradient */}
-        <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-
-        {/* Category badge */}
-        {trainer.category && (
-          <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-black/60 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-sm">
-            {trainer.category.replace(/-/g, " ")}
-          </span>
-        )}
-
-        {/* Favorite button */}
-        <button
-          type="button"
-          onClick={handleFavoriteClick}
-          aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
-          className={`absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border backdrop-blur-sm transition-all duration-300 ${
-            isFavorite
-              ? "border-red-400/40 bg-red-500/20 text-red-400"
-              : "border-white/20 bg-black/60 text-white/80 hover:bg-white/10 hover:text-white"
-          }`}
-        >
-          <Heart
-            size={16}
-            className={isFavorite ? "fill-red-400" : ""}
-          />
-        </button>
-
-        {/* Name and location */}
-        <div className="absolute inset-x-0 bottom-0 p-5 text-white">
-          <div className="flex items-center gap-1.5">
-            <h3 className="line-clamp-1 text-xl font-black leading-tight">
-              {trainer.name}
-            </h3>
-
-            {trainer.isVerified && (
-              <BadgeCheck size={19} className="shrink-0 text-wellnessLight" />
-            )}
-          </div>
-
-          {locationText && (
-            <p className="mt-1 flex items-center gap-1.5 text-sm text-white/80">
-              <MapPin size={14} className="text-wellnessLight" />
-              <span className="line-clamp-1">{locationText}</span>
-            </p>
-          )}
+      {/* ===== Photo (fills the whole card) ===== */}
+      {trainer.photo ? (
+        <img
+          src={trainer.photo}
+          alt={trainer.name}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+        />
+      ) : (
+        <div className="absolute inset-0 -z-20 flex items-center justify-center bg-gradient-to-br from-slate-700 to-slate-900 text-8xl font-black text-white/20">
+          {trainer.name?.charAt(0)?.toUpperCase()}
         </div>
-      </div>
+      )}
 
-      {/* Details */}
-      <div className="flex h-[230px] flex-col p-5 bg-surface">
-        {/* Rating */}
-        <div className="flex items-center gap-1.5 text-sm">
-          <Star size={16} className="fill-yellow-400 text-yellow-400" />
+      {/* Dark gradient so the text stays readable */}
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-[78%] bg-gradient-to-t from-black/95 via-black/65 to-transparent" />
 
-          {hasReviews ? (
-            <>
-              <span className="font-bold text-ink">
-                {Number(trainer.rating || 0).toFixed(1)}
-              </span>
+      {/* ===== Top-left badge (category) ===== */}
+      {trainer.category && (
+        <span className="absolute left-4 top-4 rounded-md bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-ink shadow-sm">
+          {trainer.category.replace(/-/g, " ")}
+        </span>
+      )}
 
-              <span className="text-ink-muted">
-                ({trainer.reviewCount} review
-                {trainer.reviewCount !== 1 ? "s" : ""})
-              </span>
-            </>
-          ) : (
-            <span className="font-bold text-ink">New trainer</span>
+      {/* ===== Content ===== */}
+      <div className="absolute inset-x-0 bottom-0 p-5 text-white">
+        {/* Name */}
+        <div className="flex items-center gap-1.5">
+          <h3 className="line-clamp-1 text-xl font-black leading-tight">
+            {trainer.name}
+          </h3>
+
+          {trainer.isVerified && (
+            <BadgeCheck size={19} className="shrink-0 text-wellnessLight" />
           )}
         </div>
 
-        {/* Specialization */}
-        <p className="mt-3 line-clamp-1 text-sm font-medium text-ink-muted">
+        {/* Specialization and experience */}
+        <p className="mt-1 line-clamp-1 text-sm font-semibold text-white/90">
           {trainer.specialization || "Personal fitness trainer"}
           {trainer.experience ? ` · ${trainer.experience}` : ""}
         </p>
 
         {/* Description */}
-        <p className="mt-3 line-clamp-2 text-sm leading-6 text-ink-muted">
+        <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/75">
           {trainer.description ||
             "Personalized training to help you stay consistent and reach your goals."}
         </p>
 
-        {/* CTA */}
-        <div className="mt-auto flex items-center justify-end border-t border-border pt-4">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-wellness px-4 py-2 text-xs font-bold text-white transition-all duration-300 group-hover:bg-wellness-dark group-hover:shadow-md">
-            Learn More
-            <ArrowRight
-              size={15}
-              className="transition-transform duration-300 group-hover:translate-x-1"
-            />
+        {/* Small details row */}
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-white/80">
+          <span className="inline-flex items-center gap-1.5">
+            <Star size={14} className="fill-yellow-400 text-yellow-400" />
+            {hasReviews ? (
+              <>
+                <span className="font-bold text-white">
+                  {Number(trainer.rating || 0).toFixed(1)}
+                </span>
+                <span>
+                  ({trainer.reviewCount} review
+                  {trainer.reviewCount !== 1 ? "s" : ""})
+                </span>
+              </>
+            ) : (
+              <span className="font-bold text-white">New trainer</span>
+            )}
           </span>
+
+          {locationText && (
+            <span className="inline-flex min-w-0 items-center gap-1.5">
+              <MapPin size={14} className="shrink-0 text-wellnessLight" />
+              <span className="line-clamp-1">{locationText}</span>
+            </span>
+          )}
+
+          {trainer.firstSessionFree && (
+            <span className="inline-flex items-center gap-1.5 font-semibold text-wellnessLight">
+              <BadgeCheck size={14} />
+              First session free
+            </span>
+          )}
         </div>
 
-        {trainer.firstSessionFree && (
-          <p className="mt-3 text-xs font-semibold text-wellness">
-            First session free
-          </p>
-        )}
+        {/* Button */}
+        <span className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-bold text-ink transition-colors duration-300 group-hover:bg-wellness group-hover:text-white">
+          Learn More
+          <ArrowRight
+            size={16}
+            className="transition-transform duration-300 group-hover:translate-x-1"
+          />
+        </span>
       </div>
     </Link>
   );
