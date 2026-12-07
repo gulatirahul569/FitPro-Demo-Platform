@@ -19,7 +19,7 @@ import { DriftBlobs, OrbitRing } from "@/components/ui/Decor";
 
 // ====== HERO BACKGROUND IMAGE ======
 const HERO_IMAGE =
-  "https://images.pexels.com/photos/13451904/pexels-photo-13451904.jpeg";
+  "https://images.pexels.com/photos/28455321/pexels-photo-28455321.jpeg";
 
 const CACHE_KEY = "trainers:public";
 
@@ -159,7 +159,7 @@ function TrainersContent() {
           priority
           sizes="100vw"
           quality={70}
-          className="-z-20 object-cover object-[center_30%]"
+          className="-z-20 object-cover object-[center_40%]"
         />
 
         {/* Restrained image treatment */}
@@ -368,7 +368,7 @@ function TrainersContent() {
               ))}
             </div>
           ) : filteredTrainers.length > 0 ? (
-            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {filteredTrainers.map((trainer, index) => (
                 <div
                   key={trainer.id}

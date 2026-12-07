@@ -32,7 +32,7 @@ export default function Home() {
       <WhyChooseUs />
       <Testimonials />
 
-      {/* {FEATURES.becomeTrainer && <BecomeTrainer />} */}
+      {FEATURES.becomeTrainer && <BecomeTrainer />}
       {FEATURES.homeCategories && <Categories />}
 
       <FinalCta />

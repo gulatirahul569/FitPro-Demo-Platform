@@ -82,7 +82,7 @@ const socialLinks = [
   {
     icon: InstagramIcon,
     label: "Instagram",
-    href: "https://www.instagram.com/",
+    href: "https://www.instagram.com/kp_wellora/",
   },
   {
     icon: YoutubeIcon,
@@ -92,7 +92,7 @@ const socialLinks = [
   {
     icon: FacebookIcon,
     label: "Facebook",
-    href: "https://www.facebook.com/",
+    href: "https://www.facebook.com/kpwellora/",
   },
 ];
 
