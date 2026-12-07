@@ -13,6 +13,7 @@ import {
   Package,
   CalendarPlus,
   Info,
+  Calculator,
 } from "lucide-react";
 import { FEATURES } from "@/lib/features";
 
@@ -71,6 +72,13 @@ export default function BottomNav() {
     isActive: pathname.startsWith("/packages"),
   };
 
+  const bmiTab = {
+    href: "/bmi-calculator",
+    label: "BMI Calc",
+    icon: Calculator,
+    isActive: pathname.startsWith("/bmi-calculator"),
+  };
+
   const aboutTab = {
     href: "/about",
     label: "About",
@@ -96,8 +104,8 @@ export default function BottomNav() {
   // Keep Book Demo in the center whenever it is available.
   // Five tabs: Home | Packages | Book Demo | About | Login/Dashboard
   const tabs = showBookDemo
-    ? [homeTab,  aboutTab, demoTab, packagesTab, profileTab]
-    : [homeTab, aboutTab, packagesTab, profileTab];
+    ? [homeTab, bmiTab, demoTab, packagesTab, profileTab]
+    : [homeTab, bmiTab, packagesTab, profileTab];
 
   // Use optional feature tabs only if there is room.
   const finalTabs =
