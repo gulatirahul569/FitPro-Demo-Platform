@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getDb } from "@/lib/db";
 import { getAllTrainersWithDemoVideos } from "@/lib/models/video";
 
 export async function GET() {

@@ -31,8 +31,8 @@ const points = [
 
 export default function BecomeTrainer() {
   return (
-    <section className="bg-gray-50 px-6 sm:px-6 sm:py-16 md:px-8 md:py-20 lg:px-12">
-      <div className="mx-auto grid max-w-7xl lg:px-6 grid-cols-1 items-center gap-8 sm:gap-10 md:grid-cols-2 md:gap-12 lg:gap-16">
+    <section className="bg-[#e6e8f2] px-6 sm:px-6 sm:py-16 md:px-8 md:py-5 lg:px-12">
+      <div className="mx-auto grid max-w-full lg:px-6 grid-cols-1 items-center gap-8 sm:gap-10 md:grid-cols-2 md:gap-12 lg:gap-16">
         {/* ================= VISUAL / LEFT ================= */}
         <Reveal>
           <div className="relative mb-10 md:mb-0">

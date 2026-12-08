@@ -27,7 +27,7 @@ export default function Home() {
 
       <HowItWorks />
 
-      {FEATURES.publicVideoLibrary && <VideoSection />}
+      {/* {FEATURES.publicVideoLibrary && <VideoSection />} */}
 
       <WhyChooseUs />
       <Testimonials />

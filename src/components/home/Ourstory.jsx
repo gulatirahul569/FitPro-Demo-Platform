@@ -9,9 +9,9 @@ import { FloatingChips } from "@/components/ui/Decor";
 
 // ====== PUT YOUR IMAGES HERE (order = slide order) ======
 const SLIDES = [
-  { src: "https://images.pexels.com/photos/3823039/pexels-photo-3823039.jpeg", alt: "Trainer coaching a client" },
-  { src: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D", alt: "Home workout session" },
-  { src: "https://images.unsplash.com/photo-1758873269013-d914addd5d3b?q=80&w=1032&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D", alt: "Strength training at home" },
+  { src: "/5.jpg", alt: "Trainer coaching a client" },
+  { src: "/7.jpg", alt: "Home workout session" },
+  { src: "/9.jpg", alt: "Strength training at home" },
 ];
 
 const AUTOPLAY_MS = 2000;

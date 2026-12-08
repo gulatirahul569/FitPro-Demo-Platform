@@ -5,8 +5,23 @@ import { listPackages } from "@/lib/models/package";
 import PackageImage from "@/components/packages/PackageImage";
 import { SpinStar } from "@/components/ui/Decor";
 
+// Local demo images in /public, matched by a keyword in the package's slug or name.
+// Any package that doesn't match falls back to the image saved in the database.
+const DEMO_IMAGES = [
+  ["personal", "/personaltrainerdemo.jpg"],
+  ["strength", "/strengthdemo.jpg"],
+  ["weight", "/weightlossdemo.jpg"],
+  ["yoga", "/yogademo.jpg"],
+];
+
+function imageFor(pkg) {
+  const key = `${pkg.slug ?? ""} ${pkg.name ?? ""}`.toLowerCase();
+  const match = DEMO_IMAGES.find(([word]) => key.includes(word));
+  return match ? match[1] : pkg.image;
+}
+
 // Server component: reads active DEMO packages straight from the database.
-export default async function                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 PackagesPreview() {
+export default async function PackagesPreview() {
   const packages = await listPackages({ type: "demo" });
 
   // Nothing to show (e.g. all demo packages switched off in admin): hide the section.
@@ -42,12 +57,12 @@ export default async function                                                   
           {packages.map((pkg, index) => (
             <Reveal key={pkg.slug} delay={index * 120} className="h-full">
               {/* Full-card image: it fills the whole card and the text sits on top. */}
-              <div className="group relative isolate flex h-full min-h-[340px] min-w-0 flex-col justify-end overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 transition-all duration-300 hover:-translate-y-1.5  hover:shadow-2xl hover:shadow-slate-900/20 sm:min-h-[400px] md:min-h-[440px]">
+              <div className="group relative isolate flex h-full min-h-[340px] min-w-0 flex-col justify-end overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-slate-900/20 sm:min-h-[400px] md:min-h-[440px]">
                 <PackageImage
-                  src={pkg.image}
+                  src={imageFor(pkg)}
                   alt={pkg.name}
                   sizes="(min-width: 768px) 25vw, 50vw"
-                  className="absolute inset-0 -z-20 h-full w-full transition-transform duration-700 group-hover:scale-105"
+                  className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
 
                 {/* Dark fade so the text stays readable on any photo */}

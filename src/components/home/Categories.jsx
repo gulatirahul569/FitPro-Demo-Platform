@@ -43,8 +43,8 @@ const categories = [
 
 export default function Categories() {
   return (
-    <section className="bg-gray-50 px-6 py-12 sm:px-6 sm:py-16 md:px-8 md:py-20 lg:px-12">
-      <div className="mx-auto max-w-7xl sm:px-6 md:px-8">
+    <section className="bg-[#e6e8f2] px-6 py-12 sm:px-6 sm:py-16 md:px-8 md:py-12 lg:px-12">
+      <div className="mx-auto max-w-full sm:px-6 md:px-8">
         {/* Heading */}
         <Reveal>
           <div className="mb-8 text-center sm:mb-10 md:mb-12">
@@ -59,7 +59,7 @@ export default function Categories() {
         </Reveal>
 
         {/* Category cards */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:gap-5 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:gap-8 lg:grid-cols-4">
           {categories.map((category, index) => {
             const Icon = category.icon;
             const number = String(index + 1).padStart(2, "0");

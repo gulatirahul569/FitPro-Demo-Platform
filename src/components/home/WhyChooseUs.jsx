@@ -13,6 +13,10 @@ import { BRAND } from "@/lib/brand";
 import PackageImage from "@/components/packages/PackageImage";
 import { SpinBadge } from "@/components/ui/Decor";
 
+// Images live in /public, referenced from the site root.
+const WHY_MOBILE = "/17.jpg";
+const WHY_DESKTOP = "/demo2.jpg";
+
 // Keep these to claims the client can back up.
 // Add "Certified Trainers" or "Verified Profiles" back only once the client confirms them.
 const benefits = [
@@ -44,7 +48,7 @@ const benefits = [
 
 export default function WhyChooseUs() {
   return (
-    <section className="bg-[#e6e8f2]  px-6 py-12 sm:px-6 sm:py-16 md:px-8 md:py-12 lg:px-6">
+    <section className="bg-[#e6e8f2] px-6 py-12 sm:px-6 sm:py-16 md:px-8 md:py-12 lg:px-6">
       <div className="mx-auto grid max-w-full grid-cols-1 items-center gap-8 sm:gap-10 md:grid-cols-2 md:gap-12 lg:gap-16 lg:px-6">
         {/* ================= BENEFITS / LEFT ================= */}
         <Reveal>
@@ -122,7 +126,7 @@ export default function WhyChooseUs() {
             <div className="relative h-64 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-xl shadow-slate-900/10 sm:h-80 md:h-96 lg:h-[580px]">
               {/* Mobile image */}
               <PackageImage
-                src="https://images.pexels.com/photos/3757937/pexels-photo-3757937.jpeg"
+                src={WHY_MOBILE}
                 alt="Personal trainer coaching a client during a workout"
                 width={800}
                 className="block h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105 sm:hidden"
@@ -130,7 +134,7 @@ export default function WhyChooseUs() {
 
               {/* Desktop image */}
               <PackageImage
-                src="https://images.pexels.com/photos/6827092/pexels-photo-6827092.jpeg"
+                src={WHY_DESKTOP}
                 alt="Personal trainer coaching a client during a workout"
                 width={1200}
                 className="hidden h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105 sm:block"
