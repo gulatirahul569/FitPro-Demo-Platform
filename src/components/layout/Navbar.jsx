@@ -89,7 +89,7 @@ export default function Navbar() {
   // Public pages use /logo.png, dashboard pages use /logoadmin.png.
   // To use logoadmin.png only for admin pages, replace isDashboard with:
   // pathname.startsWith("/admin/")
-  const logoSrc = isDashboard ? "/logo1.png" : "/logo1.png";
+  const logoSrc = isDashboard ? "/logo1.webp" : "/logo1.webp";
 
   const handleLogout = async () => {
     setProfileMenu(false);

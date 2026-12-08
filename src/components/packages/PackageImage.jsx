@@ -30,6 +30,33 @@ const BLUR_SVG =
   "</svg>";
 const BLUR_DATA_URL = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(BLUR_SVG)}`;
 
+const ALLOWED_IMAGE_HOSTS = [
+  "images.pexels.com",
+  "images.unsplash.com",
+];
+
+function normalizeImageSrc(src) {
+  if (!src || typeof src !== "string") return { src: "", optimizable: false };
+  if (src.startsWith("/")) return { src, optimizable: true };
+
+  try {
+    const url = new URL(src);
+    if (url.protocol !== "https:") return { src, optimizable: false };
+
+    if (url.hostname === "images.pexels.com" && !url.search) {
+      url.search = "?auto=compress&cs=tinysrgb&w=1200";
+    }
+
+    const isAllowed =
+      ALLOWED_IMAGE_HOSTS.includes(url.hostname) ||
+      url.hostname.endsWith(".public.blob.vercel-storage.com");
+
+    return { src: url.toString(), optimizable: isAllowed };
+  } catch {
+    return { src, optimizable: false };
+  }
+}
+
 export default function PackageImage({
   src,
   alt,
@@ -37,6 +64,7 @@ export default function PackageImage({
   variant = "half",
   sizes,
   priority = false, // true for above-the-fold images (hero) so they load first
+  loading,
   quality = 75,
 }) {
   if (!src) {
@@ -49,15 +77,32 @@ export default function PackageImage({
     );
   }
 
+  const normalized = normalizeImageSrc(src);
+  const effectiveLoading = loading ?? (priority ? "eager" : "lazy");
+
+  if (!normalized.optimizable) {
+    return (
+      // Fallback for unconfigured external hostnames (e.g. arbitrary user/trainer photo URLs)
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={normalized.src}
+        alt={alt}
+        loading={effectiveLoading}
+        decoding="async"
+        className={`absolute inset-0 h-full w-full object-cover ${className}`}
+      />
+    );
+  }
+
   return (
     <Image
-      src={src}
+      src={normalized.src}
       alt={alt}
       fill
       sizes={sizes || SIZES[variant] || SIZES.half}
       quality={quality}
       priority={priority}
-      loading={priority ? "eager" : "lazy"}
+      loading={effectiveLoading}
       placeholder="blur"
       blurDataURL={BLUR_DATA_URL}
       className={`object-cover ${className}`}

@@ -9,9 +9,9 @@ import { FloatingChips } from "@/components/ui/Decor";
 
 // ====== PUT YOUR IMAGES HERE (order = slide order) ======
 const SLIDES = [
-  { src: "/5.jpg", alt: "Trainer coaching a client" },
-  { src: "/7.jpg", alt: "Home workout session" },
-  { src: "/9.jpg", alt: "Strength training at home" },
+  { src: "/5.webp", alt: "Trainer coaching a client" },
+  { src: "/7.webp", alt: "Home workout session" },
+  { src: "/9.webp", alt: "Strength training at home" },
 ];
 
 const AUTOPLAY_MS = 2000;
@@ -115,7 +115,8 @@ export default function OurStory() {
                     <PackageImage
                       src={s.src}
                       alt={s.alt}
-                      width={1200}
+                      variant="half"
+                      loading="eager"
                       className="block h-full w-full object-cover"
                     />
                   </div>

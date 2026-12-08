@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import { BRAND } from "@/lib/brand";
@@ -107,9 +108,11 @@ export default function Footer() {
               href="/"
               className="mb-5 flex w-fit items-center gap-2.5"
             >
-              <img
-                src="/logo1.png"
+              <Image
+                src="/logo1.webp"
                 alt="KP WELLORA"
+                width={168}
+                height={56}
                 className="h-14 w-auto"
               />
             </Link>

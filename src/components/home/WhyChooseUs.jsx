@@ -14,8 +14,8 @@ import PackageImage from "@/components/packages/PackageImage";
 import { SpinBadge } from "@/components/ui/Decor";
 
 // Images live in /public, referenced from the site root.
-const WHY_MOBILE = "/17.jpg";
-const WHY_DESKTOP = "/demo2.jpg";
+const WHY_MOBILE = "/17.webp";
+const WHY_DESKTOP = "/demo2.webp";
 
 // Keep these to claims the client can back up.
 // Add "Certified Trainers" or "Verified Profiles" back only once the client confirms them.
@@ -128,7 +128,7 @@ export default function WhyChooseUs() {
               <PackageImage
                 src={WHY_MOBILE}
                 alt="Personal trainer coaching a client during a workout"
-                width={800}
+                sizes="(max-width: 639px) 100vw, 1px"
                 className="block h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105 sm:hidden"
               />
 
@@ -136,7 +136,7 @@ export default function WhyChooseUs() {
               <PackageImage
                 src={WHY_DESKTOP}
                 alt="Personal trainer coaching a client during a workout"
-                width={1200}
+                sizes="(min-width: 640px) 50vw, 1px"
                 className="hidden h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105 sm:block"
               />
 

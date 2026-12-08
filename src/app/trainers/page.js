@@ -19,7 +19,7 @@ import { DriftBlobs, OrbitRing } from "@/components/ui/Decor";
 
 // ====== HERO BACKGROUND IMAGE ======
 const HERO_IMAGE =
-  "https://images.pexels.com/photos/28455321/pexels-photo-28455321.jpeg";
+  "https://images.pexels.com/photos/28455321/pexels-photo-28455321.jpeg?auto=compress&cs=tinysrgb&w=1600";
 
 const CACHE_KEY = "trainers:public";
 

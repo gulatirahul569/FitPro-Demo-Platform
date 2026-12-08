@@ -15,6 +15,9 @@ import {
 } from "lucide-react";
 
 import { videos as mockVideos } from "@/data/videos";
+import PackageImage from "@/components/packages/PackageImage";
+
+const CACHE_KEY = "videos:public";
 
 function VideosContent() {
   const [query, setQuery] = useState("");
@@ -22,25 +25,50 @@ function VideosContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [isLoaded, setIsLoaded] = useState(false);
 
+  // Reveal immediately on mount so mock & cached cards never wait on network
   useEffect(() => {
+    const id = requestAnimationFrame(() => setIsLoaded(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
     const loadVideos = async () => {
       try {
-        const response = await fetch("/api/videos/public");
-        const data = await response.json();
+        const cached = sessionStorage.getItem(CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          await Promise.resolve();
+          if (!controller.signal.aborted) {
+            setDbVideos(parsed);
+            setIsLoading(false);
+          }
+        }
+      } catch {}
 
-        setDbVideos(data.videos || []);
-      } catch {
-        setDbVideos([]);
-      } finally {
-        setIsLoading(false);
-
-        requestAnimationFrame(() => {
-          setIsLoaded(true);
+      try {
+        const response = await fetch("/api/videos/public", {
+          signal: controller.signal,
         });
+        const data = await response.json();
+        const list = data.videos || [];
+
+        setDbVideos(list);
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify(list));
+        } catch {}
+      } catch (error) {
+        if (error?.name !== "AbortError") {
+          // keep cached/local videos
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
       }
     };
 
     loadVideos();
+    return () => controller.abort();
   }, []);
 
   const allVideos = useMemo(() => {
@@ -85,9 +113,11 @@ function VideosContent() {
               <div className="absolute -left-4 -top-4 hidden h-full w-full rounded-3xl border border-black/10 bg-white md:block" />
 
               <div className="relative h-[330px] overflow-hidden rounded-3xl bg-gray-200 sm:h-[400px] md:h-[570px]">
-                <img
-                  src="https://images.pexels.com/photos/4057533/pexels-photo-4057533.jpeg"
+                <PackageImage
+                  src="https://images.pexels.com/photos/4057533/pexels-photo-4057533.jpeg?auto=compress&cs=tinysrgb&w=1200"
                   alt="Person exercising during a fitness workout"
+                  variant="half"
+                  priority
                   className="h-full w-full object-cover"
                 />
 
@@ -209,14 +239,15 @@ function VideosContent() {
               </h2>
             </div>
 
-            {!isLoading && (
-              <p className="text-sm text-black/50">
-                <span className="font-bold text-black">
-                  {filteredVideos.length}
-                </span>{" "}
-                video{filteredVideos.length !== 1 && "s"} available
-              </p>
-            )}
+            <p className="text-sm text-black/50">
+              <span className="font-bold text-black">
+                {filteredVideos.length}
+              </span>{" "}
+              video{filteredVideos.length !== 1 && "s"} available
+              {isLoading && (
+                <span className="ml-2 text-black/35">· loading more…</span>
+              )}
+            </p>
           </div>
 
           {/* Search panel */}
@@ -267,7 +298,7 @@ function VideosContent() {
         {/* =====================================================
             VIDEO CARDS
         ====================================================== */}
-        {isLoading ? (
+        {isLoading && allVideos.length === 0 ? (
           <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((item) => (
               <div
@@ -291,13 +322,13 @@ function VideosContent() {
               return (
                 <div
                   key={videoId}
-                  className={`transition-all duration-700 ${
+                  className={`transition-all duration-500 ${
                     isLoaded
                       ? "translate-y-0 opacity-100"
-                      : "translate-y-8 opacity-0"
+                      : "translate-y-4 opacity-0"
                   }`}
                   style={{
-                    transitionDelay: `${Math.min(index * 80, 480)}ms`,
+                    transitionDelay: `${Math.min(index * 40, 200)}ms`,
                   }}
                 >
                   <Link
@@ -307,9 +338,11 @@ function VideosContent() {
                     {/* Thumbnail */}
                     <div className="relative aspect-video overflow-hidden bg-gray-100">
                       {video.thumbnail ? (
-                        <img
+                        <PackageImage
                           src={video.thumbnail}
                           alt={video.title}
+                          variant="third"
+                          loading="eager"
                           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                         />
                       ) : (

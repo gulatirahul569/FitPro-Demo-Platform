@@ -56,7 +56,7 @@ function BrandLogo({ className = "" }) {
       className={`inline-flex w-fit items-center gap-2 transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${className}`}
     >
       <img
-        src="/logo1.png"
+        src="/logo1.webp"
         alt="KP WELLORA"
         className="h-10 w-auto"
       />

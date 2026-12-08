@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Play, Star } from "lucide-react";
+import PackageImage from "@/components/packages/PackageImage";
 
 export default function VideoCard({ video }) {
   return (
@@ -8,9 +9,11 @@ export default function VideoCard({ video }) {
       className="group block w-full overflow-hidden rounded-3xl border border-border bg-surface shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-wellness"
     >
       <div className="relative h-52 w-full overflow-hidden">
-        <img
+        <PackageImage
           src={video.thumbnail}
           alt={video.title}
+          variant="third"
+          loading="eager"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
         <div className="absolute inset-0 flex items-center justify-center bg-black/20">

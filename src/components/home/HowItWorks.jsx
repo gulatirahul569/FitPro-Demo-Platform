@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Reveal from "@/components/ui/Reveal";
 import { PulseRings } from "@/components/ui/Decor";
+import PackageImage from "@/components/packages/PackageImage";
 
 // ====== PUT YOUR YOUTUBE VIDEO LINK HERE ======
 // Works with: youtube.com/watch?v=..., youtu.be/..., youtube.com/shorts/...
@@ -11,33 +12,33 @@ const YOUTUBE_URL = "https://youtube.com/shorts/MH70SxYsBMw?si=DW7EoMD5B82rioY4"
 // ====== STEP CARD BACKGROUND IMAGE (placeholder, same for all 4) ======
 // Replace this link, or give each step its own `image` below.
 const STEP_IMAGE =
-  "https://images.pexels.com/photos/3823039/pexels-photo-3823039.jpeg";
+  "https://images.pexels.com/photos/3823039/pexels-photo-3823039.jpeg?auto=compress&cs=tinysrgb&w=1000";
 
 const steps = [
   {
     number: "01",
     title: "Choose a package",
     description: "Pick the package that suits your goals.",
-    image: "https://images.pexels.com/photos/34100808/pexels-photo-34100808.jpeg",
+    image: "https://images.pexels.com/photos/34100808/pexels-photo-34100808.jpeg?auto=compress&cs=tinysrgb&w=1000",
   },
   {
     number: "02",
     title: "Request a demo",
     description: "Share your location and three preferred time slots.",
-    image: "https://images.pexels.com/photos/36986181/pexels-photo-36986181.jpeg",
+    image: "https://images.pexels.com/photos/36986181/pexels-photo-36986181.jpeg?auto=compress&cs=tinysrgb&w=1000",
   },
   {
     number: "03",
     title: "We contact you",
     description:
       "Our team calls to agree a time and check trainer availability.",
-    image: "https://images.pexels.com/photos/6551075/pexels-photo-6551075.jpeg",
+    image: "https://images.pexels.com/photos/6551075/pexels-photo-6551075.jpeg?auto=compress&cs=tinysrgb&w=1000",
   },
   {
     number: "04",
     title: "Meet your trainer",
     description: "Confirm your booking and train with your trainer at home.",
-    image: "https://images.pexels.com/photos/29490926/pexels-photo-29490926.jpeg",
+    image: "https://images.pexels.com/photos/29490926/pexels-photo-29490926.jpeg?auto=compress&cs=tinysrgb&w=1000",
   },
 ];
 
@@ -213,11 +214,10 @@ export default function HowItWorks() {
               <div key={step.number}>
                 <div className="group relative overflow-hidden rounded-2xl border border-slate-200 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/20 md:min-h-[118px]">
                   {/* Background image */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <PackageImage
                     src={step.image}
                     alt=""
-                    loading="lazy"
+                    sizes="(min-width: 768px) 50vw, 100vw"
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
                   />
 

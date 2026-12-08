@@ -7,6 +7,7 @@ import {
   HeartPulse,
 } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
+import PackageImage from "@/components/packages/PackageImage";
 
 
 const categories = [
@@ -15,28 +16,28 @@ const categories = [
     slug: "muscle-building",
     description: "Build strength, power, and confidence.",
     icon: Dumbbell,
-    image: "https://images.pexels.com/photos/29526381/pexels-photo-29526381.jpeg",
+    image: "https://images.pexels.com/photos/29526381/pexels-photo-29526381.jpeg?auto=compress&cs=tinysrgb&w=900",
   },
   {
     name: "Weight Loss",
     slug: "weight-loss",
     description: "Move more and build lasting habits.",
     icon: Flame,
-    image: "https://images.pexels.com/photos/6551075/pexels-photo-6551075.jpeg",
+    image: "https://images.pexels.com/photos/6551075/pexels-photo-6551075.jpeg?auto=compress&cs=tinysrgb&w=900",
   },
   {
     name: "Yoga & Mobility",
     slug: "yoga-mobility",
     description: "Improve movement, balance, and flexibility.",
     icon: Sparkles,
-    image: "https://images.pexels.com/photos/29490926/pexels-photo-29490926.jpeg",
+    image: "https://images.pexels.com/photos/29490926/pexels-photo-29490926.jpeg?auto=compress&cs=tinysrgb&w=900",
   },
   {
     name: "Fitness & Cardio",
     slug: "fitness-cardio",
     description: "Improve endurance and everyday energy.",
     icon: HeartPulse,
-    image: "https://images.pexels.com/photos/19254708/pexels-photo-19254708.jpeg",
+    image: "https://images.pexels.com/photos/19254708/pexels-photo-19254708.jpeg?auto=compress&cs=tinysrgb&w=900",
   },
 ];
 
@@ -71,9 +72,10 @@ export default function Categories() {
                   className="group relative block h-[280px] overflow-hidden rounded-2xl bg-gray-200 sm:h-[320px] md:h-[360px] lg:h-[420px]"
                 >
                   {/* Background image */}
-                  <img
+                  <PackageImage
                     src={category.image}
                     alt={category.name}
+                    variant="quarter"
                     className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
                   />
 

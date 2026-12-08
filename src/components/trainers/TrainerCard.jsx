@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, MapPin, Star } from "lucide-react";
+import PackageImage from "@/components/packages/PackageImage";
 
 export default function TrainerCard({ trainer }) {
   const hasReviews =
@@ -16,11 +17,11 @@ export default function TrainerCard({ trainer }) {
     >
       {/* ===== Photo (fills the whole card) ===== */}
       {trainer.photo ? (
-        <img
+        <PackageImage
           src={trainer.photo}
           alt={trainer.name}
-          loading="lazy"
-          decoding="async"
+          variant="quarter"
+          loading="eager"
           className="absolute inset-0 -z-20 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
       ) : (

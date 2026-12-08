@@ -7,6 +7,7 @@ import {
   UsersRound,
 } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
+import PackageImage from "@/components/packages/PackageImage";
 
 
 const points = [
@@ -38,16 +39,18 @@ export default function BecomeTrainer() {
           <div className="relative mb-10 md:mb-0">
             <div className="relative h-64 w-full overflow-hidden rounded-2xl bg-gray-200 sm:h-80 md:h-96 lg:h-[580px]">
               {/* Mobile image */}
-              <img
-                src="https://images.pexels.com/photos/13621289/pexels-photo-13621289.jpeg"
+              <PackageImage
+                src="https://images.pexels.com/photos/13621289/pexels-photo-13621289.jpeg?auto=compress&cs=tinysrgb&w=1000"
                 alt="Fitness trainer exercising in a gym"
+                sizes="(max-width: 639px) 100vw, 1px"
                 className="block h-full w-full object-cover sm:hidden"
               />
 
               {/* Desktop image */}
-              <img
-                src="https://images.pexels.com/photos/12890882/pexels-photo-12890882.jpeg"
+              <PackageImage
+                src="https://images.pexels.com/photos/12890882/pexels-photo-12890882.jpeg?auto=compress&cs=tinysrgb&w=1200"
                 alt="Fitness trainer exercising in a gym"
+                sizes="(min-width: 640px) 50vw, 1px"
                 className="hidden h-full w-full object-cover sm:block"
               />
 

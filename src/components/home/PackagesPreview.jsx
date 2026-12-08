@@ -8,10 +8,10 @@ import { SpinStar } from "@/components/ui/Decor";
 // Local demo images in /public, matched by a keyword in the package's slug or name.
 // Any package that doesn't match falls back to the image saved in the database.
 const DEMO_IMAGES = [
-  ["personal", "/personaltrainerdemo.jpg"],
-  ["strength", "/strengthdemo.jpg"],
-  ["weight", "/weightlossdemo.jpg"],
-  ["yoga", "/yogademo.jpg"],
+  ["personal", "/personaltrainerdemo.webp"],
+  ["strength", "/strengthdemo.webp"],
+  ["weight", "/weightlossdemo.webp"],
+  ["yoga", "/yogademo.webp"],
 ];
 
 function imageFor(pkg) {
