@@ -151,6 +151,7 @@ export default function Footer() {
                 alt="KP WELLORA"
                 width={168}
                 height={56}
+                unoptimized
                 className="h-14 w-auto"
               />
             </Link>
@@ -239,7 +240,7 @@ export default function Footer() {
 
       {/* Bottom footer */}
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-full flex-col items-center gap-4 px-6 py-6 text-sm text-white/45 md:flex-row md:justify-between md:px-12">
+        <div className="mx-auto flex max-w-full flex-col items-center gap-4 px-6 py-6 text-sm text-white/70 md:flex-row md:justify-between md:px-12">
           <p className="text-center">
             © {new Date().getFullYear()} {BRAND.name}. All rights reserved.
           </p>

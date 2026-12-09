@@ -98,7 +98,8 @@ export default async function PackagesPreview() {
                   <div className="pt-4 md:pt-5">
                     <Link
                       href={`/book-demo?package=${pkg.slug}`}
-                      className="group/btn relative inline-flex min-h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-3 py-2.5 text-xs font-bold text-slate-900 transition-all duration-300 hover:bg-slate-500 hover:text-white active:scale-[0.98] sm:px-5 sm:text-sm md:py-3"
+                      aria-label={`Book a Demo for ${pkg.name}`}
+                      className="group/btn relative inline-flex min-h-11 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-white px-3 py-2.5 text-xs font-bold text-slate-900 transition-all duration-300 hover:bg-wellness hover:text-white active:scale-[0.98] sm:px-5 sm:text-sm md:py-3"
                     >
                       {/* Shine sweep on hover */}
                       <span

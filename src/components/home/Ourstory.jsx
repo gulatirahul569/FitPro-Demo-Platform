@@ -127,18 +127,23 @@ export default function OurStory() {
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-900/30 via-transparent to-transparent" />
 
               {/* Dots: inside the image, bottom middle */}
-              <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
+              <div className="absolute bottom-2 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1">
                 {SLIDES.map((_, i) => (
                   <button
                     key={i}
+                    type="button"
                     onClick={() => goTo(i)}
                     aria-label={`Go to slide ${i + 1}`}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      i === activeDot
-                        ? "w-6 bg-wellness"
-                        : "w-1.5 bg-white/70 hover:bg-white"
-                    }`}
-                  />
+                    className="flex min-h-7 min-w-7 items-center justify-center rounded-full px-1.5"
+                  >
+                    <span
+                      className={`block h-1.5 rounded-full transition-all duration-300 ${
+                        i === activeDot
+                          ? "w-6 bg-wellness"
+                          : "w-1.5 bg-white/70 hover:bg-white"
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
             </div>
@@ -152,7 +157,7 @@ export default function OurStory() {
                 <p className="text-sm font-black text-slate-900 sm:text-base">
                   Training at your home
                 </p>
-                <p className="text-[10px] text-slate-500 sm:text-xs">
+                <p className="text-[10px] text-slate-600 sm:text-xs">
                   A trainer matched to your location
                 </p>
               </div>
@@ -167,7 +172,7 @@ export default function OurStory() {
             <FloatingChips items={STORY_CHIPS} className="hidden md:block" />
 
             <div className="relative z-10 flex flex-col justify-center">
-              <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-wellness sm:mb-4 sm:text-xs">
+              <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[#46670f] sm:mb-4 sm:text-xs">
                 The {BRAND.name} Story
               </p>
 
@@ -212,7 +217,7 @@ export default function OurStory() {
                       Health. Strength. Confidence.
                     </p>
 
-                    <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+                    <p className="mt-1 text-xs text-slate-700 sm:text-sm">
                       Everything starts with taking the first step.
                     </p>
                   </div>

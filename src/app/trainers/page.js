@@ -18,8 +18,7 @@ import TrainerCard from "@/components/trainers/TrainerCard";
 import { DriftBlobs, OrbitRing } from "@/components/ui/Decor";
 
 // ====== HERO BACKGROUND IMAGE ======
-const HERO_IMAGE =
-  "/images/pexels-28455321.webp";
+const HERO_IMAGE = "/trainers-hero-branded.webp";
 
 const CACHE_KEY = "trainers:public";
 
@@ -36,13 +35,20 @@ const MemoTrainerCard = memo(TrainerCard);
 
 function TrainersContent() {
   const searchParams = useSearchParams();
+  const urlCategory = searchParams.get("category") || "";
+  const [prevUrlCategory, setPrevUrlCategory] = useState(urlCategory);
 
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState(searchParams.get("category") || "");
+  const [category, setCategory] = useState(urlCategory);
   const [dbTrainers, setDbTrainers] = useState([]);
   const [isLoading, setIsLoading] = useState(true); // only the database part
   const [heroReady, setHeroReady] = useState(false);
   const [intro, setIntro] = useState(true); // first-load card animation only
+
+  if (urlCategory !== prevUrlCategory) {
+    setPrevUrlCategory(urlCategory);
+    setCategory(urlCategory);
+  }
 
   // Typing stays instant, the list filters a moment later
   const deferredQuery = useDeferredValue(query);
@@ -67,8 +73,13 @@ function TrainersContent() {
     try {
       const cached = sessionStorage.getItem(CACHE_KEY);
       if (cached) {
-        setDbTrainers(JSON.parse(cached));
-        setIsLoading(false);
+        const parsed = JSON.parse(cached);
+        Promise.resolve().then(() => {
+          if (!controller.signal.aborted) {
+            setDbTrainers(parsed);
+            setIsLoading(false);
+          }
+        });
       }
     } catch {}
 
@@ -97,10 +108,6 @@ function TrainersContent() {
     load();
     return () => controller.abort();
   }, []);
-
-  useEffect(() => {
-    setCategory(searchParams.get("category") || "");
-  }, [searchParams]);
 
   const allTrainers = useMemo(() => {
     return [...trainers, ...dbTrainers];
@@ -154,17 +161,17 @@ function TrainersContent() {
       <section className="relative isolate overflow-hidden border-b border-border bg-surface">
         <Image
           src={HERO_IMAGE}
-          alt="Personal trainer helping a client exercise"
+          alt="KP WELLORA certified personal trainer ready to coach at home"
           fill
           priority
           sizes="100vw"
-          quality={70}
-          className="-z-20 object-cover object-[center_40%]"
+          quality={90}
+          className="-z-20 object-cover object-[68%_20%] sm:object-center"
         />
 
         {/* Restrained image treatment */}
         <div className="absolute inset-0 -z-10 bg-wellness/5" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/50 via-black/25 to-black/10" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/40 to-black/15" />
 
         {/* Subtle decorations */}
         <DriftBlobs className="opacity-25" />
@@ -175,13 +182,13 @@ function TrainersContent() {
             heroReady ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
           }`}
         >
-          <p className="mb-4 text-xs text-white font-bold uppercase tracking-[0.2em] text-wellnessLight">
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-wellness-light">
             Find Your Trainer
           </p>
 
           <h1 className="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl md:text-7xl">
             Train with
-            <span className="block text-wellnessLight">the right coach.</span>
+            <span className="block text-wellness-light">the right coach.</span>
           </h1>
 
           <p className="mt-5 max-w-xl text-sm leading-7 text-white/80 sm:text-base sm:leading-8">

@@ -73,7 +73,9 @@ export default function Navbar() {
     pathname.startsWith("/admin/") ||
     pathname.startsWith("/sales/") ||
     pathname.startsWith("/gym-owner/") ||
-    pathname.startsWith("/trainers/");
+    pathname.startsWith("/trainers/") ||
+    pathname.startsWith("/videos/") ||
+    pathname.startsWith("/gyms");
 
   const showBecomeTrainer =
     FEATURES.becomeTrainer && (!isLoggedIn || isNormalUser);
@@ -133,7 +135,8 @@ export default function Navbar() {
             width={400}
             height={96}
             priority
-            className="h-24 w-auto max-w-none shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
+            unoptimized
+            className="h-24 w-auto max-w-none shrink-0 object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-105"
           />
         </Link>
 
@@ -168,7 +171,7 @@ export default function Navbar() {
                 href="/login"
                 className={`rounded-full border px-5 py-2.5 text-lg font-semibold transition-all duration-300 hover:-translate-y-0.5 ${
                   isDashboard
-                    ? "border-wellness text-wellness hover:bg-wellness hover:text-white"
+                    ? "border-wellness text-[#46670f] hover:bg-wellness hover:text-white"
                     : "border-white/50 text-white hover:bg-white hover:text-ink"
                 }`}
               >

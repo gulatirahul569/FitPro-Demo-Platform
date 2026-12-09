@@ -37,19 +37,26 @@ export default function Hero() {
 
   // Slide 2 layer: waits off-screen right, slides in from the right,
   // then exits to the left and silently resets to the right.
+  const [prevActive, setPrevActive] = useState(active);
   const [s2, setS2] = useState("wait");
-  useEffect(() => {
+
+  if (active !== prevActive) {
+    setPrevActive(active);
     if (active === 1) {
       setS2("in");
-      return;
+    } else if (s2 === "in") {
+      setS2("out");
     }
-    setS2((prev) => (prev === "in" ? "out" : prev));
+  }
+
+  useEffect(() => {
+    if (s2 !== "out") return;
     const id = setTimeout(
       () => setS2((prev) => (prev === "out" ? "wait" : prev)),
       1600
     );
     return () => clearTimeout(id);
-  }, [active]);
+  }, [s2]);
 
   return (
     <section className="relative isolate min-h-[100svh] overflow-hidden bg-gradient-to-b from-[#dcdfec] via-[#e6e8f2] to-[#f1f2f8] text-slate-900 sm:h-[100svh] sm:min-h-0">

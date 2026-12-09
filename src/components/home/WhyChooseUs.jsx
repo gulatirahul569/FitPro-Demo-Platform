@@ -53,7 +53,7 @@ export default function WhyChooseUs() {
         {/* ================= BENEFITS / LEFT ================= */}
         <Reveal>
           <div className="flex flex-col justify-center">
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-wellness sm:mb-4 sm:text-xs">
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[#46670f] sm:mb-4 sm:text-xs">
               The {BRAND.name} Difference
             </p>
 
@@ -108,7 +108,7 @@ export default function WhyChooseUs() {
                     Your fitness, made simpler.
                   </p>
 
-                  <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+                  <p className="mt-1 text-xs text-slate-700 sm:text-sm">
                     Try a demo first, then choose the package that fits you.
                   </p>
                 </div>

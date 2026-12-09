@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Volume2, VolumeX } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import { PulseRings } from "@/components/ui/Decor";
 import PackageImage from "@/components/packages/PackageImage";
@@ -9,36 +10,35 @@ import PackageImage from "@/components/packages/PackageImage";
 // Works with: youtube.com/watch?v=..., youtu.be/..., youtube.com/shorts/...
 const YOUTUBE_URL = "https://youtube.com/shorts/MH70SxYsBMw?si=DW7EoMD5B82rioY4";
 
-// ====== STEP CARD BACKGROUND IMAGE (placeholder, same for all 4) ======
-// Replace this link, or give each step its own `image` below.
-const STEP_IMAGE =
-  "/images/pexels-3823039.webp";
-
 const steps = [
   {
     number: "01",
     title: "Choose a package",
     description: "Pick the package that suits your goals.",
-    image: "/images/pexels-34100808.webp",
+    image: "/images/pexels-416778.webp",
+    imagePosition: "object-[70%_35%]",
   },
   {
     number: "02",
     title: "Request a demo",
     description: "Share your location and three preferred time slots.",
-    image: "/images/pexels-36986181.webp",
+    image: "/about-hero-branded.webp",
+    imagePosition: "object-[75%_18%]",
   },
   {
     number: "03",
     title: "We contact you",
     description:
       "Our team calls to agree a time and check trainer availability.",
-    image: "/images/pexels-6551075.webp",
+    image: "/images/pexels-3184291.webp",
+    imagePosition: "object-[center_30%]",
   },
   {
     number: "04",
     title: "Meet your trainer",
     description: "Confirm your booking and train with your trainer at home.",
-    image: "/images/pexels-29490926.webp",
+    image: "/5.webp",
+    imagePosition: "object-[center_32%]",
   },
 ];
 
@@ -60,14 +60,21 @@ function VideoCard() {
 
   const [started, setStarted] = useState(false); // iframe mounted (first time 50% visible)
   const [inView, setInView] = useState(false);
+  const [muted, setMuted] = useState(true);
 
-  // Send play/pause commands to the YouTube player
+  // Send play/pause/mute commands to the YouTube player
   const sendCommand = (func) => {
     if (!iframeReady.current || !iframeRef.current?.contentWindow) return;
     iframeRef.current.contentWindow.postMessage(
       JSON.stringify({ event: "command", func, args: [] }),
       "*"
     );
+  };
+
+  const toggleMute = () => {
+    const nextMuted = !muted;
+    setMuted(nextMuted);
+    sendCommand(nextMuted ? "mute" : "unMute");
   };
 
   // Watch the card: play when >= 50% visible, pause when not
@@ -79,6 +86,7 @@ function VideoCard() {
         const visible = entry.intersectionRatio >= 0.5;
         inViewRef.current = visible;
         setInView(visible);
+        if (visible) setStarted(true);
       },
       { threshold: [0, 0.5, 1] }
     );
@@ -87,24 +95,20 @@ function VideoCard() {
   }, []);
 
   useEffect(() => {
-    if (inView && !started) {
-      setStarted(true); // first time: mount the player with autoplay
-      return;
-    }
     if (started) sendCommand(inView ? "playVideo" : "pauseVideo");
   }, [inView, started]);
 
   const src = videoId
-    ? `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&playsinline=1&rel=0&loop=1&playlist=${videoId}&enablejsapi=1`
+    ? `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=0&iv_load_policy=3&fs=0&modestbranding=1&playsinline=1&rel=0&loop=1&playlist=${videoId}&enablejsapi=1`
     : null;
 
   return (
     /*
-      Mobile: normal 9:16 phone, centered.
+      Mobile: normal 9:16 iPhone 16 frame, centered.
       md and up: this box fills the video column (absolute), and the phone inside
       takes the full height of the steps column. Its width follows from 9:16.
     */
-    <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[340px] md:absolute md:inset-0 md:mx-0 md:flex md:max-w-none md:justify-center">
+    <div className="relative mx-auto w-full max-w-[330px] sm:max-w-[360px] md:absolute md:inset-0 md:mx-0 md:flex md:max-w-none md:justify-center">
       {/* Floating animation (desktop only, pauses on hover) */}
       <style>{`
         @keyframes phone-float {
@@ -120,59 +124,88 @@ function VideoCard() {
 
       <div
         ref={cardRef}
-        className="group relative w-full transition-transform duration-500 ease-out hover:-translate-y-1 md:aspect-[9/16] md:h-full md:w-auto md:shrink-0"
+        className="group relative w-full transition-transform duration-500 ease-out hover:-translate-y-1 md:aspect-[9/17.5] md:h-full md:w-auto md:shrink-0"
       >
         {/* Soft glow behind the phone */}
-        <div className="pointer-events-none absolute -inset-5 rounded-[3rem] bg-gradient-to-br from-orange-400/30 via-slate-400/20 to-slate-600/30 opacity-70 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
+        <div className="pointer-events-none absolute -inset-5 rounded-[3.5rem] bg-gradient-to-br from-wellness/20 via-slate-400/20 to-slate-600/30 opacity-75 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
 
         <div className="phone-float relative md:h-full">
-          {/* ===== PHONE BODY ===== */}
-          <div className="relative aspect-[9/16] w-full rounded-[2.5rem] bg-gradient-to-b from-slate-500 via-slate-800 to-slate-600 p-[3px] shadow-2xl shadow-slate-900/40 md:aspect-auto md:h-full">
-            {/* Side buttons: volume (left) */}
-            <span className="absolute -left-[3px] top-[16%] h-[5%] w-[3px] rounded-l bg-slate-600" />
-            <span className="absolute -left-[3px] top-[24%] h-[8%] w-[3px] rounded-l bg-slate-600" />
-            {/* Side button: power (right) */}
-            <span className="absolute -right-[3px] top-[22%] h-[10%] w-[3px] rounded-r bg-slate-600" />
+          {/* ===== iPHONE 16 TITANIUM CHASSIS ===== */}
+          <div className="relative aspect-[9/17.5] w-full rounded-[3rem] bg-gradient-to-b from-slate-400/90 via-slate-700 to-slate-500 p-[3px] shadow-[0_28px_65px_-15px_rgba(15,23,42,0.55)] md:aspect-auto md:h-full">
+            {/* Left side buttons: Action + Volume Up + Volume Down */}
+            <span className="absolute -left-[3px] top-[14%] h-[3.5%] w-[3px] rounded-l bg-slate-500" />
+            <span className="absolute -left-[3px] top-[21%] h-[6.5%] w-[3px] rounded-l bg-slate-500" />
+            <span className="absolute -left-[3px] top-[29.5%] h-[6.5%] w-[3px] rounded-l bg-slate-500" />
+            {/* Right side buttons: Power + Camera Control */}
+            <span className="absolute -right-[3px] top-[23%] h-[10%] w-[3px] rounded-r bg-slate-500" />
+            <span className="absolute -right-[3px] top-[58%] h-[7%] w-[3px] rounded-r bg-slate-600" />
 
-            {/* Bezel */}
-            <div className="relative h-full w-full rounded-[2.35rem] bg-slate-950 px-2.5 py-6">
-              {/* Top bezel: speaker + camera */}
-              <span className="absolute left-1/2 top-2.5 h-1 w-12 -translate-x-1/2 rounded-full bg-slate-700" />
-              <span className="absolute left-[calc(50%+36px)] top-[9px] h-1.5 w-1.5 rounded-full bg-slate-700 ring-1 ring-slate-600" />
+            {/* Ultra-thin iPhone 16 bezel */}
+            <div className="relative h-full w-full rounded-[2.85rem] bg-black p-[7px]">
+              {/* ===== EDGE-TO-EDGE OLED SCREEN ===== */}
+              <div className="relative flex h-full w-full flex-col overflow-hidden rounded-[2.45rem] bg-black">
+                {/* Top iOS Status Bar + Dynamic Island + Mute Toggle (never overlaps video title) */}
+                <div className="relative z-20 flex h-9 shrink-0 items-center justify-between bg-black px-5 pt-1">
+                  <span className="text-[11px] font-semibold tracking-tight text-white/85">
+                    9:41
+                  </span>
 
-              {/* Bottom bezel: home bar */}
-              <span className="absolute bottom-2 left-1/2 h-1 w-20 -translate-x-1/2 rounded-full bg-slate-600" />
-
-              {/* ===== SCREEN ===== */}
-              <div className="relative h-full w-full overflow-hidden rounded-[1.6rem] bg-slate-900">
-                {/* Poster shown until the player loads */}
-                {videoId && (
                   <div
-                    className="absolute inset-0 bg-cover bg-center"
-                    style={{
-                      backgroundImage: `url(https://img.youtube.com/vi/${videoId}/hqdefault.jpg)`,
-                    }}
-                  />
-                )}
+                    aria-hidden="true"
+                    className="flex h-[21px] w-[82px] items-center justify-end rounded-full bg-zinc-950 px-2 ring-1 ring-white/15"
+                  >
+                    <span className="flex h-2.5 w-2.5 items-center justify-center rounded-full bg-slate-900 ring-1 ring-indigo-950/80">
+                      <span className="h-1 w-1 rounded-full bg-indigo-400/50" />
+                    </span>
+                  </div>
 
-                {started && src && (
-                  <iframe
-                    ref={iframeRef}
-                    className="absolute inset-0 h-full w-full"
-                    src={src}
-                    title="How it works video"
-                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                    allowFullScreen
-                    onLoad={() => {
-                      iframeReady.current = true;
-                      // If the user already scrolled away before it loaded, pause it
-                      if (!inViewRef.current) sendCommand("pauseVideo");
-                    }}
-                  />
-                )}
+                  <button
+                    type="button"
+                    onClick={toggleMute}
+                    aria-label={muted ? "Unmute video" : "Mute video"}
+                    className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/25"
+                  >
+                    {muted ? <VolumeX size={12} /> : <Volume2 size={12} />}
+                  </button>
+                </div>
 
-                {/* Glass reflection (doesn't block clicks) */}
-                <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-br from-white/10 via-transparent to-transparent" />
+                {/* Full-bleed video area cleanly framed below Dynamic Island */}
+                <div className="relative flex-1 overflow-hidden bg-black">
+                  {/* Poster shown until the player loads */}
+                  {videoId && (
+                    <div
+                      className="absolute inset-0 scale-105 bg-cover bg-center"
+                      style={{
+                        backgroundImage: `url(https://img.youtube.com/vi/${videoId}/hqdefault.jpg)`,
+                      }}
+                    />
+                  )}
+
+                  {started && src && (
+                    <iframe
+                      ref={iframeRef}
+                      className="absolute inset-0 h-full w-full"
+                      src={src}
+                      title="How it works video"
+                      allow="autoplay; encrypted-media; picture-in-picture"
+                      onLoad={() => {
+                        iframeReady.current = true;
+                        if (!inViewRef.current) sendCommand("pauseVideo");
+                      }}
+                    />
+                  )}
+                </div>
+
+                {/* Bottom Home Indicator Strip (clear of YouTube watermark) */}
+                <div className="relative z-20 flex h-4 shrink-0 items-center justify-center bg-black">
+                  <span
+                    aria-hidden="true"
+                    className="h-1 w-24 rounded-full bg-white/55"
+                  />
+                </div>
+
+                {/* Glass reflection & OLED inner edge */}
+                <div className="pointer-events-none absolute inset-0 z-10 rounded-[2.45rem] bg-gradient-to-br from-white/10 via-transparent to-transparent ring-1 ring-inset ring-white/15" />
               </div>
             </div>
           </div>
@@ -191,7 +224,7 @@ export default function HowItWorks() {
       {/* Heartbeat ripples in the empty corner beside the heading (xl screens only) */}
       <PulseRings className="right-[4%] top-0 hidden origin-center scale-75 xl:block" />
 
-      <div className="relative z-10 mx-auto max-w-6xl">
+      <div className="relative z-10 mx-auto max-w-full">
         <Reveal>
           <h2 className="mb-12 text-center text-3xl font-bold text-slate-900 md:mb-16 md:text-4xl">
             How It{" "}
@@ -201,7 +234,7 @@ export default function HowItWorks() {
           </h2>
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 md:items-stretch md:gap-10 lg:gap-16">
+        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 md:items-stretch md:gap-10 lg:gap-12">
           {/* ================= VIDEO (same height as the steps on md+) ================= */}
           <Reveal className="relative">
             <VideoCard />
@@ -209,35 +242,42 @@ export default function HowItWorks() {
 
           {/* ================= STEPS ================= */}
           <Reveal>
-          <div className="flex flex-col gap-4 sm:gap-5 md:gap-[31.67px]">
+          <div className="flex flex-col gap-4 sm:gap-5 md:gap-6">
             {steps.map((step) => (
               <div key={step.number}>
-                <div className="group relative overflow-hidden rounded-2xl border border-slate-200 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/20 md:min-h-[118px]">
-                  {/* Background image */}
-                  <PackageImage
-                    src={step.image}
-                    alt=""
-                    sizes="(min-width: 768px) 50vw, 100vw"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
-                  />
-
-                  {/* Dark gradient so the text stays readable */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-slate-900/90 via-slate-900/65 to-slate-900/25" />
-
-                  {/* Content */}
-                  <div className="relative z-10 flex h-full items-start gap-4 p-4 sm:items-center sm:gap-5 sm:p-5 lg:p-6 md:min-h-[118px]">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/20 text-sm font-black text-white backdrop-blur-sm transition-colors duration-300 group-hover:bg-white group-hover:text-slate-900 sm:h-12 sm:w-12 sm:text-base">
+                <div className="group relative flex items-stretch overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/20 md:min-h-[132px]">
+                  {/* Text Content */}
+                  <div className="relative z-10 flex flex-1 items-center gap-4 p-4 sm:gap-5 sm:p-5 lg:px-6">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/15 text-sm font-black text-white backdrop-blur-sm transition-colors duration-300 group-hover:border-wellness group-hover:bg-wellness sm:h-12 sm:w-12 sm:text-base">
                       {step.number}
                     </div>
 
-                    <div>
-                      <h3 className="text-base font-bold text-white sm:text-lg">
+                    <div className="min-w-0">
+                      <h3 className="text-base font-bold text-white drop-shadow-sm sm:text-lg">
                         {step.title}
                       </h3>
-                      <p className="mt-0.5 text-sm leading-6 text-slate-200 sm:text-[15px]">
+                      <p className="mt-0.5 text-sm leading-6 text-slate-200 drop-shadow-sm sm:text-[15px]">
                         {step.description}
                       </p>
                     </div>
+                  </div>
+
+                  {/* Merged Photo Panel (overlaps softly behind right side of text) */}
+                  <div className="relative -ml-10 w-36 shrink-0 overflow-hidden sm:-ml-16 sm:w-52 md:w-56">
+                    <PackageImage
+                      src={step.image}
+                      alt={step.title}
+                      sizes="(min-width: 768px) 224px, 144px"
+                      loading="eager"
+                      className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${step.imagePosition}`}
+                    />
+                    <div
+                      className="pointer-events-none absolute inset-0"
+                      style={{
+                        background:
+                          "linear-gradient(to right, #0f172a 0%, rgba(15, 23, 42, 0.78) 28%, rgba(15, 23, 42, 0.2) 60%, rgba(15, 23, 42, 0) 100%)",
+                      }}
+                    />
                   </div>
                 </div>
               </div>
