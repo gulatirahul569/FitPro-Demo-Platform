@@ -83,15 +83,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
     async jwt({ token, user }) {
       const email = user?.email || token.email;
+      const now = Date.now();
+      const needsSync =
+        Boolean(user) ||
+        !token.id ||
+        !token.role ||
+        now - (token.roleSyncedAt || 0) > 60_000;
 
-      if (email) {
-        const dbUser = await getUserByEmail(String(email).trim().toLowerCase());
+      if (email && needsSync) {
+        try {
+          const dbUser = await getUserByEmail(String(email).trim().toLowerCase());
 
-        if (dbUser) {
-          token.id = dbUser._id.toString();
-          token.role = dbUser.role;
-          token.name = dbUser.name;
-          token.email = dbUser.email;
+          if (dbUser) {
+            token.id = dbUser._id.toString();
+            token.role = dbUser.role;
+            token.name = dbUser.name;
+            token.email = dbUser.email;
+            token.roleSyncedAt = now;
+          }
+        } catch (err) {
+          // On sign-in, fail loudly so unauthenticated users cannot slip through.
+          if (user) throw err;
+          // On background session checks/prefetches, keep existing verified JWT claims
+          // instead of throwing JWTSessionError and kicking the user back to /login.
+          console.warn("auth.jwt DB refresh skipped:", err?.message || err);
         }
       }
 
