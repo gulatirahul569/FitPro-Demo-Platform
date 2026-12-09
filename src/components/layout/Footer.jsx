@@ -54,6 +54,34 @@ function FacebookIcon({ size = 24, ...props }) {
   );
 }
 
+function LinkedinIcon({ size = 24, ...props }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      {...props}
+    >
+      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+    </svg>
+  );
+}
+
+function PinterestIcon({ size = 24, ...props }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      {...props}
+    >
+      <path d="M12 2a10 10 0 0 0-3.64 19.31c-.09-.78-.17-1.98.04-2.83.19-.81 1.24-5.26 1.24-5.26s-.32-.63-.32-1.57c0-1.47.85-2.57 1.91-2.57.9 0 1.34.68 1.34 1.49 0 .91-.58 2.27-.88 3.53-.25 1.05.53 1.91 1.56 1.91 1.88 0 3.32-1.98 3.32-4.84 0-2.53-1.82-4.3-4.41-4.3-3.01 0-4.77 2.26-4.77 4.59 0 .91.35 1.88.79 2.41.09.1.1.2.07.3-.08.33-.26 1.05-.3 1.2-.05.19-.15.23-.35.14-1.31-.61-2.13-2.52-2.13-4.06 0-3.3 2.4-6.33 6.92-6.33 3.63 0 6.46 2.59 6.46 6.05 0 3.61-2.28 6.51-5.44 6.51-1.06 0-2.06-.55-2.4-1.2l-.65 2.49c-.24.91-.88 2.06-1.31 2.75A10 10 0 1 0 12 2z" />
+    </svg>
+  );
+}
+
 const allExploreLinks = [
   { href: "/packages", label: "Packages" },
   { href: "/book-demo", label: "Book a Demo" },
@@ -88,12 +116,22 @@ const socialLinks = [
   {
     icon: YoutubeIcon,
     label: "YouTube",
-    href: "https://www.youtube.com/",
+    href: "https://www.youtube.com/@KPWellora",
   },
   {
     icon: FacebookIcon,
     label: "Facebook",
     href: "https://www.facebook.com/kpwellora/",
+  },
+  {
+    icon: LinkedinIcon,
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/company/kp-wellora",
+  },
+  {
+    icon: PinterestIcon,
+    label: "Pinterest",
+    href: "https://www.pinterest.com/kpwellora",
   },
 ];
 
@@ -177,7 +215,7 @@ export default function Footer() {
               fitness updates.
             </p>
 
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               {socialLinks.map((social) => {
                 const Icon = social.icon;
 

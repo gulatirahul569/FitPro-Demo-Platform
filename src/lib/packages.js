@@ -8,7 +8,7 @@ export const DEMO_PACKAGES = [
     format: "At Home",
     price: 399,
     sessions: "1 Session",
-    image: "https://images.pexels.com/photos/29490926/pexels-photo-29490926.jpeg",
+    image: "/images/pexels-29490926.webp",
   },
   {
     slug: "strength-demo",
@@ -18,7 +18,7 @@ export const DEMO_PACKAGES = [
     format: "At Home",
     price: 499,
     sessions: "1 Session",
-    image: "https://images.pexels.com/photos/38011352/pexels-photo-38011352.jpeg",
+    image: "/images/pexels-38011352.webp",
   },
   {
     slug: "personal-training-demo",
@@ -28,7 +28,7 @@ export const DEMO_PACKAGES = [
     format: "At Home",
     price: 599,
     sessions: "1 Session",
-    image: "https://images.pexels.com/photos/40211337/pexels-photo-40211337.jpeg",
+    image: "/images/pexels-40211337.webp",
   },
   {
     slug: "weight-loss-demo",
@@ -38,7 +38,7 @@ export const DEMO_PACKAGES = [
     format: "At Home",
     price: 499,
     sessions: "1 Session",
-    image: "https://images.pexels.com/photos/6455784/pexels-photo-6455784.jpeg",
+    image: "/images/pexels-6455784.webp",
   },
 ];
 
@@ -52,7 +52,7 @@ export const MAIN_PACKAGES = [
     benefits: ["Diet guidance", "Improves flexibility", "Reduces stress"],
     price: 10000,
     sessions: "8 Sessions",
-    image: "https://images.pexels.com/photos/8939959/pexels-photo-8939959.jpeg",
+    image: "/images/pexels-8939959.webp",
   },
   {
     slug: "personal-training",
@@ -63,7 +63,7 @@ export const MAIN_PACKAGES = [
     benefits: ["Diet guidance", "Custom workout plan", "Progress focus"],
     price: 12000,
     sessions: "8 Sessions",
-    image: "https://images.pexels.com/photos/6922177/pexels-photo-6922177.jpeg",
+    image: "/images/pexels-6922177.webp",
   },
   {
     slug: "strength-conditioning",
@@ -74,7 +74,7 @@ export const MAIN_PACKAGES = [
     benefits: ["Diet guidance", "Performance focus", "Structured progression"],
     price: 12000,
     sessions: "8 Sessions",
-    image: "https://images.pexels.com/photos/14623747/pexels-photo-14623747.jpeg",
+    image: "/images/pexels-14623747.webp",
   },
   {
     slug: "weight-loss",
@@ -85,7 +85,7 @@ export const MAIN_PACKAGES = [
     benefits: ["Diet guidance", "Fat-burn workouts", "Weekly progress check"],
     price: 12000,
     sessions: "8 Sessions",
-    image: "https://images.pexels.com/photos/6551078/pexels-photo-6551078.jpeg",
+    image: "/images/pexels-6551078.webp",
   },
 ];
 
@@ -94,9 +94,9 @@ export const formatPrice = (amount) =>
 
 // Banner images for the Packages page
 export const PACKAGES_BANNER_IMAGE =
-  "https://images.pexels.com/photos/15373906/pexels-photo-15373906.jpeg";
+  "/images/pexels-15373906.webp";
 export const PACKAGES_BANNER_IMAGE_MOBILE =
-  "https://images.pexels.com/photos/4401815/pexels-photo-4401815.jpeg";
+  "/images/pexels-4401815.webp";
 
 // Bottom "Stronger. Healthier. Happier." banner. Leave "" for a plain dark one.
-export const PACKAGES_CTA_IMAGE = "https://images.pexels.com/photos/32695898/pexels-photo-32695898.jpeg";
+export const PACKAGES_CTA_IMAGE = "/images/pexels-32695898.webp";

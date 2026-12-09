@@ -12,7 +12,7 @@ export default function AboutFinalCta() {
           <div className="relative isolate overflow-hidden rounded-3xl border border-gray-200 px-6 py-12 text-center shadow-xl shadow-black/10 sm:px-10 sm:py-16">
             {/* Background image */}
             <PackageImage
-              src="https://images.pexels.com/photos/5810663/pexels-photo-5810663.jpeg"
+              src="/images/pexels-5810663.webp"
               alt="Trainer conducting an in-home fitness demo"
               width={1600}
               sizes="100vw"

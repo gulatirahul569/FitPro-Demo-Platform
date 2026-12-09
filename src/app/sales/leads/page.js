@@ -85,6 +85,16 @@ export default async function SalesLeadsPage({ searchParams }) {
     ? await db
         .collection("demoBookings")
         .find({ leadId: { $in: leadIds } })
+        .project({
+          bookingId: 1,
+          leadId: 1,
+          status: 1,
+          date: 1,
+          time: 1,
+          trainerName: 1,
+          kind: 1,
+          createdAt: 1,
+        })
         .sort({ createdAt: -1 })
         .toArray()
     : [];

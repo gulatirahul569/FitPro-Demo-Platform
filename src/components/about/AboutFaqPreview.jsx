@@ -10,7 +10,7 @@ const faqs = [
     answer:
       "No. Submitting a request only shares your requirements and preferred timings. A demo is confirmed after our team coordinates a suitable time with you and a trainer.",
     image:
-      "https://images.pexels.com/photos/280221/pexels-photo-280221.jpeg",
+      "/images/pexels-280221.webp",
     alt: "Calendar scheduling concept",
   },
   {
@@ -18,7 +18,7 @@ const faqs = [
     answer:
       "You will be asked for your name, phone number, email, location or PIN code, fitness goal, package interest, and three preferred time slots.",
     image:
-      "https://images.pexels.com/photos/416778/pexels-photo-416778.jpeg",
+      "/images/pexels-416778.webp",
     alt: "Person preparing fitness goals",
   },
   {
@@ -26,7 +26,7 @@ const faqs = [
     answer:
       "Our team checks trainer availability based on your location and preferred timings, then contacts you to discuss the available options.",
     image:
-      "https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg",
+      "/images/pexels-3184291.webp",
     alt: "Team checking availability",
   },
   {
@@ -34,7 +34,7 @@ const faqs = [
     answer:
       "After the demo, our team follows up to understand your experience and help you choose a package that suits your goals.",
     image:
-      "https://images.pexels.com/photos/3823039/pexels-photo-3823039.jpeg",
+      "/images/pexels-3823039.webp",
     alt: "Trainer and client after an in-home session",
   },
 ];

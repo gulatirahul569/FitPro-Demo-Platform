@@ -23,9 +23,9 @@ export const metadata = {
 
 // ====== IMAGES (replace these links with your own) ======
 const BANNER_IMAGE =
-  "https://images.pexels.com/photos/36510739/pexels-photo-36510739.jpeg";
+  "/images/pexels-36510739.webp";
 const PROMO_IMAGE =
-  "https://images.pexels.com/photos/36510739/pexels-photo-36510739.jpeg";
+  "/images/pexels-36510739.webp";
 
 const EMAIL = "support@kpwellora.com";
 const COMPANY = "KP WELLORA Fitness Pvt. Ltd.";

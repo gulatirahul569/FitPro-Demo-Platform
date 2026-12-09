@@ -16,28 +16,28 @@ const categories = [
     slug: "muscle-building",
     description: "Build strength, power, and confidence.",
     icon: Dumbbell,
-    image: "https://images.pexels.com/photos/29526381/pexels-photo-29526381.jpeg?auto=compress&cs=tinysrgb&w=900",
+    image: "/images/pexels-29526381.webp",
   },
   {
     name: "Weight Loss",
     slug: "weight-loss",
     description: "Move more and build lasting habits.",
     icon: Flame,
-    image: "https://images.pexels.com/photos/6551075/pexels-photo-6551075.jpeg?auto=compress&cs=tinysrgb&w=900",
+    image: "/images/pexels-6551075.webp",
   },
   {
     name: "Yoga & Mobility",
     slug: "yoga-mobility",
     description: "Improve movement, balance, and flexibility.",
     icon: Sparkles,
-    image: "https://images.pexels.com/photos/29490926/pexels-photo-29490926.jpeg?auto=compress&cs=tinysrgb&w=900",
+    image: "/images/pexels-29490926.webp",
   },
   {
     name: "Fitness & Cardio",
     slug: "fitness-cardio",
     description: "Improve endurance and everyday energy.",
     icon: HeartPulse,
-    image: "https://images.pexels.com/photos/19254708/pexels-photo-19254708.jpeg?auto=compress&cs=tinysrgb&w=900",
+    image: "/images/pexels-19254708.webp",
   },
 ];
 

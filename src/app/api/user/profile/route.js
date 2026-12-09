@@ -5,6 +5,7 @@ import {
   getUserById,
   updateUserProfile,
 } from "@/lib/models/user";
+import { isSafeMediaUrl } from "@/lib/urlValidation";
 
 export async function GET() {
   try {
@@ -81,6 +82,16 @@ export async function PATCH(request) {
     if (name.trim().length < 2) {
       return NextResponse.json(
         { error: "Name must be at least 2 characters." },
+        { status: 400 }
+      );
+    }
+
+    if (
+      profileImage !== undefined &&
+      !isSafeMediaUrl(profileImage, { allowEmpty: true, allowRelative: true })
+    ) {
+      return NextResponse.json(
+        { error: "Profile image must be a valid https:// URL." },
         { status: 400 }
       );
     }

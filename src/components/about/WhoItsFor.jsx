@@ -21,7 +21,7 @@ const audience = [
     description:
       "For people who want guidance on how to begin training in a structured and sustainable way.",
     image:
-      "https://images.pexels.com/photos/416778/pexels-photo-416778.jpeg",
+      "/images/pexels-416778.webp",
     alt: "Person beginning a fitness routine",
   },
   {
@@ -30,7 +30,7 @@ const audience = [
     description:
       "For people who prefer training at home and want a demo scheduled around their available time.",
     image:
-      "https://images.pexels.com/photos/280221/pexels-photo-280221.jpeg",
+      "/images/pexels-280221.webp",
     alt: "Calendar and scheduling concept",
   },
   {
@@ -39,7 +39,7 @@ const audience = [
     description:
       "For people working toward improved fitness, energy, mobility, or consistency.",
     image:
-      "https://images.pexels.com/photos/3931224/pexels-photo-3931224.jpeg",
+      "/images/pexels-3931224.webp",
     alt: "Person exercising for general fitness",
   },
   {
@@ -48,7 +48,7 @@ const audience = [
     description:
       "For people whose goal is weight management and who want guidance suited to their routine.",
     image:
-      "https://images.pexels.com/photos/8846348/pexels-photo-8846348.jpeg",
+      "/images/pexels-8846348.webp",
     alt: "Fitness consultation and planning",
   },
   {
@@ -57,7 +57,7 @@ const audience = [
     description:
       "For people interested in improving flexibility, mobility, or movement comfort.",
     image:
-      "https://images.pexels.com/photos/40020710/pexels-photo-40020710.jpeg",
+      "/images/pexels-40020710.webp",
     alt: "Person stretching and improving mobility",
   },
   {
@@ -66,7 +66,7 @@ const audience = [
     description:
       "For people who want a demo experience before choosing a longer-term training package.",
     image:
-      "https://images.pexels.com/photos/3823039/pexels-photo-3823039.jpeg",
+      "/images/pexels-3823039.webp",
     alt: "Trainer providing personalized in-home guidance",
   },
 ];

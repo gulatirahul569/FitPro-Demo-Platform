@@ -12,33 +12,33 @@ const YOUTUBE_URL = "https://youtube.com/shorts/MH70SxYsBMw?si=DW7EoMD5B82rioY4"
 // ====== STEP CARD BACKGROUND IMAGE (placeholder, same for all 4) ======
 // Replace this link, or give each step its own `image` below.
 const STEP_IMAGE =
-  "https://images.pexels.com/photos/3823039/pexels-photo-3823039.jpeg?auto=compress&cs=tinysrgb&w=1000";
+  "/images/pexels-3823039.webp";
 
 const steps = [
   {
     number: "01",
     title: "Choose a package",
     description: "Pick the package that suits your goals.",
-    image: "https://images.pexels.com/photos/34100808/pexels-photo-34100808.jpeg?auto=compress&cs=tinysrgb&w=1000",
+    image: "/images/pexels-34100808.webp",
   },
   {
     number: "02",
     title: "Request a demo",
     description: "Share your location and three preferred time slots.",
-    image: "https://images.pexels.com/photos/36986181/pexels-photo-36986181.jpeg?auto=compress&cs=tinysrgb&w=1000",
+    image: "/images/pexels-36986181.webp",
   },
   {
     number: "03",
     title: "We contact you",
     description:
       "Our team calls to agree a time and check trainer availability.",
-    image: "https://images.pexels.com/photos/6551075/pexels-photo-6551075.jpeg?auto=compress&cs=tinysrgb&w=1000",
+    image: "/images/pexels-6551075.webp",
   },
   {
     number: "04",
     title: "Meet your trainer",
     description: "Confirm your booking and train with your trainer at home.",
-    image: "https://images.pexels.com/photos/29490926/pexels-photo-29490926.jpeg?auto=compress&cs=tinysrgb&w=1000",
+    image: "/images/pexels-29490926.webp",
   },
 ];
 

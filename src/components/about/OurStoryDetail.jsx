@@ -9,7 +9,7 @@ const principles = [
     description:
       "Your fitness goal, location, and preferred timings help us understand what kind of demo may suit you.",
     image:
-      "https://images.pexels.com/photos/416778/pexels-photo-416778.jpeg",
+      "/images/pexels-416778.webp",
     alt: "Person setting fitness goals",
   },
   {
@@ -17,7 +17,7 @@ const principles = [
     description:
       "Our team checks availability and contacts you to agree on a suitable demo time.",
     image:
-      "https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg",
+      "/images/pexels-3184291.webp",
     alt: "Team coordinating schedules",
   },
   {
@@ -25,7 +25,7 @@ const principles = [
     description:
       "A demo lets you understand the training experience in your own space before making a longer-term decision.",
     image:
-      "https://images.pexels.com/photos/3823039/pexels-photo-3823039.jpeg",
+      "/images/pexels-3823039.webp",
     alt: "Trainer conducting an in-home fitness session",
   },
   {
@@ -33,7 +33,7 @@ const principles = [
     description:
       "After the demo, our team follows up to help you choose the package that fits your needs.",
     image:
-      "https://images.pexels.com/photos/4498482/pexels-photo-4498482.jpeg",
+      "/images/pexels-4498482.webp",
     alt: "Fitness consultation and planning",
   },
 ];

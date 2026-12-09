@@ -10,21 +10,22 @@ export default function AboutHero() {
     <section className="relative isolate min-h-[100svh] overflow-hidden bg-white text-black sm:min-h-screen">
       {/* ================= BACKGROUND IMAGE ================= */}
       <div className="absolute inset-0 -z-10">
-        {/* Mobile background: focus on the upper part so her face stays visible */}
-        {/* Mobile background */}
+        {/* Mobile background: focus on the subjects in upper frame */}
         <PackageImage
-          src="https://images.pexels.com/photos/39134627/pexels-photo-39134627.jpeg?auto=compress&cs=tinysrgb&w=1000"
-          alt="Fitness training at home"
+          src="/about-hero-branded.webp"
+          alt="KP WELLORA certified trainer guiding a client during an in-home fitness consultation"
           sizes="(min-width: 640px) 1px, 100vw"
+          quality={90}
           priority
-          className="block h-full w-full object-cover object-[center_15%] sm:hidden"
+          className="block h-full w-full object-cover object-[72%_18%] sm:hidden"
         />
 
         {/* Desktop background */}
         <PackageImage
-          src="https://images.pexels.com/photos/3838705/pexels-photo-3838705.jpeg?auto=compress&cs=tinysrgb&w=1920"
-          alt="Fitness training at home"
+          src="/about-hero-branded.webp"
+          alt="KP WELLORA certified trainer guiding a client during an in-home fitness consultation"
           sizes="(min-width: 640px) 100vw, 1px"
+          quality={90}
           priority
           className="hidden h-full w-full object-cover object-center sm:block"
         />

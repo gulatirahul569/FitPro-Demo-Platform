@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getVideosByTrainer, createVideo } from "@/lib/models/video";
+import { isSafeMediaUrl } from "@/lib/urlValidation";
 
 export async function GET() {
   const session = await auth();
@@ -25,6 +26,12 @@ export async function POST(request) {
 
   if (!title || !videoUrl) {
     return NextResponse.json({ error: "Title and video URL are required." }, { status: 400 });
+  }
+  if (!isSafeMediaUrl(videoUrl, { allowEmpty: false })) {
+    return NextResponse.json({ error: "Video URL must be a valid https:// URL." }, { status: 400 });
+  }
+  if (!isSafeMediaUrl(thumbnail, { allowEmpty: true })) {
+    return NextResponse.json({ error: "Thumbnail URL must be a valid https:// URL." }, { status: 400 });
   }
 
   const video = await createVideo({

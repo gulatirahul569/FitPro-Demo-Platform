@@ -7,6 +7,7 @@ import {
   upsertTrainerProfile,
 } from "@/lib/models/trainerProfile";
 import { parseCustomerDob } from "@/lib/customerId";
+import { isSafeMediaUrl } from "@/lib/urlValidation";
 
 function parseListInput(value) {
   if (Array.isArray(value)) {
@@ -59,6 +60,10 @@ export async function PATCH(request) {
       consentAccepted,
       gymId,
     } = body;
+
+    if (photo !== undefined && !isSafeMediaUrl(photo, { allowEmpty: true, allowRelative: true })) {
+      return NextResponse.json({ error: "Photo must be a valid https:// URL." }, { status: 400 });
+    }
 
     const existingProfile = await getTrainerProfile(session.user.id);
     const gymChanged = (gymId || "") !== (existingProfile?.gymId || "");

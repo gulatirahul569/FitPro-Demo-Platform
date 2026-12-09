@@ -4,6 +4,8 @@ import { getPackageBySlug } from "@/lib/models/package";
 import { FITNESS_GOALS } from "@/lib/leadOptions";
 import { validateSlots } from "@/lib/validateSlots";
 import { razorpay } from "@/lib/razorpay";
+import { consumeRateLimit, getClientIp } from "@/lib/models/rateLimit";
+import { verifyTurnstileIfConfigured } from "@/lib/turnstile";
 import {
   getCountry,
   isValidPhone,
@@ -29,6 +31,29 @@ export async function POST(request) {
     // Honeypot: real users never fill this hidden field. Pretend success for bots.
     if (body.website) {
       return NextResponse.json({ leadId: "FP-OK" }, { status: 201 });
+    }
+
+    const ip = getClientIp(request);
+    const rl = await consumeRateLimit({
+      scope: "demo-request",
+      ip,
+      max: 12,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many requests. Please wait a few minutes and try again." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rl.retryAfterSeconds || 60) },
+        }
+      );
+    }
+
+    const turnstileToken = body.turnstileToken || body["cf-turnstile-response"] || "";
+    const turnstile = await verifyTurnstileIfConfigured({ token: turnstileToken, ip });
+    if (!turnstile.ok) {
+      return NextResponse.json({ error: turnstile.error }, { status: 400 });
     }
 
     const name = clean(body.name, 100);

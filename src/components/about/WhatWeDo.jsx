@@ -70,7 +70,7 @@ export default function WhatWeDo() {
           <Reveal>
             <div className="relative h-64 w-full overflow-hidden rounded-3xl border border-gray-200 bg-gray-100 shadow-xl shadow-black/10 sm:h-80 lg:h-[430px]">
               <PackageImage
-                src="https://images.pexels.com/photos/3757374/pexels-photo-3757374.jpeg"
+                src="/images/pexels-3757374.webp"
                 alt="Trainer coaching a client at home"
                 width={1200}
                 className="h-full w-full object-cover object-center"

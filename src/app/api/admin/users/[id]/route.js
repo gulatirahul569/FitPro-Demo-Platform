@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import { auth } from "@/auth";
 import { setUserRole } from "@/lib/models/user";
 
@@ -12,6 +13,9 @@ export async function PATCH(request, { params }) {
   }
 
   const { id } = await params;
+  if (!ObjectId.isValid(id)) {
+    return NextResponse.json({ error: "Invalid user ID." }, { status: 400 });
+  }
   const { role } = await request.json();
 
   if (!VALID_ROLES.includes(role)) {

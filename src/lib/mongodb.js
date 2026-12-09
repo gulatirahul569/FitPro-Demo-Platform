@@ -6,22 +6,29 @@ if (!uri) {
   throw new Error("Please add your MONGODB_URI to .env.local");
 }
 
-let client;
-let clientPromise;
+const options = {
+  maxPoolSize: 10,
+  minPoolSize: 0,
+  maxIdleTimeMS: 30_000,
+  serverSelectionTimeoutMS: 5_000,
+  socketTimeoutMS: 20_000,
+};
 
-if (process.env.NODE_ENV === "development") {
-  // In development, use a global variable so the connection is
-  // cached across hot reloads instead of creating a new one every time.
-  if (!global._mongoClientPromise) {
-    client = new MongoClient(uri);
-    global._mongoClientPromise = client.connect();
+export async function getMongoClient() {
+  if (!globalThis._mongoClientPromise) {
+    const client = new MongoClient(uri, options);
+    globalThis._mongoClientPromise = client.connect().catch((err) => {
+      // Clear failed promise so subsequent requests can retry cleanly
+      globalThis._mongoClientPromise = null;
+      throw err;
+    });
   }
-  clientPromise = global._mongoClientPromise;
-} else {
-  // In production, no global caching needed — each serverless
-  // invocation gets its own client.
-  client = new MongoClient(uri);
-  clientPromise = client.connect();
+
+  return globalThis._mongoClientPromise;
 }
+
+const clientPromise = {
+  then: (onFulfilled, onRejected) => getMongoClient().then(onFulfilled, onRejected),
+};
 
 export default clientPromise;

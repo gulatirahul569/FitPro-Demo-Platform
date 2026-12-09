@@ -13,13 +13,20 @@ export default async function AdminTrainersPage() {
   }
 
   const db = await getDb();
-  const trainerUsers = await db
-    .collection("users")
-    .find({ role: "trainer" })
-    .sort({ createdAt: -1 })
-    .toArray();
-
-  const profilesMap = await getAllTrainerProfilesMap();
+  const [trainerUsers, profilesMap] = await Promise.all([
+    db
+      .collection("users")
+      .find({ role: "trainer" })
+      .project({ name: 1, email: 1, createdAt: 1 })
+      .sort({ createdAt: -1 })
+      .toArray(),
+    getAllTrainerProfilesMap({
+      schedule: 0,
+      remindersSent: 0,
+      stageHistory: 0,
+      strikes: 0,
+    }),
+  ]);
 
   const trainers = trainerUsers.map((user) => {
     const profile = profilesMap.get(user._id.toString());

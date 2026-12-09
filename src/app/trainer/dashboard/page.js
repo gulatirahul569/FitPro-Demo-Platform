@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { auth } from "../../../auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -37,25 +38,32 @@ export default async function TrainerDashboardPage() {
   const FINAL = ["Completed", "Cancelled", "No Show", "Declined by Trainer"];
   const WAITING = ["Waiting for Trainer", "Waiting for Customer", "Pending Payment"];
 
-  const [enrollments, myBookings, allReviews, ratingSummary, demoBookings, leaderboardData] =
+  const [enrollments, myBookings, allReviews, ratingSummary] =
     await Promise.all([
       listEnrollmentsByTrainer(session.user.id, ["Active"]),
       db
         .collection("demoBookings")
         .find({ trainerId: session.user.id })
-        .project({ status: 1, date: 1, time: 1 })
+        .project({
+          bookingId: 1,
+          customerName: 1,
+          address: 1,
+          status: 1,
+          date: 1,
+          time: 1,
+        })
         .toArray(),
       getReviewsByTrainer(session.user.id),
       getTrainerRatingSummary(session.user.id),
-      // The sessions that still need attention, soonest first.
-      db
-        .collection("demoBookings")
-        .find({ trainerId: session.user.id, status: { $nin: FINAL } })
-        .sort({ date: 1, time: 1 })
-        .limit(5)
-        .toArray(),
-      getTrainerLeaderboardData(session.user.id, "week"),
     ]);
+
+  const demoBookings = myBookings
+    .filter((b) => !FINAL.includes(b.status))
+    .sort((a, b) => {
+      const cmp = String(a.date || "").localeCompare(String(b.date || ""));
+      return cmp !== 0 ? cmp : String(a.time || "").localeCompare(String(b.time || ""));
+    })
+    .slice(0, 5);
 
   const nowMs = new Date().getTime();
 
@@ -68,8 +76,6 @@ export default async function TrainerDashboardPage() {
   }).length;
 
   const completedSessions = myBookings.filter((b) => b.status === "Completed").length;
-
-  const myRank = leaderboardData.myRank;
 
   const stats = [
     {
@@ -198,30 +204,14 @@ export default async function TrainerDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Leaderboard widget */}
-        <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-6 lg:col-span-3">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md">
-                <Trophy size={24} />
-              </div>
-              <div>
-                <h2 className="text-lg font-bold text-blue-900">Weekly Leaderboard</h2>
-                <p className="text-xs text-blue-700/70">
-                  {myRank
-                    ? `You are ranked #${myRank.rank} with ${myRank.points} pts this week!`
-                    : "Complete sessions to start earning leaderboard points."}
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/trainer/leaderboard"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white transition-all hover:bg-blue-700"
-            >
-              View Full Leaderboard <ArrowRight size={14} />
-            </Link>
-          </div>
-        </div>
+        {/* Leaderboard widget (streamed independently) */}
+        <Suspense
+          fallback={
+            <div className="h-24 animate-pulse rounded-2xl border border-blue-100 bg-blue-50/40 lg:col-span-3" />
+          }
+        >
+          <WeeklyLeaderboardBanner trainerId={session.user.id} />
+        </Suspense>
 
         {/* Active packages */}
         <div className="rounded-2xl border border-gray-200 bg-white p-6 lg:col-span-2">
@@ -382,6 +372,37 @@ export default async function TrainerDashboardPage() {
             ))}
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+async function WeeklyLeaderboardBanner({ trainerId }) {
+  const leaderboardData = await getTrainerLeaderboardData(trainerId, "week");
+  const myRank = leaderboardData.myRank;
+
+  return (
+    <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-6 lg:col-span-3">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-md">
+            <Trophy size={24} />
+          </div>
+          <div>
+            <h2 className="text-lg font-bold text-blue-900">Weekly Leaderboard</h2>
+            <p className="text-xs text-blue-700/70">
+              {myRank
+                ? `You are ranked #${myRank.rank} with ${myRank.points} pts this week!`
+                : "Complete sessions to start earning leaderboard points."}
+            </p>
+          </div>
+        </div>
+        <Link
+          href="/trainer/leaderboard"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-bold text-white transition-all hover:bg-blue-700"
+        >
+          View Full Leaderboard <ArrowRight size={14} />
+        </Link>
       </div>
     </div>
   );

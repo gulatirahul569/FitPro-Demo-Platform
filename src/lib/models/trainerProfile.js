@@ -50,6 +50,14 @@ export async function getTrainerProfile(userId) {
   return db.collection("trainerProfiles").findOne({ userId });
 }
 
+export async function getTrainerOnboardingStage(userId) {
+  const db = await getDb();
+  const doc = await db
+    .collection("trainerProfiles")
+    .findOne({ userId }, { projection: { onboardingStage: 1 } });
+  return doc?.onboardingStage || null;
+}
+
 export async function upsertTrainerProfile(userId, data) {
   const db = await getDb();
   const existing = await getTrainerProfile(userId);
@@ -262,9 +270,11 @@ export async function updateTrainerSchedule(userId, schedule) {
   return schedule;
 }
 
-export async function getAllTrainerProfilesMap() {
+export async function getAllTrainerProfilesMap(projection = null) {
   const db = await getDb();
-  const profiles = await db.collection("trainerProfiles").find({}).toArray();
+  const cursor = db.collection("trainerProfiles").find({});
+  if (projection) cursor.project(projection);
+  const profiles = await cursor.toArray();
 
   const map = new Map();
   profiles.forEach((p) => map.set(p.userId, p));
