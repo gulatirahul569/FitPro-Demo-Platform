@@ -1,34 +1,59 @@
 "use client";
 
-import Link from "next/link";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import Link from "next/image";
+import Image from "next/image";
+import { Suspense, useEffect, useMemo, useState, useDeferredValue, memo } from "react";
+import { useSearchParams } from "next/navigation";
 import {
-  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   Clock3,
   Play,
   Search,
+  SlidersHorizontal,
   Star,
   Video,
   X,
+  Sparkles,
 } from "lucide-react";
 
 import { videos as mockVideos } from "@/data/videos";
-import PackageImage from "@/components/packages/PackageImage";
+import { DriftBlobs, OrbitRing } from "@/components/ui/Decor";
+import LinkNext from "next/link";
+
+// ====== HERO BACKGROUND IMAGE ======
+const HERO_IMAGE =
+  "https://images.pexels.com/photos/4057533/pexels-photo-4057533.jpeg?auto=compress&cs=tinysrgb&w=1600";
 
 const CACHE_KEY = "videos:public";
 
+const categories = [
+  { label: "All Videos", value: "" },
+  { label: "Workouts", value: "workout" },
+  { label: "Stretching", value: "stretching" },
+  { label: "Strength", value: "strength" },
+  { label: "Cardio", value: "cardio" },
+];
+
 function VideosContent() {
+  const searchParams = useSearchParams();
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState(searchParams.get("category") || "");
   const [dbVideos, setDbVideos] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [heroReady, setHeroReady] = useState(false);
+  const [intro, setIntro] = useState(true);
 
-  // Reveal immediately on mount so mock & cached cards never wait on network
+  const deferredQuery = useDeferredValue(query);
+
   useEffect(() => {
-    const id = requestAnimationFrame(() => setIsLoaded(true));
+    const id = requestAnimationFrame(() => setHeroReady(true));
     return () => cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    const id = setTimeout(() => setIntro(false), 1200);
+    return () => clearTimeout(id);
   }, []);
 
   useEffect(() => {
@@ -38,12 +63,8 @@ function VideosContent() {
       try {
         const cached = sessionStorage.getItem(CACHE_KEY);
         if (cached) {
-          const parsed = JSON.parse(cached);
-          await Promise.resolve();
-          if (!controller.signal.aborted) {
-            setDbVideos(parsed);
-            setIsLoading(false);
-          }
+          setDbVideos(JSON.parse(cached));
+          setIsLoading(false);
         }
       } catch {}
 
@@ -59,9 +80,7 @@ function VideosContent() {
           sessionStorage.setItem(CACHE_KEY, JSON.stringify(list));
         } catch {}
       } catch (error) {
-        if (error?.name !== "AbortError") {
-          // keep cached/local videos
-        }
+        if (error?.name !== "AbortError") {}
       } finally {
         if (!controller.signal.aborted) setIsLoading(false);
       }
@@ -71,376 +90,338 @@ function VideosContent() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    setCategory(searchParams.get("category") || "");
+  }, [searchParams]);
+
   const allVideos = useMemo(() => {
     return [...mockVideos, ...dbVideos];
   }, [dbVideos]);
 
   const filteredVideos = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
+    const normalizedQuery = deferredQuery.trim().toLowerCase();
 
     return allVideos.filter((video) => {
-      return (
+      const matchesSearch =
         video.title?.toLowerCase().includes(normalizedQuery) ||
-        video.trainer?.toLowerCase().includes(normalizedQuery) ||
-        video.category?.toLowerCase().includes(normalizedQuery)
-      );
-    });
-  }, [allVideos, query]);
+        video.trainer?.toLowerCase().includes(normalizedQuery);
 
-  const clearSearch = () => {
+      const matchesCategory = category ? video.category?.toLowerCase() === category.toLowerCase() : true;
+
+      return matchesSearch && matchesCategory;
+    });
+  }, [allVideos, deferredQuery, category]);
+
+  const activeCategoryLabel =
+    categories.find((item) => item.value === category)?.label || "All Videos";
+
+  const hasFilters = Boolean(query || category);
+
+  const clearFilters = () => {
     setQuery("");
+    setCategory("");
   };
 
+  const showSkeleton = isLoading && allVideos.length === 0;
+
   return (
-    <section className="min-h-screen bg-white md:pt-20 lg:pt-20">
-      {/* =====================================================
-          TOP INTRODUCTION
-      ====================================================== */}
-      <div className="border-b border-black/10 bg-gray-50 px-6 py-12 md:px-12 md:py-16 md:pt-8">
-        <div className="mx-auto max-w-7xl ">
-          
-
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
-            {/* ================= IMAGE / LEFT (desktop). Mobile: order-2 pushes it below the text — lg:order-none restores default order on desktop. ================= */}
-            <div
-              className={`relative order-2 transition-all duration-700 lg:order-none ${
-                isLoaded
-                  ? "translate-x-0 opacity-100"
-                  : "-translate-x-8 opacity-0"
-              }`}
-            >
-              {/* Offset image frame */}
-              <div className="absolute -left-4 -top-4 hidden h-full w-full rounded-3xl border border-black/10 bg-white md:block" />
-
-              <div className="relative h-[330px] overflow-hidden rounded-3xl bg-gray-200 sm:h-[400px] md:h-[570px]">
-                <PackageImage
-                  src="/images/pexels-4057533.webp"
-                  alt="Person exercising during a fitness workout"
-                  variant="half"
-                  priority
-                  className="h-full w-full object-cover"
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-
-                <div className="absolute bottom-0 left-0 right-0 p-6 text-white md:p-8">
-                  <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-white/75">
-                    Train on your schedule
-                  </p>
-
-                  <p className="max-w-sm text-2xl font-bold leading-tight md:text-3xl">
-                    Press play and make progress from anywhere.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* ================= CONTENT / RIGHT (desktop). Mobile: order-1 brings it above the image — lg:order-none restores default order on desktop. ================= */}
-            <div
-              className={`order-1 transition-all delay-100 duration-700 lg:order-none ${
-                isLoaded
-                  ? "translate-x-0 opacity-100"
-                  : "translate-x-8 opacity-0"
-              }`}
-            >
-              <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.22em] text-black/40 sm:text-xs">
-                Fitness Video Library
-              </p>
-
-              <h1 className="text-4xl font-black uppercase leading-[1.02] text-black sm:text-5xl md:text-6xl">
-                Choose a workout
-                <br />
-                <span className="text-black/20">that moves you.</span>
-              </h1>
-
-              <p className="mt-6 max-w-xl text-sm leading-7 text-black/60 sm:text-base">
-                Explore training videos from certified KP WELLORA trainers. Choose
-                a workout based on your goal, your energy, and the time you
-                have available today.
-              </p>
-
-              {/* Explanation points */}
-              <div className="mt-8 space-y-4">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black text-white">
-                    <Play size={16} fill="currentColor" />
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-bold text-black">
-                      Watch anytime
-                    </p>
-
-                    <p className="mt-1 text-sm leading-6 text-black/50">
-                      Access trainer-led workouts at your convenience.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black text-white">
-                    <Clock3 size={17} />
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-bold text-black">
-                      Train at your pace
-                    </p>
-
-                    <p className="mt-1 text-sm leading-6 text-black/50">
-                      Pick shorter sessions for busy days or longer workouts
-                      when you are ready for a challenge.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-black text-white">
-                    <CheckCircle2 size={17} />
-                  </div>
-
-                  <div>
-                    <p className="text-sm font-bold text-black">
-                      Learn from certified trainers
-                    </p>
-
-                    <p className="mt-1 text-sm leading-6 text-black/50">
-                      Get simple, practical guidance that helps you exercise
-                      with more confidence.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <main className="min-h-screen bg-surface text-ink">
+      <style>{`
+        @keyframes video-in {
+          from { opacity: 0; transform: translateY(16px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .video-in { animation: video-in 450ms ease-out both; }
+        @media (prefers-reduced-motion: reduce) {
+          .video-in { animation: none; }
+        }
+      `}</style>
 
       {/* =====================================================
-          CHOOSE VIDEO + SEARCH
+          HERO (Same style as Trainers page)
       ====================================================== */}
-      <div className="mx-auto max-w-7xl px-6 py-12 md:px-12 md:py-16">
+      <section className="relative isolate overflow-hidden border-b border-border bg-surface">
+        <Image
+          src={HERO_IMAGE}
+          alt="Fitness video library workout session"
+          fill
+          priority
+          sizes="100vw"
+          quality={70}
+          className="-z-20 object-cover object-[center_40%]"
+        />
+
+        <div className="absolute inset-0 -z-10 bg-wellness/5" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/60 via-black/30 to-black/10" />
+
+        <DriftBlobs className="opacity-25" />
+        <OrbitRing className="-right-24 top-12 opacity-20 sm:right-0 md:top-16" />
+
         <div
-          className={`transition-all duration-700 ${
-            isLoaded
-              ? "translate-y-0 opacity-100"
-              : "translate-y-5 opacity-0"
+          className={`relative z-10 mx-auto max-w-full px-6 pb-12 pt-16 transition-[opacity,transform] duration-700 md:px-12 md:pb-20 md:pt-36 ${
+            heroReady ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
           }`}
         >
-          {/* Section heading */}
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-wellnessLight">
+            Training Library
+          </p>
+
+          <h1 className="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl md:text-7xl">
+            Choose a workout
+            <span className="block text-wellnessLight">that moves you.</span>
+          </h1>
+
+          <p className="mt-5 max-w-xl text-sm leading-7 text-white/80 sm:text-base sm:leading-8">
+            Explore workouts, tips, and training sessions from certified KP WELLORA trainers. 
+            Train at your own pace, on your own schedule, from anywhere in the world.
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <LinkNext
+              href="#video-list"
+              className="inline-flex items-center justify-center rounded-xl bg-wellness px-6 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-wellness-dark"
+            >
+              Explore Library
+              <ArrowRight size={16} className="ml-2" />
+            </LinkNext>
+
+            <LinkNext
+              href="/trainers"
+              className="inline-flex items-center justify-center rounded-xl border border-white/40 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/20"
+            >
+              Find a Coach
+            </LinkNext>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================
+          FILTERS AND VIDEO LIST
+      ====================================================== */}
+      <section className="relative bg-surface-muted">
+        <div
+          id="video-list"
+          className="mx-auto max-w-full scroll-mt-24 px-6 py-10 md:px-12 md:py-14"
+        >
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.22em] text-black/40 sm:text-xs">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-wellness">
                 Explore videos
               </p>
-
-              <h2 className="text-3xl font-black text-black">
-                Choose your video.
-              </h2>
+              <h2 className="text-3xl font-black text-ink">Choose your video.</h2>
             </div>
 
-            <p className="text-sm text-black/50">
-              <span className="font-bold text-black">
+            <p className="text-sm text-ink-muted">
+              <span className="font-bold text-ink">
                 {filteredVideos.length}
               </span>{" "}
               video{filteredVideos.length !== 1 && "s"} available
-              {isLoading && (
-                <span className="ml-2 text-black/35">· loading more…</span>
+              {isLoading && !showSkeleton && (
+                <span className="ml-2 text-ink/40">· loading more…</span>
               )}
             </p>
           </div>
 
-          {/* Search panel */}
-          <div className="rounded-3xl border border-black/10 bg-gray-50 p-4 sm:p-5">
-            <div className="relative max-w-2xl">
-              <Search
-                size={19}
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-black/35"
-              />
+          {/* Filter panel */}
+          <div className="rounded-3xl border border-border bg-surface p-4 sm:p-5">
+            <div className="flex flex-col gap-3 lg:flex-row">
+              {/* Search */}
+              <div className="relative flex-1">
+                <Search
+                  size={19}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/35"
+                />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search by title, trainer, or workout type..."
+                  className="w-full rounded-full border border-border bg-surface-muted py-3.5 pl-12 pr-11 text-sm text-ink outline-none transition-colors duration-300 placeholder:text-ink/35 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-ink/40 transition-colors hover:bg-black hover:text-white"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
 
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search by video name, trainer, or workout type..."
-                className="w-full rounded-2xl border border-black/10 bg-white py-3.5 pl-12 pr-11 text-sm text-black outline-none transition-all duration-300 placeholder:text-black/35 focus:border-black focus:ring-4 focus:ring-black/5"
-              />
+              {/* Select filter */}
+              <div className="relative min-w-full sm:min-w-[240px] lg:min-w-[260px]">
+                <SlidersHorizontal
+                  size={17}
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/40"
+                />
+                <select
+                  value={category}
+                  onChange={(event) => setCategory(event.target.value)}
+                  className="w-full cursor-pointer appearance-none rounded-full border border-border bg-surface-muted py-3.5 pl-11 pr-10 text-sm font-medium text-ink outline-none transition-colors duration-300 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl"
+                >
+                  {categories.map((item) => (
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-ink/40">
+                  ▼
+                </span>
+              </div>
+            </div>
 
+            {/* Category chips */}
+            <div className="mt-4 flex flex-nowrap gap-2 overflow-x-auto border-t border-border pt-4 [-ms-overflow-style:none] [mask-image:linear-gradient(to_right,black_88%,transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex-wrap lg:justify-center lg:gap-5 lg:overflow-visible lg:[mask-image:none]">
+              {categories.map((item) => (
+                <button
+                  key={item.value || "all-videos"}
+                  type="button"
+                  onClick={() => setCategory(item.value)}
+                  className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-semibold transition-all duration-300 lg:py-2 ${
+                    category === item.value
+                      ? "bg-black text-white shadow-sm"
+                      : "border border-border bg-surface-muted text-ink/60 hover:-translate-y-0.5 hover:border-black hover:text-black"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Active filters */}
+          {hasFilters && (
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <p className="text-sm text-ink/50">Active filters:</p>
               {query && (
                 <button
                   type="button"
-                  onClick={clearSearch}
-                  aria-label="Clear search"
-                  className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-black/40 transition-colors hover:bg-black hover:text-white"
+                  onClick={() => setQuery("")}
+                  className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink/80 transition-colors hover:bg-black hover:text-white"
                 >
-                  <X size={16} />
-                </button>
-              )}
-            </div>
-
-            {query && (
-              <div className="mt-4 flex items-center gap-2 border-t border-black/5 pt-4">
-                <span className="text-sm text-black/50">Showing results for:</span>
-
-                <button
-                  type="button"
-                  onClick={clearSearch}
-                  className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-black shadow-sm transition-colors hover:bg-gray-200"
-                >
-                  {query}
+                  Search: {query}
                   <X size={13} />
                 </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* =====================================================
-            VIDEO CARDS
-        ====================================================== */}
-        {isLoading && allVideos.length === 0 ? (
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3, 4, 5, 6].map((item) => (
-              <div
-                key={item}
-                className="overflow-hidden rounded-3xl border border-black/5 bg-white"
-              >
-                <div className="aspect-video animate-pulse bg-gray-100" />
-
-                <div className="space-y-3 p-5">
-                  <div className="h-5 w-3/4 animate-pulse rounded bg-gray-100" />
-                  <div className="h-4 w-1/2 animate-pulse rounded bg-gray-100" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : filteredVideos.length > 0 ? (
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredVideos.map((video, index) => {
-              const videoId = video._id || video.id;
-
-              return (
-                <div
-                  key={videoId}
-                  className={`transition-all duration-500 ${
-                    isLoaded
-                      ? "translate-y-0 opacity-100"
-                      : "translate-y-4 opacity-0"
-                  }`}
-                  style={{
-                    transitionDelay: `${Math.min(index * 40, 200)}ms`,
-                  }}
+              )}
+              {category && (
+                <button
+                  type="button"
+                  onClick={() => setCategory("")}
+                  className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink/80 transition-colors hover:bg-black hover:text-white"
                 >
-                  <Link
-                    href={`/videos/${videoId}`}
-                    className="group block h-full overflow-hidden rounded-3xl border border-black/10 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-black/20 hover:shadow-xl"
+                  {activeCategoryLabel}
+                  <X size={13} />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="text-xs font-bold text-ink/60 underline underline-offset-4 transition-colors hover:text-black"
+              >
+                Clear all
+              </button>
+            </div>
+          )}
+
+          {/* Video cards grid */}
+          {showSkeleton ? (
+            <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3, 4, 5, 6].map((item) => (
+                <div key={item} className="overflow-hidden rounded-[2rem] border border-border bg-surface">
+                  <div className="aspect-video animate-pulse bg-surface-muted" />
+                  <div className="space-y-3 p-6">
+                    <div className="h-5 w-3/4 animate-pulse rounded bg-surface-muted" />
+                    <div className="h-4 w-1/2 animate-pulse rounded bg-surface-muted" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : filteredVideos.length > 0 ? (
+            <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {filteredVideos.map((video, index) => {
+                const videoId = video._id || video.id;
+                return (
+                  <div
+                    key={videoId}
+                    className={intro ? "video-in" : undefined}
+                    style={intro ? { animationDelay: `${Math.min(index * 50, 250)}ms` } : undefined}
                   >
-                    {/* Thumbnail */}
-                    <div className="relative aspect-video overflow-hidden bg-gray-100">
-                      {video.thumbnail ? (
-                        <PackageImage
-                          src={video.thumbnail}
-                          alt={video.title}
-                          variant="third"
-                          loading="eager"
-                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-gray-200 text-gray-400">
-                          <Video size={36} />
-                        </div>
-                      )}
-
-                      <div className="absolute inset-0 bg-black/25 transition-colors duration-300 group-hover:bg-black/40" />
-
-                      <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-black/25 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-sm">
-                        Trainer video
-                      </span>
-
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-black shadow-lg transition-transform duration-300 group-hover:scale-110">
-                          <Play
-                            size={22}
-                            className="ml-1"
-                            fill="currentColor"
+                    <LinkNext
+                      href={`/videos/${videoId}`}
+                      className="group block h-full overflow-hidden rounded-[2rem] border border-gray-100 bg-white transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-black/10 ring-1 ring-black/[0.02]"
+                    >
+                      <div className="relative aspect-video overflow-hidden bg-gray-100">
+                        {video.thumbnail ? (
+                          <img
+                            src={video.thumbnail}
+                            alt={video.title}
+                            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                           />
-                        </div>
-                      </div>
-
-                      {video.duration && video.duration !== "—" && (
-                        <span className="absolute bottom-3 right-3 rounded-md bg-black/80 px-2 py-1 text-xs font-medium text-white">
-                          {video.duration}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Details */}
-                    <div className="flex min-h-[158px] flex-col p-5">
-                      <h3 className="line-clamp-2 text-lg font-black leading-snug text-black">
-                        {video.title}
-                      </h3>
-
-                      <div className="mt-auto flex items-end justify-between gap-3 border-t border-black/10 pt-4">
-                        <div>
-                          <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-black/40">
-                            Trainer
-                          </p>
-
-                          <p className="mt-1 line-clamp-1 text-sm font-semibold text-black/65">
-                            {video.trainer || "KP WELLORA Trainer"}
-                          </p>
-                        </div>
-
-                        {video.rating && (
-                          <div className="flex items-center gap-1 text-sm font-bold text-black">
-                            <Star
-                              size={16}
-                              className="fill-yellow-400 text-yellow-400"
-                            />
-                            {video.rating}
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-gray-200 text-gray-400">
+                            <Video size={36} />
                           </div>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent transition-opacity duration-300 group-hover:opacity-80" />
+                        
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-black shadow-xl transition-transform duration-300 group-hover:scale-110">
+                            <Play size={20} className="ml-1 text-black" fill="currentColor" />
+                          </div>
+                        </div>
+
+                        {video.duration && (
+                          <span className="absolute bottom-3 right-3 rounded-xl bg-black/80 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
+                            {video.duration}
+                          </span>
                         )}
                       </div>
 
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-black transition-colors duration-300 group-hover:text-black/55">
-                        Watch video
-
-                        <ArrowRight
-                          size={16}
-                          className="transition-transform duration-300 group-hover:translate-x-1"
-                        />
-                      </span>
-                    </div>
-                  </Link>
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="mt-10 rounded-3xl border border-dashed border-black/15 bg-gray-50 px-6 py-20 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white text-black shadow-sm">
-              <Search size={25} />
+                      <div className="flex flex-col p-6">
+                        <h3 className="line-clamp-2 text-xl font-black leading-snug text-black group-hover:text-black transition-colors">
+                          {video.title}
+                        </h3>
+                        
+                        <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-4 mt-6">
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-bold text-gray-500">
+                              {video.trainer || "KP WELLORA Coach"}
+                            </p>
+                          </div>
+                          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-black group-hover:text-black">
+                            Watch Now
+                            <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1 text-black" />
+                          </span>
+                        </div>
+                      </div>
+                    </LinkNext>
+                  </div>
+                );
+              })}
             </div>
-
-            <h2 className="mt-5 text-xl font-black text-black">
-              No videos found
-            </h2>
-
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-black/50">
-              Try another video name, trainer, or workout type.
-            </p>
-
-            <button
-              type="button"
-              onClick={clearSearch}
-              className="mt-6 rounded-full bg-black px-6 py-3 text-sm font-bold text-white transition-all duration-300 hover:-translate-y-1 hover:bg-gray-800 hover:shadow-lg"
-            >
-              Show all videos
-            </button>
-          </div>
-        )}
-      </div>
-    </section>
+          ) : (
+            <div className="mt-10 rounded-[2.5rem] border border-dashed border-border bg-surface px-6 py-20 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-wellness/10 text-wellness">
+                <Search size={25} />
+              </div>
+              <h2 className="mt-5 text-xl font-black text-ink">No videos found</h2>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-ink-muted">
+                Try another title, trainer, or workout category.
+              </p>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="mt-6 rounded-full bg-black px-8 py-3 text-sm font-bold text-white shadow-lg transition-all hover:-translate-y-1 hover:bg-gray-800"
+              >
+                Clear all filters
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
   );
 }
 
@@ -448,12 +429,8 @@ export default function VideosPage() {
   return (
     <Suspense
       fallback={
-        <section className="flex min-h-screen items-center justify-center bg-white">
-          <div className="flex flex-col items-center gap-4">
-            <div className="h-10 w-10 animate-spin rounded-full border-2 border-black/10 border-t-black" />
-
-            <p className="text-sm text-black/50">Loading videos...</p>
-          </div>
+        <section className="flex min-h-screen items-center justify-center bg-surface">
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-ink/20 border-t-black" />
         </section>
       }
     >
