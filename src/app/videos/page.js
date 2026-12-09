@@ -1,48 +1,50 @@
 "use client";
 
-import Link from "next/image";
+import Link from "next/link";
 import Image from "next/image";
-import { Suspense, useEffect, useMemo, useState, useDeferredValue, memo } from "react";
+import { Suspense, useEffect, useMemo, useState, useDeferredValue } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
-  CheckCircle2,
-  Clock3,
   Play,
   Search,
   SlidersHorizontal,
-  Star,
   Video,
   X,
-  Sparkles,
 } from "lucide-react";
 
 import { videos as mockVideos } from "@/data/videos";
+import PackageImage from "@/components/packages/PackageImage";
 import { DriftBlobs, OrbitRing } from "@/components/ui/Decor";
-import LinkNext from "next/link";
 
 // ====== HERO BACKGROUND IMAGE ======
-const HERO_IMAGE =
-  "https://images.pexels.com/photos/4057533/pexels-photo-4057533.jpeg?auto=compress&cs=tinysrgb&w=1600";
+const HERO_IMAGE = "/images/pexels-4057533.webp";
 
 const CACHE_KEY = "videos:public";
 
 const categories = [
   { label: "All Videos", value: "" },
-  { label: "Workouts", value: "workout" },
-  { label: "Stretching", value: "stretching" },
-  { label: "Strength", value: "strength" },
-  { label: "Cardio", value: "cardio" },
+  { label: "Muscle Building", value: "muscle-building" },
+  { label: "Weight Loss", value: "weight-loss" },
+  { label: "Yoga & Mobility", value: "yoga-mobility" },
+  { label: "Fitness & Cardio", value: "fitness-cardio" },
 ];
 
 function VideosContent() {
   const searchParams = useSearchParams();
+  const urlCategory = searchParams.get("category") || "";
+  const [prevUrlCategory, setPrevUrlCategory] = useState(urlCategory);
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState(searchParams.get("category") || "");
+  const [category, setCategory] = useState(urlCategory);
   const [dbVideos, setDbVideos] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [heroReady, setHeroReady] = useState(false);
   const [intro, setIntro] = useState(true);
+
+  if (urlCategory !== prevUrlCategory) {
+    setPrevUrlCategory(urlCategory);
+    setCategory(urlCategory);
+  }
 
   const deferredQuery = useDeferredValue(query);
 
@@ -90,10 +92,6 @@ function VideosContent() {
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    setCategory(searchParams.get("category") || "");
-  }, [searchParams]);
-
   const allVideos = useMemo(() => {
     return [...mockVideos, ...dbVideos];
   }, [dbVideos]);
@@ -104,9 +102,12 @@ function VideosContent() {
     return allVideos.filter((video) => {
       const matchesSearch =
         video.title?.toLowerCase().includes(normalizedQuery) ||
-        video.trainer?.toLowerCase().includes(normalizedQuery);
+        video.trainer?.toLowerCase().includes(normalizedQuery) ||
+        video.category?.toLowerCase().includes(normalizedQuery);
 
-      const matchesCategory = category ? video.category?.toLowerCase() === category.toLowerCase() : true;
+      const matchesCategory = category
+        ? video.category?.toLowerCase() === category.toLowerCase()
+        : true;
 
       return matchesSearch && matchesCategory;
     });
@@ -162,13 +163,13 @@ function VideosContent() {
             heroReady ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
           }`}
         >
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-wellnessLight">
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-wellness-light">
             Training Library
           </p>
 
           <h1 className="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl md:text-7xl">
             Choose a workout
-            <span className="block text-wellnessLight">that moves you.</span>
+            <span className="block text-wellness-light">that moves you.</span>
           </h1>
 
           <p className="mt-5 max-w-xl text-sm leading-7 text-white/80 sm:text-base sm:leading-8">
@@ -177,20 +178,20 @@ function VideosContent() {
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <LinkNext
+            <Link
               href="#video-list"
               className="inline-flex items-center justify-center rounded-xl bg-wellness px-6 py-3 text-sm font-semibold text-white shadow-md transition-all hover:bg-wellness-dark"
             >
               Explore Library
               <ArrowRight size={16} className="ml-2" />
-            </LinkNext>
+            </Link>
 
-            <LinkNext
+            <Link
               href="/trainers"
               className="inline-flex items-center justify-center rounded-xl border border-white/40 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-all hover:bg-white/20"
             >
               Find a Coach
-            </LinkNext>
+            </Link>
           </div>
         </div>
       </section>
@@ -348,16 +349,18 @@ function VideosContent() {
                     className={intro ? "video-in" : undefined}
                     style={intro ? { animationDelay: `${Math.min(index * 50, 250)}ms` } : undefined}
                   >
-                    <LinkNext
+                    <Link
                       href={`/videos/${videoId}`}
                       className="group block h-full overflow-hidden rounded-[2rem] border border-gray-100 bg-white transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-black/10 ring-1 ring-black/[0.02]"
                     >
                       <div className="relative aspect-video overflow-hidden bg-gray-100">
                         {video.thumbnail ? (
-                          <img
+                          <PackageImage
                             src={video.thumbnail}
                             alt={video.title}
-                            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                            variant="third"
+                            loading={index < 6 ? "eager" : "lazy"}
+                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                           />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center bg-gray-200 text-gray-400">
@@ -384,7 +387,7 @@ function VideosContent() {
                           {video.title}
                         </h3>
                         
-                        <div className="mt-auto flex items-center justify-between border-t border-gray-100 pt-4 mt-6">
+                        <div className="mt-6 flex items-center justify-between border-t border-gray-100 pt-4">
                           <div className="flex items-center gap-2">
                             <p className="text-sm font-bold text-gray-500">
                               {video.trainer || "KP WELLORA Coach"}
@@ -396,7 +399,7 @@ function VideosContent() {
                           </span>
                         </div>
                       </div>
-                    </LinkNext>
+                    </Link>
                   </div>
                 );
               })}

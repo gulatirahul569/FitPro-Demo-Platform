@@ -6,19 +6,25 @@ import {
   Play,
   Video,
   Sparkles,
-  ShieldCheck,
-  Film
+  Film,
 } from "lucide-react";
 
 import { getTrainerProfile } from "@/lib/models/trainerProfile";
 import { getVideosByTrainer } from "@/lib/models/video";
+import { FEATURES } from "@/lib/features";
+import { checkTrainerSelectable } from "@/lib/trainerEligibility";
+import PackageImage from "@/components/packages/PackageImage";
 
 export default async function TrainerVideosPage({ params }) {
   const { id } = await params;
 
   const trainer = await getTrainerProfile(id);
+  const selectable = checkTrainerSelectable(trainer, {
+    requireListed: true,
+    enforceVerification: FEATURES.trainerVerification,
+  });
 
-  if (!trainer || !trainer.isListed) {
+  if (!selectable.ok) {
     notFound();
   }
 
@@ -65,16 +71,20 @@ export default async function TrainerVideosPage({ params }) {
                 Workouts by {trainer.name}
               </h1>
               <p className="mt-4 text-base leading-relaxed text-gray-600 sm:text-lg">
-                Explore specialized workouts, fitness tips, and training sessions created by {trainer.name.split(" ")[0]}. 
+                Explore specialized workouts, fitness tips, and training sessions created by{" "}
+                {trainer.name?.split(" ")[0] || trainer.name}.
               </p>
             </div>
             {trainer.photo && (
               <div className="flex items-center gap-4 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5">
-                <img 
-                  src={trainer.photo} 
-                  alt={trainer.name} 
-                  className="h-16 w-16 rounded-2xl object-cover"
-                />
+                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-gray-100">
+                  <PackageImage
+                    src={trainer.photo}
+                    alt={trainer.name}
+                    sizes="64px"
+                    className="object-cover object-top"
+                  />
+                </div>
                 <div>
                   <h4 className="font-bold text-black">{trainer.name}</h4>
                   <p className="text-xs font-medium text-gray-400">{trainer.specialization}</p>
@@ -110,10 +120,12 @@ export default async function TrainerVideosPage({ params }) {
                     {/* Thumbnail */}
                     <div className="relative aspect-video overflow-hidden bg-gray-100">
                       {video.thumbnail ? (
-                        <img
+                        <PackageImage
                           src={video.thumbnail}
                           alt={video.title}
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          variant="quarter"
+                          loading={index < 4 ? "eager" : "lazy"}
+                          className="object-cover transition-transform duration-700 group-hover:scale-105"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center bg-gray-200">

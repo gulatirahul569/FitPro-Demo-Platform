@@ -13,13 +13,10 @@ import {
   Star,
   ShieldCheck,
   Calendar,
-  Share2,
-  Heart,
   Video,
   Sparkles,
   Award,
   Zap,
-  Users
 } from "lucide-react";
 
 import { trainers } from "@/data/trainers";
@@ -36,8 +33,8 @@ import { FEATURES } from "@/lib/features";
 import { checkTrainerSelectable } from "@/lib/trainerEligibility";
 
 import RateTrainerSection from "@/components/trainers/RateTrainerSection";
-import StarRating from "@/components/ui/StarRating";
 import TrainerVideoPreview from "@/components/trainers/TrainerVideoPreview";
+import PackageImage from "@/components/packages/PackageImage";
 
 async function getTrainer(id) {
   const numericId = Number(id);
@@ -163,25 +160,17 @@ export default async function TrainerProfilePage({ params }) {
 
   return (
     <div className="min-h-screen bg-gray-50/50">
-      {/* Immersive Top Navigation for Mobile */}
-      <div className="sticky top-0 z-40 w-full border-b border-gray-200/60 bg-white/80 backdrop-blur-md md:hidden">
+      {/* Top Navigation for Mobile */}
+      <div className="sticky top-0 z-30 w-full border-b border-gray-200/60 bg-white/85 backdrop-blur-md md:hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <Link href="/trainers" className="flex items-center gap-2 text-sm font-bold text-black">
             <ArrowLeft size={18} />
-            Back
+            Back to Trainers
           </Link>
-          <div className="flex items-center gap-2">
-            <button aria-label="Share" className="rounded-full p-2 hover:bg-gray-100 transition-colors">
-              <Share2 size={18} className="text-gray-700" />
-            </button>
-            <button aria-label="Favorite" className="rounded-full p-2 hover:bg-gray-100 transition-colors">
-              <Heart size={18} className="text-gray-700" />
-            </button>
-          </div>
         </div>
       </div>
 
-      <main className="mx-auto max-w-7xl px-4 pb-28 pt-4 sm:px-6 md:pt-12 lg:px-8">
+      <main className="mx-auto max-w-full px-4 pb-20 pt-4 sm:px-6 md:pt-12 lg:px-8">
         {/* Desktop Breadcrumb Navigation */}
         <div className="mb-8 hidden md:block">
           <Link
@@ -194,16 +183,18 @@ export default async function TrainerProfilePage({ params }) {
         </div>
 
         {/* Hero Section */}
-        <section className="mb-12">
+        <section className="mb-10 lg:mb-12">
           <div className="overflow-hidden rounded-[2.5rem] bg-white border border-gray-200/80 shadow-sm">
             <div className="grid grid-cols-1 lg:grid-cols-[440px_1fr]">
               {/* Profile Image Column */}
               <div className="relative aspect-[4/5] overflow-hidden lg:aspect-auto">
                 {trainer.photo ? (
-                  <img
+                  <PackageImage
                     src={trainer.photo}
                     alt={trainer.name}
-                    className="absolute inset-0 h-full w-full object-cover object-top"
+                    sizes="(min-width: 1024px) 440px, 100vw"
+                    priority
+                    className="object-cover object-top"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-gray-100 text-8xl font-black text-gray-300">
@@ -280,7 +271,7 @@ export default async function TrainerProfilePage({ params }) {
 
                 <div className="mt-8">
                   <h3 className="mb-2 text-xs font-extrabold uppercase tracking-wider text-black">About Coach</h3>
-                  <p className="max-w-2xl text-base leading-relaxed text-gray-600 sm:text-lg">
+                  <p className="max-w-full text-base leading-relaxed text-gray-600 sm:text-lg">
                     {trainer.bio}
                   </p>
                 </div>
@@ -288,6 +279,23 @@ export default async function TrainerProfilePage({ params }) {
             </div>
           </div>
         </section>
+
+        {/* Mobile Quick Book Banner (avoids colliding with global BottomNav) */}
+        <div className="mb-10 flex items-center justify-between gap-4 rounded-3xl border border-gray-200/80 bg-white p-5 shadow-sm lg:hidden">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
+              Train with {trainer.name?.split(" ")[0] || trainer.name}
+            </p>
+            <p className="text-base font-black text-black">In-Home Fitness Demo</p>
+          </div>
+          <Link
+            href="/book-demo"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-black px-5 py-3 text-sm font-bold text-white shadow-md transition-transform active:scale-95"
+          >
+            Book Demo
+            <ArrowRight size={16} />
+          </Link>
+        </div>
 
         {/* Content & Sidebar Grid */}
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_380px]">
@@ -382,7 +390,7 @@ export default async function TrainerProfilePage({ params }) {
 
                 <div className="space-y-3.5">
                   <Link
-                    href={`/book-demo?trainer=${trainer.id}`}
+                    href="/book-demo"
                     className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-black py-4 text-center font-bold text-white shadow-xl shadow-black/15 transition-all hover:bg-gray-800 active:scale-[0.98]"
                   >
                     Request Free Demo
@@ -398,6 +406,7 @@ export default async function TrainerProfilePage({ params }) {
                         : "/contact"
                     }
                     target={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ? "_blank" : undefined}
+                    rel={process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ? "noopener noreferrer" : undefined}
                     className="flex w-full items-center justify-center gap-3 rounded-full border border-gray-300 bg-white py-3.5 font-bold text-black transition-all hover:border-black hover:bg-gray-50 active:scale-[0.98]"
                   >
                     <MessageCircle size={18} />
@@ -415,18 +424,18 @@ export default async function TrainerProfilePage({ params }) {
                 <div className="mt-8 space-y-3.5 border-t border-gray-200/80 pt-8">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Training Format</span>
-                    <span className="text-sm font-bold text-black">In-Home & Personal</span>
+                    <span className="text-sm font-bold text-black">In-Home &amp; Personal</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Trial Consultation</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Demo Session</span>
                     <span className="flex items-center gap-1.5 text-sm font-bold text-black">
                       <Zap size={14} fill="currentColor" />
-                      Free Available
+                      Available
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Average Response</span>
-                    <span className="text-sm font-bold text-black">&lt; 2 Hours</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Coordination</span>
+                    <span className="text-sm font-bold text-black">Dedicated Team</span>
                   </div>
                 </div>
               </div>
@@ -438,38 +447,13 @@ export default async function TrainerProfilePage({ params }) {
                   <h4 className="text-base font-extrabold">KP WELLORA Guarantee</h4>
                 </div>
                 <p className="text-sm text-gray-300 leading-relaxed">
-                  Vetted certified coaches, custom workout plans, and guaranteed progress tracking.
+                  Vetted certified coaches, custom workout plans, and coordinated in-home demo scheduling.
                 </p>
-                <div className="mt-6 flex items-center gap-3">
-                  <div className="flex -space-x-2">
-                    {[1, 2, 3].map((i) => (
-                      <div key={i} className="h-7 w-7 rounded-full border-2 border-black bg-gray-700" />
-                    ))}
-                  </div>
-                  <span className="text-xs font-bold text-gray-300">500+ Verified Clients</span>
-                </div>
               </div>
             </div>
           </aside>
         </div>
       </main>
-
-      {/* Mobile Fixed Sticky Bottom Action Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 p-4 shadow-2xl backdrop-blur-lg lg:hidden">
-        <div className="flex items-center gap-3">
-          <div className="flex-1">
-            <p className="text-xs font-bold uppercase text-gray-400">Train with {trainer.name.split(" ")[0]}</p>
-            <p className="text-sm font-black text-black">Free In-Home Demo</p>
-          </div>
-          <Link
-            href={`/book-demo?trainer=${trainer.id}`}
-            className="flex items-center gap-2 rounded-full bg-black px-6 py-3 text-sm font-bold text-white shadow-lg active:scale-95"
-          >
-            Book Demo
-            <ArrowRight size={16} />
-          </Link>
-        </div>
-      </div>
     </div>
   );
 }
