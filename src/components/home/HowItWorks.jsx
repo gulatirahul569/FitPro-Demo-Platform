@@ -272,10 +272,10 @@ export default function HowItWorks() {
                       className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${step.imagePosition}`}
                     />
                     <div
-                      className="pointer-events-none absolute inset-0"
+                      className="pointer-events-none absolute -inset-y-px -left-1 right-0 z-10"
                       style={{
                         background:
-                          "linear-gradient(to right, #0f172a 0%, rgba(15, 23, 42, 0.78) 28%, rgba(15, 23, 42, 0.2) 60%, rgba(15, 23, 42, 0) 100%)",
+                          "linear-gradient(to right, #0f172a 0%, #0f172a 10%, rgba(15, 23, 42, 0.8) 34%, rgba(15, 23, 42, 0.22) 66%, rgba(15, 23, 42, 0) 100%)",
                       }}
                     />
                   </div>

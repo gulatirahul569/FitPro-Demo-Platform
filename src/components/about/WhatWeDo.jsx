@@ -1,8 +1,27 @@
-import { CalendarCheck, ClipboardList, Home, PhoneCall } from "lucide-react";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+  CalendarCheck,
+  ClipboardList,
+  Home,
+  PhoneCall,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import { BRAND } from "@/lib/brand";
 import PackageImage from "@/components/packages/PackageImage";
 import { OrbitRing } from "@/components/ui/Decor";
+
+const YOUTUBE_URL = "https://www.youtube.com/watch?v=DDjHjKqrjok";
+
+function getYouTubeId(url) {
+  const match = url.match(
+    /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{6,})/
+  );
+  return match ? match[1] : null;
+}
 
 const services = [
   {
@@ -11,6 +30,8 @@ const services = [
     title: "Demo request handling",
     description:
       "Share your goals, location, and preferred time slots. Our team begins the coordination process.",
+    image: "/images/pexels-3757374.webp",
+    imagePosition: "object-[70%_25%]",
   },
   {
     number: "02",
@@ -18,6 +39,8 @@ const services = [
     title: "Availability coordination",
     description:
       "We check suitable trainer availability near your location and contact you with options.",
+    image: "/images/pexels-3184291.webp",
+    imagePosition: "object-[center_30%]",
   },
   {
     number: "03",
@@ -25,6 +48,8 @@ const services = [
     title: "Demo scheduling",
     description:
       "Once you and a suitable trainer agree on a time, the demo appointment can be confirmed.",
+    image: "/trainers-hero-branded.webp",
+    imagePosition: "object-[70%_20%]",
   },
   {
     number: "04",
@@ -32,8 +57,138 @@ const services = [
     title: "In-home demo support",
     description:
       "The assigned trainer visits your home, and our team supports you through onboarding.",
+    image: "/17.webp",
+    imagePosition: "object-[center_22%]",
   },
 ];
+
+function LaptopVideoCard() {
+  const videoId = getYouTubeId(YOUTUBE_URL);
+
+  const cardRef = useRef(null);
+  const iframeRef = useRef(null);
+  const iframeReady = useRef(false);
+  const inViewRef = useRef(false);
+
+  const [started, setStarted] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [muted, setMuted] = useState(true);
+
+  const sendCommand = (func) => {
+    if (!iframeReady.current || !iframeRef.current?.contentWindow) return;
+    iframeRef.current.contentWindow.postMessage(
+      JSON.stringify({ event: "command", func, args: [] }),
+      "*"
+    );
+  };
+
+  const toggleMute = () => {
+    const nextMuted = !muted;
+    setMuted(nextMuted);
+    sendCommand(nextMuted ? "mute" : "unMute");
+  };
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const visible = entry.intersectionRatio >= 0.45;
+        inViewRef.current = visible;
+        setInView(visible);
+        if (visible) setStarted(true);
+      },
+      { threshold: [0, 0.45, 1] }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (started) sendCommand(inView ? "playVideo" : "pauseVideo");
+  }, [inView, started]);
+
+  const src = videoId
+    ? `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=0&iv_load_policy=3&fs=0&modestbranding=1&playsinline=1&rel=0&loop=1&playlist=${videoId}&enablejsapi=1`
+    : null;
+
+  return (
+    <div ref={cardRef} className="group relative w-full">
+      {/* Ambient glow behind the laptop */}
+      <div className="pointer-events-none absolute -inset-4 rounded-[2.5rem] bg-gradient-to-br from-wellness/15 via-slate-300/20 to-slate-500/20 opacity-80 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
+
+      <div className="relative mx-auto w-full">
+        {/* ===== LAPTOP LID & DISPLAY ===== */}
+        <div className="mx-auto w-[92%] rounded-t-[1.25rem] bg-gradient-to-b from-slate-400 via-slate-700 to-slate-900 p-[3px] shadow-2xl shadow-slate-900/25 sm:rounded-t-[1.5rem]">
+          <div className="rounded-t-[1.1rem] bg-black px-2.5 pb-2.5 pt-2 sm:rounded-t-[1.35rem] sm:px-3.5 sm:pb-3 sm:pt-2.5">
+            {/* Top bezel: dots + webcam + mute control */}
+            <div className="mb-1.5 flex items-center justify-between px-1 sm:mb-2">
+              <div className="flex items-center gap-1.5">
+                <span className="h-2 w-2 rounded-full bg-rose-500/70" />
+                <span className="h-2 w-2 rounded-full bg-amber-400/70" />
+                <span className="h-2 w-2 rounded-full bg-emerald-400/70" />
+              </div>
+
+              {/* Laptop notch / webcam */}
+              <div
+                aria-hidden="true"
+                className="flex h-3.5 w-14 items-center justify-center rounded-full bg-zinc-950 ring-1 ring-white/10"
+              >
+                <span className="flex h-2 w-2 items-center justify-center rounded-full bg-slate-900 ring-1 ring-indigo-950/80">
+                  <span className="h-1 w-1 rounded-full bg-emerald-400/70" />
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={toggleMute}
+                aria-label={muted ? "Unmute video" : "Mute video"}
+                className="flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/25"
+              >
+                {muted ? <VolumeX size={12} /> : <Volume2 size={12} />}
+              </button>
+            </div>
+
+            {/* 16:9 Widescreen Video Viewport */}
+            <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-black ring-1 ring-white/10">
+              {videoId && (
+                <div
+                  className="absolute inset-0 bg-cover bg-center"
+                  style={{
+                    backgroundImage: `url(https://img.youtube.com/vi/${videoId}/hqdefault.jpg)`,
+                  }}
+                />
+              )}
+
+              {started && src && (
+                <iframe
+                  ref={iframeRef}
+                  className="absolute inset-0 h-full w-full"
+                  src={src}
+                  title="KP WELLORA demo overview video"
+                  allow="autoplay; encrypted-media; picture-in-picture"
+                  onLoad={() => {
+                    iframeReady.current = true;
+                    if (!inViewRef.current) sendCommand("pauseVideo");
+                  }}
+                />
+              )}
+
+              {/* Subtle glass highlight */}
+              <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-tr from-white/5 via-transparent to-white/10" />
+            </div>
+          </div>
+        </div>
+
+        {/* ===== HINGE & ALUMINUM DECK ===== */}
+        <div className="mx-auto h-1.5 w-[92%] bg-gradient-to-b from-slate-950 via-slate-800 to-slate-700" />
+        <div className="relative mx-auto h-3.5 w-full rounded-b-xl bg-gradient-to-b from-slate-200 via-slate-300 to-slate-400 shadow-[0_14px_30px_-8px_rgba(15,23,42,0.35)] sm:h-4">
+          <div className="mx-auto h-1.5 w-16 rounded-b-md border-t border-slate-500/30 bg-slate-400/90 sm:w-20" />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function WhatWeDo() {
   return (
@@ -64,54 +219,60 @@ export default function WhatWeDo() {
           </div>
         </Reveal>
 
-        {/* ================= MAIN GRID: IMAGE LEFT + CARDS RIGHT ================= */}
+        {/* ================= MAIN GRID: LAPTOP LEFT + 4 CARDS RIGHT ================= */}
         <div className="mt-10 grid grid-cols-1 items-center gap-8 sm:mt-12 lg:grid-cols-2 lg:gap-12">
-          {/* LEFT: IMAGE */}
+          {/* LEFT: LAPTOP VIDEO MOCKUP */}
           <Reveal>
-            <div className="relative h-64 w-full overflow-hidden rounded-3xl border border-gray-200 bg-gray-100 shadow-xl shadow-black/10 sm:h-80 lg:h-[430px]">
-              <PackageImage
-                src="/images/pexels-3757374.webp"
-                alt="Trainer coaching a client at home"
-                width={1200}
-                className="h-full w-full object-cover object-center"
-              />
-
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/10 to-transparent" />
-
-              <div className="absolute inset-x-0 bottom-0 p-6">
-                <p className="max-w-xs text-lg font-bold leading-snug text-white sm:text-xl">
-                  A coordinated path from request to demo.
-                </p>
-              </div>
-            </div>
+            <LaptopVideoCard />
           </Reveal>
 
-          {/* RIGHT: FOUR SERVICE CARDS */}
-          <div className="space-y-3">
+          {/* RIGHT: FOUR SERVICE CARDS WITH MERGED IMAGES */}
+          <div className="flex w-full flex-col gap-3.5">
             {services.map((service, index) => {
               const Icon = service.icon;
 
               return (
                 <Reveal key={service.number} delay={index * 70}>
-                  <div className="group flex items-start gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-md shadow-black/5 transition-all duration-300 hover:-translate-y-1 hover:border-gray-300 hover:shadow-lg hover:shadow-black/10 sm:p-5">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600 transition-all duration-300 group-hover:bg-gradient-to-br group-hover:from-gray-600 group-hover:to-gray-500 group-hover:text-white">
-                      <Icon size={20} />
-                    </div>
-
-                    <div>
-                      <div className="flex flex-wrap items-center gap-3">
-                        <span className="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-[11px] font-bold text-gray-500">
-                          {service.number}
-                        </span>
-
-                        <h3 className="text-base font-bold text-gray-900">
-                          {service.title}
-                        </h3>
+                  <div className="group relative flex w-full items-stretch overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/20 md:min-h-[116px]">
+                    {/* Text Content */}
+                    <div className="relative z-10 flex flex-1 items-center gap-3.5 p-4 sm:gap-4 sm:p-5">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-white backdrop-blur-sm transition-colors duration-300 group-hover:border-wellness group-hover:bg-wellness">
+                        <Icon size={19} />
                       </div>
 
-                      <p className="mt-1 text-sm leading-6 text-gray-600">
-                        {service.description}
-                      </p>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-slate-200">
+                            {service.number}
+                          </span>
+
+                          <h3 className="text-base font-bold text-white drop-shadow-sm">
+                            {service.title}
+                          </h3>
+                        </div>
+
+                        <p className="mt-1 text-xs leading-5 text-slate-200 drop-shadow-sm sm:text-sm sm:leading-6">
+                          {service.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Merged Photo Panel on Right */}
+                    <div className="relative -ml-10 w-32 shrink-0 overflow-hidden sm:-ml-16 sm:w-48 md:w-52">
+                      <PackageImage
+                        src={service.image}
+                        alt={service.title}
+                        sizes="(min-width: 768px) 208px, 128px"
+                        loading="eager"
+                        className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${service.imagePosition}`}
+                      />
+                      <div
+                        className="pointer-events-none absolute -inset-y-px -left-1 right-0 z-10"
+                        style={{
+                          background:
+                            "linear-gradient(to right, #0f172a 0%, #0f172a 10%, rgba(15, 23, 42, 0.8) 34%, rgba(15, 23, 42, 0.22) 66%, rgba(15, 23, 42, 0) 100%)",
+                        }}
+                      />
                     </div>
                   </div>
                 </Reveal>
