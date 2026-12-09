@@ -61,9 +61,10 @@ export default function Hero() {
           {/* Mobile background */}
           <div className="absolute inset-0 sm:hidden">
             <PackageImage
-              src="https://images.pexels.com/photos/33048831/pexels-photo-33048831.jpeg?auto=compress&cs=tinysrgb&w=1000"
+              src="/images/pexels-33048831.webp"
               alt="Fitness trainer working out"
               sizes="(max-width: 639px) 100vw, 1px"
+              quality={90}
               priority
               className="absolute inset-0 h-full w-full object-cover object-center"
             />
@@ -72,11 +73,12 @@ export default function Hero() {
           {/* Desktop background */}
           <div className="absolute inset-0 hidden sm:block">
             <PackageImage
-              src="/hero-banner.jpg"
-              alt="Fitness trainer working out"
+              src="/hero-30-50-branded.webp"
+              alt="Personal trainer coaching a client at home"
               sizes="(min-width: 640px) 100vw, 1px"
+              quality={90}
               priority
-              className="absolute inset-0 h-full w-full object-cover object-[center_90%]"
+              className="absolute inset-0 h-full w-full object-cover object-[center_40%]"
             />
           </div>
         </div>
@@ -101,9 +103,10 @@ export default function Hero() {
       >
         {/* priority = preloaded with the page, so the fade never waits on the network */}
         <PackageImage
-          src="/hero-banner4.jpg"
+          src="/hero-slide2-30-50-branded.webp"
           alt="Personal training session at home"
           sizes="(min-width: 640px) 100vw, 1px"
+          quality={90}
           priority
           className="absolute inset-0 h-full w-full object-cover object-center"
         />

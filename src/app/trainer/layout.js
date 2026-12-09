@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { getTrainerProfile } from "@/lib/models/trainerProfile";
+import { getTrainerOnboardingStage } from "@/lib/models/trainerProfile";
 import TrainerShell from "@/components/trainer/TrainerShell";
 
 export default async function TrainerLayout({ children }) {
@@ -8,8 +8,7 @@ export default async function TrainerLayout({ children }) {
 
   if (session?.user?.id) {
     try {
-      const profile = await getTrainerProfile(session.user.id);
-      onboardingStage = profile?.onboardingStage || null;
+      onboardingStage = await getTrainerOnboardingStage(session.user.id);
     } catch {
       onboardingStage = null;
     }

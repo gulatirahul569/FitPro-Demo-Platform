@@ -145,7 +145,7 @@ export default function RegisterPage() {
     <section className="relative grid h-dvh overflow-hidden bg-[#070d17] text-white lg:grid-cols-[60%_40%]">
       {/* Mobile background image */}
       <img
-        src="https://images.pexels.com/photos/29526371/pexels-photo-29526371.jpeg?auto=compress&cs=tinysrgb&w=1600"
+        src="/images/pexels-29526371.webp"
         alt=""
         aria-hidden="true"
         className="absolute inset-0 h-full w-full object-cover grayscale lg:hidden"
@@ -163,7 +163,7 @@ export default function RegisterPage() {
       {/* Desktop brand panel */}
       <div className="relative hidden overflow-hidden border-r border-white/10 bg-[#0b1424] lg:flex lg:flex-col lg:justify-between lg:p-12">
         <img
-          src="https://images.pexels.com/photos/38453115/pexels-photo-38453115.jpeg?auto=compress&cs=tinysrgb&w=1600"
+          src="/images/pexels-38453115.webp"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 h-full w-full object-cover grayscale"

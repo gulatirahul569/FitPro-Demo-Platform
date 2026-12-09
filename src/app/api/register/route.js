@@ -1,12 +1,36 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { createUser, getUserByEmail } from "@/lib/models/user";
+import { consumeRateLimit, getClientIp } from "@/lib/models/rateLimit";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request) {
   try {
-    const { name, email, password } = await request.json();
+    const body = await request.json();
+    const name = String(body?.name || "").trim();
+    const email = String(body?.email || "").trim().toLowerCase();
+    const password = String(body?.password || "");
 
-    // Basic validation
+    const ip = getClientIp(request);
+    const rl = await consumeRateLimit({
+      scope: "register",
+      ip,
+      email,
+      max: 8,
+      windowMs: 15 * 60 * 1000,
+    });
+
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many registration attempts. Please try again later." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rl.retryAfterSeconds || 60) },
+        }
+      );
+    }
+
     if (!name || !email || !password) {
       return NextResponse.json(
         { error: "Name, email, and password are all required." },
@@ -14,9 +38,16 @@ export async function POST(request) {
       );
     }
 
-    if (password.length < 6) {
+    if (!EMAIL_RE.test(email)) {
       return NextResponse.json(
-        { error: "Password must be at least 6 characters." },
+        { error: "Please enter a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    if (password.length < 8) {
+      return NextResponse.json(
+        { error: "Password must be at least 8 characters." },
         { status: 400 }
       );
     }

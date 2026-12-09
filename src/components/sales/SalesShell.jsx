@@ -13,6 +13,7 @@ import {
   Menu,
   Settings,
   X,
+  Loader2,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 
@@ -26,6 +27,9 @@ const navItems = [
 export default function SalesShell({ children }) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [pendingNav, setPendingNav] = useState(null);
+  const pendingHref =
+    pendingNav && pendingNav.fromPath === pathname ? pendingNav.href : null;
 
   const handleLogout = async () => {
     setSidebarOpen(false);
@@ -65,20 +69,30 @@ export default function SalesShell({ children }) {
             const Icon = item.icon;
             const isActive =
               pathname === item.href || pathname.startsWith(item.href + "/");
+            const isPending = pendingHref === item.href && !isActive;
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setSidebarOpen(false)}
+                prefetch={item.href === "/sales/settings" ? false : undefined}
+                onClick={() => {
+                  setSidebarOpen(false);
+                  if (!isActive) {
+                    setPendingNav({ href: item.href, fromPath: pathname });
+                  }
+                }}
                 className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
                   isActive
                     ? "bg-black text-white"
+                    : isPending
+                    ? "bg-gray-100 text-black"
                     : "text-gray-600 hover:bg-gray-100 hover:text-black"
                 }`}
               >
                 <Icon size={18} />
-                {item.label}
+                <span className="flex-1">{item.label}</span>
+                {isPending && <Loader2 size={14} className="animate-spin shrink-0" />}
               </Link>
             );
           })}

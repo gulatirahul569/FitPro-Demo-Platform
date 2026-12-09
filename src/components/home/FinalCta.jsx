@@ -128,7 +128,7 @@ export default function FinalCta() {
             <div className="relative h-64 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-xl shadow-slate-900/10 sm:h-80 md:h-96 lg:h-[580px]">
               {/* Mobile image */}
               <PackageImage
-                src="https://images.pexels.com/photos/34100808/pexels-photo-34100808.jpeg?auto=compress&cs=tinysrgb&w=1000"
+                src="/images/pexels-34100808.webp"
                 alt="Person exercising in a fitness gym"
                 sizes="(max-width: 639px) 100vw, 1px"
                 className="block h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105 sm:hidden"
@@ -136,7 +136,7 @@ export default function FinalCta() {
 
               {/* Desktop image */}
               <PackageImage
-                src="https://images.pexels.com/photos/36986181/pexels-photo-36986181.jpeg?auto=compress&cs=tinysrgb&w=1200"
+                src="/images/pexels-36986181.webp"
                 alt="Person exercising in a fitness gym"
                 sizes="(min-width: 640px) 50vw, 1px"
                 className="hidden h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105 sm:block"

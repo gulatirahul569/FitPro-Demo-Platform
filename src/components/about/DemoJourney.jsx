@@ -19,7 +19,7 @@ const steps = [
       "Share your goals, location or PIN code, preferred timings, and the kind of training you are interested in. Three time slots help us find an option that works for you.",
     highlight: "Takes just a few minutes",
     image:
-      "https://images.pexels.com/photos/416778/pexels-photo-416778.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "/images/pexels-416778.webp",
     alt: "Person planning fitness goals",
   },
   {
@@ -30,7 +30,7 @@ const steps = [
       "Our team reviews your request, checks suitable trainer availability near your area, and calls or emails you to understand your requirements better.",
     highlight: "No automated booking",
     image:
-      "https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "/images/pexels-3184291.webp",
     alt: "Team coordinating a request",
   },
   {
@@ -41,7 +41,7 @@ const steps = [
       "We coordinate with you and a suitable trainer to agree on a demo time. Nothing is treated as confirmed until everyone is aligned.",
     highlight: "Confirmed with you first",
     image:
-      "https://images.pexels.com/photos/280221/pexels-photo-280221.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "/images/pexels-280221.webp",
     alt: "Calendar scheduling concept",
   },
   {
@@ -52,7 +52,7 @@ const steps = [
       "Where applicable, we share the demo booking details and payment requirements. Once completed, your appointment is ready.",
     highlight: "Clear before you pay",
     image:
-      "https://images.pexels.com/photos/4498482/pexels-photo-4498482.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "/images/pexels-4498482.webp",
     alt: "Fitness consultation and planning",
   },
   {
@@ -63,7 +63,7 @@ const steps = [
       "The assigned trainer visits your home for the demo. Afterwards, our team follows up to understand your experience and help you decide what works next.",
     highlight: "Training in your space",
     image:
-      "https://images.pexels.com/photos/3823039/pexels-photo-3823039.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "/images/pexels-3823039.webp",
     alt: "Trainer conducting an in-home fitness session",
   },
 ];

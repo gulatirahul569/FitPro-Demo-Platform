@@ -92,7 +92,7 @@ export default async function GymsPage() {
 
                 <div className="relative h-[330px] overflow-hidden rounded-3xl bg-gray-200 shadow-sm sm:h-[400px] md:h-[570px]">
                   <img
-                    src="https://images.pexels.com/photos/4944427/pexels-photo-4944427.jpeg"
+                    src="/images/pexels-4944427.webp"
                     alt="Modern fitness gym with training equipment"
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />

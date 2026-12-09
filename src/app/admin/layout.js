@@ -24,6 +24,7 @@ import {
   X,
   UserSearch,
   ShieldCheck,
+  Loader2,
 } from "lucide-react";
 import { useState } from "react";
 import NotificationBell from "@/components/notifications/NotificationBell";
@@ -118,6 +119,9 @@ const navItems = allNavItems.filter((item) => !item.flag || FEATURES[item.flag])
 export default function AdminLayout({ children }) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [pendingNav, setPendingNav] = useState(null);
+  const pendingHref =
+    pendingNav && pendingNav.fromPath === pathname ? pendingNav.href : null;
 
   const handleLogout = async () => {
     setSidebarOpen(false);
@@ -177,20 +181,30 @@ export default function AdminLayout({ children }) {
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
+            const isPending = pendingHref === item.href && !isActive;
 
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setSidebarOpen(false)}
+                prefetch={item.href === "/admin/dashboard" ? undefined : false}
+                onClick={() => {
+                  setSidebarOpen(false);
+                  if (!isActive) {
+                    setPendingNav({ href: item.href, fromPath: pathname });
+                  }
+                }}
                 className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
                   isActive
                     ? "bg-[#86bb27] text-white"
+                    : isPending
+                    ? "bg-[#86bb27]/15 text-[#6a941e]"
                     : "text-gray-600 hover:bg-[#86bb27]/10 hover:text-[#86bb27]"
                 }`}
               >
                 <Icon size={18} />
-                {item.label}
+                <span className="flex-1">{item.label}</span>
+                {isPending && <Loader2 size={14} className="animate-spin shrink-0" />}
               </Link>
             );
           })}

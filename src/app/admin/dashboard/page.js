@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { auth } from "../../../auth";
 import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
@@ -34,13 +35,8 @@ export default async function AdminDashboardPage() {
     pendingListingRequests,
     totalBookings,
     revenue,
-    waitingBookings,
     refundQueue,
-    recentApplications,
-    totalReviews,
     pendingVideos,
-    recentBookings,
-    recentGyms,
   ] = await Promise.all([
     db.collection("users").countDocuments(),
     db.collection("users").countDocuments({ role: "trainer" }),
@@ -52,23 +48,11 @@ export default async function AdminDashboardPage() {
     countPendingListingRequests().catch(() => 0),
     db.collection("demoBookings").countDocuments(),
     getRevenueSummary(),
-    db.collection("demoBookings").countDocuments({
-      status: { $in: ["Waiting for Customer", "Waiting for Trainer", "Pending Payment"] },
-    }),
     db.collection("enrollments").countDocuments({ status: "Refund Review" }),
-    db
-      .collection("trainerApplications")
-      .find({})
-      .sort({ createdAt: -1 })
-      .limit(5)
-      .toArray(),
-    db.collection("reviews").countDocuments().catch(() => 0),
     db
       .collection("trainerVideos")
       .countDocuments({ status: "pending" })
       .catch(() => 0),
-    db.collection("demoBookings").find({}).sort({ createdAt: -1 }).limit(3).toArray(),
-    db.collection("gyms").find({}).sort({ createdAt: -1 }).limit(3).toArray(),
   ]);
 
   const stats = [
@@ -137,31 +121,6 @@ export default async function AdminDashboardPage() {
     },
   ];
 
-  const activity = recentApplications.map((app) => ({
-    type: "application",
-    text: `${app.name} applied to become a trainer`,
-    time: app.createdAt,
-    status: app.status,
-  }));
-
-  const bookingsList = recentBookings.map((b) => ({
-    _id: b._id.toString(),
-    userName: b.customerName || "Customer",
-    trainerName: b.trainerName || "Trainer",
-    type: b.kind || "demo",
-    status: b.status,
-    date: b.date,
-    time: b.time,
-    createdAt: b.createdAt,
-  }));
-
-  const gymsList = recentGyms.map((g) => ({
-    _id: g._id.toString(),
-    name: g.name,
-    location: g.location,
-    createdAt: g.createdAt,
-  }));
-
   return (
     <div>
       <h1 className="text-2xl font-bold text-black mb-1">
@@ -198,6 +157,95 @@ export default async function AdminDashboardPage() {
         })}
       </div>
 
+      <Suspense
+        fallback={
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="h-60 animate-pulse rounded-2xl border border-gray-200 bg-white" />
+              <div className="h-60 animate-pulse rounded-2xl border border-gray-200 bg-white" />
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="h-52 animate-pulse rounded-2xl border border-gray-200 bg-white" />
+              <div className="h-52 animate-pulse rounded-2xl border border-gray-200 bg-white" />
+            </div>
+          </div>
+        }
+      >
+        <AdminActivityPanels
+          totalUsers={totalUsers}
+          totalTrainers={totalTrainers}
+          totalGyms={totalGyms}
+          pendingVideos={pendingVideos}
+        />
+      </Suspense>
+    </div>
+  );
+}
+
+async function AdminActivityPanels({
+  totalUsers,
+  totalTrainers,
+  totalGyms,
+  pendingVideos,
+}) {
+  const db = await getDb();
+
+  const [waitingBookings, recentApplications, totalReviews, recentBookings, recentGyms] =
+    await Promise.all([
+      db.collection("demoBookings").countDocuments({
+        status: { $in: ["Waiting for Customer", "Waiting for Trainer", "Pending Payment"] },
+      }),
+      db
+        .collection("trainerApplications")
+        .find({})
+        .project({ name: 1, status: 1, createdAt: 1 })
+        .sort({ createdAt: -1 })
+        .limit(5)
+        .toArray(),
+      db.collection("reviews").countDocuments().catch(() => 0),
+      db
+        .collection("demoBookings")
+        .find({})
+        .project({ customerName: 1, trainerName: 1, kind: 1, status: 1, date: 1, time: 1, createdAt: 1 })
+        .sort({ createdAt: -1 })
+        .limit(3)
+        .toArray(),
+      db
+        .collection("gyms")
+        .find({})
+        .project({ name: 1, location: 1, createdAt: 1 })
+        .sort({ createdAt: -1 })
+        .limit(3)
+        .toArray(),
+    ]);
+
+  const activity = recentApplications.map((app) => ({
+    type: "application",
+    text: `${app.name} applied to become a trainer`,
+    time: app.createdAt,
+    status: app.status,
+  }));
+
+  const bookingsList = recentBookings.map((b) => ({
+    _id: b._id.toString(),
+    userName: b.customerName || "Customer",
+    trainerName: b.trainerName || "Trainer",
+    type: b.kind || "demo",
+    status: b.status,
+    date: b.date,
+    time: b.time,
+    createdAt: b.createdAt,
+  }));
+
+  const gymsList = recentGyms.map((g) => ({
+    _id: g._id.toString(),
+    name: g.name,
+    location: g.location,
+    createdAt: g.createdAt,
+  }));
+
+  return (
+    <>
       {/* Row 1: Recent Applications + Platform Health */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
         <div className="bg-white rounded-2xl border border-gray-200 p-6">
@@ -401,6 +449,6 @@ export default async function AdminDashboardPage() {
           )}
         </div>
       </div>
-    </div>
+    </>
   );
 }

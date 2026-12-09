@@ -114,7 +114,7 @@ function VideosContent() {
 
               <div className="relative h-[330px] overflow-hidden rounded-3xl bg-gray-200 sm:h-[400px] md:h-[570px]">
                 <PackageImage
-                  src="https://images.pexels.com/photos/4057533/pexels-photo-4057533.jpeg?auto=compress&cs=tinysrgb&w=1200"
+                  src="/images/pexels-4057533.webp"
                   alt="Person exercising during a fitness workout"
                   variant="half"
                   priority

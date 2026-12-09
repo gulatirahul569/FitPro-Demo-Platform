@@ -2,7 +2,7 @@ export const trainers = [
   {
     id: 1,
     name: "Rahul Sharma",
-    photo: "https://images.pexels.com/photos/1547248/pexels-photo-1547248.jpeg?auto=compress&cs=tinysrgb&w=800",
+    photo: "/images/pexels-1547248.webp",
     rating: 4.9,
     category: "muscle-building",
     specialization: "Strength Training",
@@ -17,7 +17,7 @@ export const trainers = [
   {
     id: 2,
     name: "Aman Singh",
-    photo: "https://images.pexels.com/photos/17210041/pexels-photo-17210041.jpeg?auto=compress&cs=tinysrgb&w=800",
+    photo: "/images/pexels-17210041.webp",
     rating: 4.8,
     category: "weight-loss",
     specialization: "Weight Loss",
@@ -32,7 +32,7 @@ export const trainers = [
   {
     id: 3,
     name: "Neha Sharma",
-    photo: "https://images.pexels.com/photos/4148933/pexels-photo-4148933.jpeg?auto=compress&cs=tinysrgb&w=800",
+    photo: "/images/pexels-4148933.webp",
     rating: 5.0,
     category: "yoga-mobility",
     specialization: "Yoga",
@@ -47,7 +47,7 @@ export const trainers = [
   {
     id: 4,
     name: "Vikram Rathore",
-    photo: "https://images.pexels.com/photos/1552106/pexels-photo-1552106.jpeg?auto=compress&cs=tinysrgb&w=800",
+    photo: "/images/pexels-1552106.webp",
     rating: 4.7,
     category: "fitness-cardio",
     specialization: "Cardio & Conditioning",
@@ -62,7 +62,7 @@ export const trainers = [
   {
     id: 5,
     name: "Simran Kaur",
-    photo: "https://images.pexels.com/photos/3768916/pexels-photo-3768916.jpeg?auto=compress&cs=tinysrgb&w=800",
+    photo: "/images/pexels-3768916.webp",
     rating: 4.9,
     category: "muscle-building",
     specialization: "Bodybuilding",
@@ -77,7 +77,7 @@ export const trainers = [
   {
     id: 6,
     name: "Karan Mehta",
-    photo: "https://images.pexels.com/photos/1547247/pexels-photo-1547247.jpeg?auto=compress&cs=tinysrgb&w=800",
+    photo: "/images/pexels-1547247.webp",
     rating: 4.6,
     category: "weight-loss",
     specialization: "Fat Loss Coach",

@@ -11,7 +11,7 @@ const promises = [
     description:
       "Once you submit a demo request, our team reviews the details and contacts you to discuss suitable options.",
     image:
-      "https://images.pexels.com/photos/3184291/pexels-photo-3184291.jpeg",
+      "/images/pexels-3184291.webp",
     alt: "Team reviewing and responding to a request",
   },
   {
@@ -20,7 +20,7 @@ const promises = [
     description:
       "We consider your location or PIN code while checking whether a suitable trainer may be available for your demo.",
     image:
-      "https://images.pexels.com/photos/1105766/pexels-photo-1105766.jpeg",
+      "/images/pexels-1105766.webp",
     alt: "Location mapping concept",
   },
   {
@@ -29,7 +29,7 @@ const promises = [
     description:
       "A demo time is confirmed only after it works for you and a suitable trainer. Submitting a request does not confirm a booking.",
     image:
-      "https://images.pexels.com/photos/280221/pexels-photo-280221.jpeg",
+      "/images/pexels-280221.webp",
     alt: "Calendar scheduling concept",
   },
   {
@@ -38,7 +38,7 @@ const promises = [
     description:
       "After the demo, our team follows up to help you understand the available package options and decide what suits you.",
     image:
-      "https://images.pexels.com/photos/4498482/pexels-photo-4498482.jpeg",
+      "/images/pexels-4498482.webp",
     alt: "Fitness consultation and planning",
   },
 ];

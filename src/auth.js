@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 
 import { authConfig } from "../auth.config";
 import { getUserByEmail, createUser } from "@/lib/models/user";
+import { consumeRateLimit, getClientIp } from "@/lib/models/rateLimit";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
@@ -28,13 +29,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         password: {},
       },
 
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         if (!credentials?.email || !credentials?.password) {
           return null;
         }
 
         const email = String(credentials.email).trim().toLowerCase();
         const password = String(credentials.password);
+
+        const ip = getClientIp(request);
+        const rl = await consumeRateLimit({
+          scope: "login",
+          ip,
+          email,
+          max: 15,
+          windowMs: 15 * 60 * 1000,
+        });
+        if (!rl.allowed) {
+          return null;
+        }
 
         const user = await getUserByEmail(email);
 
