@@ -1,10 +1,15 @@
 import { auth } from "@/auth";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { FEATURES } from "@/lib/features";
 import { getGymByOwnerId, getPendingTrainersForGym, getApprovedTrainersForGym } from "@/lib/models/gym";
 import { Building2 } from "lucide-react";
 import TrainerRequestsList from "./TrainerRequestsList";
 
 export default async function GymOwnerTrainersPage() {
+  if (!FEATURES.gyms) {
+    notFound();
+  }
+
   const session = await auth();
 
   if (!session?.user || (session.user.role !== "gym-owner" && session.user.role !== "admin")) {

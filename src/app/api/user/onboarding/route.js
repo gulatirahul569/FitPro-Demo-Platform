@@ -109,7 +109,12 @@ export async function POST(request) {
       filledBy: "customer",
     });
 
-    return NextResponse.json({ ok: true, customer: result.customer });
+    return NextResponse.json({
+      ok: true,
+      matchStatus: result.matchStatus,
+      isPossibleMatch: result.isPossibleMatch,
+      customer: serializeCustomerForRole(result.customer, "user"),
+    });
   } catch (error) {
     if (error instanceof AadhaarVerificationError || error?.code === "INVALID_UPLOAD") {
       return NextResponse.json({ error: error.message }, { status: 400 });

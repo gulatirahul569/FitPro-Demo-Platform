@@ -27,11 +27,10 @@ const BANNER_IMAGE =
 const PROMO_IMAGE =
   "/images/pexels-36510739.webp";
 
-const EMAIL = "support@kpwellora.com";
+const EMAIL = BRAND.supportEmail;
 const COMPANY = "KP WELLORA Fitness Pvt. Ltd.";
 const ADDRESS = {
-  street: "example",
-  city: "panchkula",
+  city: "Panchkula",
   region: "Haryana",
   country: "India",
 };
@@ -89,7 +88,6 @@ const jsonLd = {
     email: EMAIL,
     address: {
       "@type": "PostalAddress",
-      streetAddress: ADDRESS.street,
       addressLocality: ADDRESS.city,
       addressRegion: ADDRESS.region,
       addressCountry: "IN",
@@ -182,7 +180,7 @@ export default function ContactPage() {
           >
             <Link
               href="/"
-              className="text-wellnessLight transition-colors hover:text-white"
+              className="text-wellness-light transition-colors hover:text-white"
             >
               Home
             </Link>
@@ -228,9 +226,9 @@ export default function ContactPage() {
                         <address className="pt-0.5 text-sm not-italic leading-6 text-ink-muted">
                           {COMPANY}
                           <br />
-                          {ADDRESS.street}, {ADDRESS.city}
+                          {ADDRESS.city}, {ADDRESS.region}
                           <br />
-                          {ADDRESS.region}, {ADDRESS.country}
+                          {ADDRESS.country}
                         </address>
                       </div>
 
@@ -302,7 +300,7 @@ export default function ContactPage() {
                   backgroundSize: "16px 16px",
                 }}
               >
-                <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-wellnessLight">
+                <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-wellness-light">
                   Email us
                 </p>
 
@@ -315,7 +313,7 @@ export default function ContactPage() {
                   at the address you send from.
                 </p>
 
-                <p className="mt-5 break-all text-sm font-semibold text-wellnessLight">
+                <p className="mt-5 break-all text-sm font-semibold text-wellness-light">
                   {EMAIL}
                 </p>
 
@@ -340,7 +338,7 @@ export default function ContactPage() {
                         href={mailto(topic.email, topic.subject)}
                         className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 transition-all duration-300 hover:border-wellness hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-wellness"
                       >
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-wellnessLight transition-colors duration-300 group-hover:bg-wellness group-hover:text-white">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-wellness-light transition-colors duration-300 group-hover:bg-wellness group-hover:text-white">
                           <Mail size={17} />
                         </span>
 
@@ -383,7 +381,7 @@ export default function ContactPage() {
                 <div className="absolute inset-x-0 bottom-0 p-6">
                   <p className="text-xl font-black uppercase leading-tight">
                     Want to try a
-                    <span className="block text-wellnessLight">
+                    <span className="block text-wellness-light">
                       session first?
                     </span>
                   </p>
@@ -401,7 +399,7 @@ export default function ContactPage() {
               {/* Columns */}
               <div className="grid grid-cols-1 gap-8 p-7 sm:grid-cols-2 md:p-10 xl:grid-cols-3">
                 <div>
-                  <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-wellnessLight">
+                  <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-wellness-light">
                     Get in touch
                   </p>
 
@@ -409,18 +407,17 @@ export default function ContactPage() {
                     <li className="flex items-start gap-2.5">
                       <MapPin
                         size={16}
-                        className="mt-0.5 shrink-0 text-wellnessLight"
+                        className="mt-0.5 shrink-0 text-wellness-light"
                       />
                       <span>
-                        {ADDRESS.street}, {ADDRESS.city}, {ADDRESS.region},{" "}
-                        {ADDRESS.country}
+                        {ADDRESS.city}, {ADDRESS.region}, {ADDRESS.country}
                       </span>
                     </li>
 
                     <li className="flex items-start gap-2.5">
                       <Mail
                         size={16}
-                        className="mt-0.5 shrink-0 text-wellnessLight"
+                        className="mt-0.5 shrink-0 text-wellness-light"
                       />
                       <a
                         href={`mailto:${EMAIL}`}
@@ -439,7 +436,7 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-wellnessLight">
+                  <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-wellness-light">
                     Information
                   </p>
 
@@ -452,7 +449,7 @@ export default function ContactPage() {
                         >
                           <ArrowRight
                             size={13}
-                            className="text-wellnessLight"
+                            className="text-wellness-light"
                           />
                           {item.label}
                         </Link>
@@ -462,7 +459,7 @@ export default function ContactPage() {
                 </div>
 
                 <div className="sm:col-span-2 xl:col-span-1">
-                  <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-wellnessLight">
+                  <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-wellness-light">
                     Response time
                   </p>
 

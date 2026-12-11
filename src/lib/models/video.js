@@ -54,18 +54,23 @@ export async function createVideo(data) {
   return db.collection("trainerVideos").findOne({ _id: result.insertedId });
 }
 
-export async function setAsDemo(videoId, trainerId) {
+export async function setAsDemo(videoId, trainerId, { isAdmin = false } = {}) {
   if (!ObjectId.isValid(videoId)) return null;
   const db = await getDb();
 
-  // Unset current demo, then set the new one — scoped to this trainer only
+  const existing = await db.collection("trainerVideos").findOne(
+    isAdmin ? { _id: new ObjectId(videoId) } : { _id: new ObjectId(videoId), trainerId }
+  );
+  if (!existing) return null;
+
+  // Unset current demo, then set the new one — scoped to the video owner
   await db.collection("trainerVideos").updateMany(
-    { trainerId, isDemo: true },
+    { trainerId: existing.trainerId, isDemo: true },
     { $set: { isDemo: false } }
   );
 
   const result = await db.collection("trainerVideos").findOneAndUpdate(
-    { _id: new ObjectId(videoId), trainerId },
+    { _id: new ObjectId(videoId), trainerId: existing.trainerId },
     { $set: { isDemo: true, updatedAt: new Date() } },
     { returnDocument: "after" }
   );
@@ -73,13 +78,13 @@ export async function setAsDemo(videoId, trainerId) {
   return result;
 }
 
-export async function deleteVideo(id, trainerId) {
+export async function deleteVideo(id, trainerId, { isAdmin = false } = {}) {
   if (!ObjectId.isValid(id)) return false;
   const db = await getDb();
-  const result = await db.collection("trainerVideos").deleteOne({
-    _id: new ObjectId(id),
-    trainerId, // ownership check
-  });
+  const filter = isAdmin
+    ? { _id: new ObjectId(id) }
+    : { _id: new ObjectId(id), trainerId };
+  const result = await db.collection("trainerVideos").deleteOne(filter);
   return result.deletedCount > 0;
 }
 
@@ -168,7 +173,7 @@ export async function getVideosGroupedByTrainer() {
     const profile = profileMap.get(g.trainerId);
     return {
       ...g,
-      photo: profile?.photo || "",
+      photo: profile?.profileImage || profile?.photo || "",
       specialization: profile?.specialization || "",
       location: profile?.location || "",
     };

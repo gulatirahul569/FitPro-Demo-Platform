@@ -41,31 +41,42 @@ export default function ScheduleClient() {
   });
 
   useEffect(() => {
-    fetchSchedule();
-  }, []);
+    let active = true;
 
-  async function fetchSchedule() {
-    try {
-      const response = await fetch("/api/trainer/schedule");
-      const data = await response.json();
+    async function loadSchedule() {
+      try {
+        const response = await fetch("/api/trainer/schedule");
+        const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to load schedule.");
+        if (!response.ok) {
+          throw new Error(data.error || "Failed to load schedule.");
+        }
+
+        if (active) {
+          setSchedule({
+            ...DEFAULT_SCHEDULE,
+            ...data.schedule,
+          });
+        }
+      } catch (error) {
+        if (active) {
+          setMessage({
+            type: "error",
+            text: error.message,
+          });
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
       }
-
-      setSchedule({
-        ...DEFAULT_SCHEDULE,
-        ...data.schedule,
-      });
-    } catch (error) {
-      setMessage({
-        type: "error",
-        text: error.message,
-      });
-    } finally {
-      setLoading(false);
     }
-  }
+
+    loadSchedule();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function updateDay(day, field, value) {
     setSchedule((previous) => ({

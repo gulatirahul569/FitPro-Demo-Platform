@@ -50,9 +50,12 @@ function formatCategory(cat) {
 function VideosContent() {
   const searchParams = useSearchParams();
   const urlCategory = searchParams.get("category") || "";
+  const urlTrainer = (searchParams.get("trainer") || "").trim();
   const [prevUrlCategory, setPrevUrlCategory] = useState(urlCategory);
+  const [prevUrlTrainer, setPrevUrlTrainer] = useState(urlTrainer);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(urlCategory);
+  const [trainerFilter, setTrainerFilter] = useState(urlTrainer);
   const [sortBy, setSortBy] = useState("featured");
   const [dbVideos, setDbVideos] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -62,6 +65,10 @@ function VideosContent() {
   if (urlCategory !== prevUrlCategory) {
     setPrevUrlCategory(urlCategory);
     setCategory(urlCategory);
+  }
+  if (urlTrainer !== prevUrlTrainer) {
+    setPrevUrlTrainer(urlTrainer);
+    setTrainerFilter(urlTrainer);
   }
 
   const deferredQuery = useDeferredValue(query);
@@ -116,6 +123,7 @@ function VideosContent() {
 
   const filteredVideos = useMemo(() => {
     const normalizedQuery = deferredQuery.trim().toLowerCase();
+    const normalizedTrainer = trainerFilter.trim().toLowerCase();
 
     const matched = allVideos.filter((video) => {
       const matchesSearch =
@@ -128,7 +136,12 @@ function VideosContent() {
         ? video.category?.toLowerCase() === category.toLowerCase()
         : true;
 
-      return matchesSearch && matchesCategory;
+      const matchesTrainer = normalizedTrainer
+        ? String(video.trainerId || "").toLowerCase() === normalizedTrainer ||
+          video.trainer?.toLowerCase().includes(normalizedTrainer)
+        : true;
+
+      return matchesSearch && matchesCategory && matchesTrainer;
     });
 
     if (sortBy === "rating") {
@@ -140,16 +153,29 @@ function VideosContent() {
       );
     }
     return matched;
-  }, [allVideos, deferredQuery, category, sortBy]);
+  }, [allVideos, deferredQuery, category, trainerFilter, sortBy]);
 
   const activeCategoryLabel =
     categories.find((item) => item.value === category)?.label || "All Videos";
 
-  const hasFilters = Boolean(query || category || sortBy !== "featured");
+  const activeTrainerLabel = useMemo(() => {
+    if (!trainerFilter) return "";
+    const match = allVideos.find(
+      (v) =>
+        String(v.trainerId || "").toLowerCase() === trainerFilter.toLowerCase() ||
+        v.trainer?.toLowerCase() === trainerFilter.toLowerCase()
+    );
+    return match?.trainer || trainerFilter;
+  }, [allVideos, trainerFilter]);
+
+  const hasFilters = Boolean(
+    query || category || trainerFilter || sortBy !== "featured"
+  );
 
   const clearFilters = () => {
     setQuery("");
     setCategory("");
+    setTrainerFilter("");
     setSortBy("featured");
   };
 
@@ -183,7 +209,7 @@ function VideosContent() {
         />
 
         <div className="absolute inset-0 -z-10 bg-wellness/5" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/60 to-black/35 sm:bg-gradient-to-r sm:from-black/75 sm:via-black/45 sm:to-black/15" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/65 to-black/40 sm:bg-gradient-to-r sm:from-black/75 sm:via-black/45 sm:to-black/15" />
 
         <DriftBlobs className="opacity-25" />
         <OrbitRing className="-right-24 top-12 opacity-20 sm:right-0 md:top-16" />
@@ -263,7 +289,7 @@ function VideosContent() {
                   className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/35"
                 />
                 <input
-                  type="search"
+                  type="text"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search by title, trainer, or workout type..."
@@ -293,7 +319,7 @@ function VideosContent() {
                     value={category}
                     onChange={(event) => setCategory(event.target.value)}
                     aria-label="Filter videos by category"
-                    className="w-full cursor-pointer appearance-none rounded-full border border-border bg-surface-muted py-3.5 pl-11 pr-10 text-sm font-medium text-ink outline-none transition-colors duration-300 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl"
+                    className="w-full cursor-pointer rounded-full border border-border bg-surface-muted py-3.5 pl-11 pr-4 text-sm font-medium text-ink outline-none transition-colors duration-300 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl"
                   >
                     {categories.map((item) => (
                       <option key={item.value} value={item.value}>
@@ -301,9 +327,6 @@ function VideosContent() {
                       </option>
                     ))}
                   </select>
-                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-ink/40">
-                    ▼
-                  </span>
                 </div>
 
                 {/* Sort select */}
@@ -312,15 +335,12 @@ function VideosContent() {
                     value={sortBy}
                     onChange={(event) => setSortBy(event.target.value)}
                     aria-label="Sort videos"
-                    className="w-full cursor-pointer appearance-none rounded-full border border-border bg-surface-muted py-3.5 pl-4 pr-10 text-sm font-medium text-ink outline-none transition-colors duration-300 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl"
+                    className="w-full cursor-pointer rounded-full border border-border bg-surface-muted py-3.5 pl-4 pr-4 text-sm font-medium text-ink outline-none transition-colors duration-300 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl"
                   >
                     <option value="featured">Sort: Featured</option>
                     <option value="rating">Highest Rated</option>
                     <option value="title">Title (A–Z)</option>
                   </select>
-                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-ink/40">
-                    ▼
-                  </span>
                 </div>
               </div>
             </div>
@@ -366,6 +386,16 @@ function VideosContent() {
                   className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink/80 transition-colors hover:bg-black hover:text-white"
                 >
                   {activeCategoryLabel}
+                  <X size={13} />
+                </button>
+              )}
+              {trainerFilter && (
+                <button
+                  type="button"
+                  onClick={() => setTrainerFilter("")}
+                  className="flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink/80 transition-colors hover:bg-black hover:text-white"
+                >
+                  Trainer: {activeTrainerLabel}
                   <X size={13} />
                 </button>
               )}

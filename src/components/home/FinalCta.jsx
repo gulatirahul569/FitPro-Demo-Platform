@@ -6,10 +6,7 @@ import PackageImage from "@/components/packages/PackageImage";
 export default function FinalCta() {
   return (
     // overflow-hidden stops the rotating shapes from causing horizontal scroll
-    <section className="overflow-hidden bg-[#e6e8f2] px-6 py-12 pt-0 sm:px-6 sm:py-16 md:px-8 md:py-4 md:pb-10
-    .
-    
-     lg:px-6">
+    <section className="overflow-hidden bg-[#e6e8f2] px-6 py-12 pt-0 sm:px-6 sm:py-16 md:px-8 md:py-4 md:pb-10 lg:px-6">
       <div className="mx-auto grid max-w-full grid-cols-1 items-center gap-8 sm:gap-10 md:grid-cols-2 md:gap-12 lg:gap-16 lg:px-6">
         {/* ================= CONTENT / LEFT ================= */}
         <Reveal>

@@ -282,7 +282,7 @@ export default function BecomeTrainerPage() {
                       2. Shortlist & interview
                     </p>
                     <p className="mt-1 text-sm leading-6 text-ink-muted">
-                      Our team reviews your profile and schedules an interview if you're a fit.
+                      Our team reviews your profile and schedules an interview if you&apos;re a fit.
                     </p>
                   </div>
                 </div>

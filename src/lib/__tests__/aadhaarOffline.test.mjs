@@ -110,7 +110,7 @@ test("verifyAndExtractAadhaarOffline rejects wrong share code, tampered XML, exp
   const tamperedXml = signedXml.replace('name="Rahul Gupta"', 'name="Other Person"');
   const tamperedZip = await zipXml(tamperedXml, "1234");
   await assert.rejects(
-    () => verifyAndExtractAadhaarOffline({ zipBuffer: tamperedZip, shareCode: "1234", formName: "Other Person", formDob: "1990-02-09", certPem: publicPem, now }),
+    () => verifyAndExtractAadhaarOffline({ zipBuffer: tamperedZip, shareCode: "1234", formName: "Other Person", formDob: "1990-02-09", checkSignature: true, certPem: publicPem, now }),
     (e) => e instanceof AadhaarVerificationError && e.code === "SIGNATURE_INVALID"
   );
 

@@ -67,6 +67,7 @@ export default function CreateDemoBooking({ lead }) {
         return;
       }
 
+      setBusy(false);
       setOpen(false);
       if (data.warning) window.alert(data.warning);
       router.refresh();

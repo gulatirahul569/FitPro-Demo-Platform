@@ -59,8 +59,8 @@ export default function UserLayout({ children }) {
         }`}
       >
         <div className="h-20 flex items-center justify-between px-6 border-b border-gray-100">
-          <Link href="/" className="text-xl font-extrabold text-black">
-            FIT<span className="text-gray-400">PRO</span>
+          <Link href="/" className="text-xl font-extrabold text-[#86bb27]">
+            KP <span className="text-black">WELLORA</span>
           </Link>
           <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-gray-500">
             <X size={22} />
@@ -70,7 +70,8 @@ export default function UserLayout({ children }) {
         <nav className="flex-1 overflow-y-auto px-4 py-6 flex flex-col gap-1">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive =
+              pathname === item.href || pathname?.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}

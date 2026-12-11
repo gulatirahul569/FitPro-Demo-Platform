@@ -16,11 +16,18 @@ export async function POST(request) {
   }
 
   try {
-    const { bookingId, rating, comment } = await request.json();
-
-    if (!bookingId || !rating || rating < 1 || rating > 5) {
-      return NextResponse.json({ error: "A valid booking and rating (1-5) are required." }, { status: 400 });
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
     }
+    const { bookingId, rating, comment } = body || {};
+
+    if (!bookingId || !Number.isInteger(rating) || rating < 1 || rating > 5) {
+      return NextResponse.json({ error: "A valid booking and integer rating (1-5) are required." }, { status: 400 });
+    }
+    const safeComment = String(comment || "").trim().slice(0, 1000);
 
     // Confirm this booking actually belongs to the logged-in user AND is completed
     const userBookings = await getBookingsByUser(session.user.id);
@@ -48,7 +55,7 @@ export async function POST(request) {
       userName: session.user.name,
       trainerId: booking.trainerId,
       rating,
-      comment: comment || "",
+      comment: safeComment,
     });
 
     return NextResponse.json({ review }, { status: 201 });

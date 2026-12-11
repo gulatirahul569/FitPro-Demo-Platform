@@ -137,13 +137,14 @@ export default function WhyChooseUs() {
                 src={WHY_DESKTOP}
                 alt="Personal trainer coaching a client during a workout"
                 sizes="(min-width: 640px) 50vw, 1px"
+                loading="eager"
                 className="hidden h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105 sm:block"
               />
 
               {/* Dark fade so the white text stays readable */}
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/10 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/20 to-transparent" />
 
-              <div className="absolute bottom-0 left-0 right-0 p-4 text-white sm:p-5 md:p-6 lg:p-8">
+              <div className="absolute bottom-0 left-0 right-0 p-4 pb-24 text-white sm:p-5 sm:pb-24 md:p-6 md:pb-24 lg:p-8 lg:pb-24">
                 <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-white/80 sm:text-xs">
                   Training that fits your life
                 </p>

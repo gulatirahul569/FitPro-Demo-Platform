@@ -1,14 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Building2, MapPin, Phone, Edit2, ExternalLink } from "lucide-react";
 import GymProfileEditor from "./GymProfileEditor";
 
 export default function GymProfileSection({ gym }) {
+  const router = useRouter();
   const [editing, setEditing] = useState(false);
 
   const handleSaved = () => {
     setEditing(false);
+    router.refresh();
   };
 
   const handleCancel = () => {

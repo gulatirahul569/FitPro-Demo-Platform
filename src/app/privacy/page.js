@@ -9,8 +9,7 @@ export const metadata = {
   alternates: { canonical: "/privacy" },
 };
 
-// TODO: replace with your real contact details before launch.
-const CONTACT_EMAIL = "support@kpwellora.example";
+const CONTACT_EMAIL = BRAND.supportEmail;
 const LAST_UPDATED = "October 16, 2026";
 
 // Each block is either a paragraph (string) or { list: [...] }.
@@ -161,7 +160,7 @@ function Block({ block }) {
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-screen bg-[#070d17] pt-8 text-white lg:pt-24">
+    <main className="min-h-screen bg-[#070d17] pt-8 text-white md:pt-28">
       <div className="mx-auto max-w-5xl px-6 pb-20 md:px-12">
         <Reveal>
           <h1 className="text-3xl font-black text-white sm:text-4xl">

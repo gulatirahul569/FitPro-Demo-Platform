@@ -2,8 +2,10 @@ import { getDb } from "@/lib/db";
 import { FEATURES } from "@/lib/features";
 import { maskAadhaarLast4 } from "@/lib/customerId";
 import { verifyAndExtractAadhaarOffline } from "@/lib/aadhaarOffline";
+import { validatePrivateUpload } from "@/lib/fileValidation";
 import { uploadPrivateFile } from "@/lib/privateStorage";
 import { writeAuditLog } from "@/lib/models/auditLog";
+import { getComplianceSettings } from "@/lib/models/setting";
 import { StageRuleError } from "@/lib/trainerStageRules";
 import {
   checkTrainerSelectable,
@@ -179,10 +181,10 @@ export async function getTrainerActiveWorkSummary(userId) {
   const [upcomingCount, activePackagesCount] = await Promise.all([
     db.collection("demoBookings").countDocuments({
       trainerId: uid,
-      status: { $in: ["Pending", "Confirmed", "Reschedule Requested"] },
+      status: { $in: ["Waiting for Trainer", "Waiting for Customer", "Confirmed", "Rescheduled"] },
     }),
     db.collection("enrollments").countDocuments({
-      activeTrainerId: uid,
+      trainerId: uid,
       status: "Active",
     }),
   ]);
@@ -487,7 +489,24 @@ export async function saveTrainerAadhaarVerification(
     throw new TrainerProfileRuleError("INVALID_INPUT", "Please enter your date of birth matching Aadhaar.");
   }
 
-  // Validate upload format & size before decryption
+  // Validate upload format & verify Aadhaar ZIP/XML BEFORE uploading blobs so invalid attempts do not leave orphan files
+  const zipCheck = validatePrivateUpload({
+    filename: filename || "aadhaar.zip",
+    contentType: contentType || "application/zip",
+    buffer: zipBuffer,
+    category: "aadhaar",
+  });
+  if (!zipCheck.ok) {
+    throw new TrainerProfileRuleError("INVALID_UPLOAD", zipCheck.error);
+  }
+
+  const extracted = await verifyAndExtractAadhaarOffline({
+    zipBuffer,
+    shareCode,
+    formName: nameToCompare,
+    formDob: dobToCompare,
+  });
+
   const uploadOpts = blobPut ? { blobPut } : undefined;
   const uploadedZip = await uploadPrivateFile(
     {
@@ -504,13 +523,6 @@ export async function saveTrainerAadhaarVerification(
     },
     uploadOpts
   );
-
-  const extracted = await verifyAndExtractAadhaarOffline({
-    zipBuffer,
-    shareCode,
-    formName: nameToCompare,
-    formDob: dobToCompare,
-  });
 
   let aadhaarPhotoFileId = profile?.verification?.aadhaarPhotoFileId || null;
   if (extracted.photoBuffer) {
@@ -1103,7 +1115,10 @@ export async function removeTrainerStrike(userId, strikeId, { note, actor }) {
 export async function runTrainerComplianceCron({ now = new Date() } = {}) {
   const db = await getDb();
   const col = db.collection("trainerProfiles");
-  const profiles = await col.find({ onboardingStage: { $exists: true } }).toArray();
+  const [profiles, complianceSettings] = await Promise.all([
+    col.find({ onboardingStage: { $exists: true } }).toArray(),
+    getComplianceSettings().catch(() => ({ expiryIsStrike: false })),
+  ]);
 
   const stats = {
     scanned: profiles.length,
@@ -1114,7 +1129,9 @@ export async function runTrainerComplianceCron({ now = new Date() } = {}) {
   };
 
   for (const profile of profiles) {
-    const evaluation = evaluateTrainerCompliance(profile, now, { expiryIsStrike: false });
+    const evaluation = evaluateTrainerCompliance(profile, now, {
+      expiryIsStrike: Boolean(complianceSettings?.expiryIsStrike),
+    });
 
     const hasUpdates =
       evaluation.newReminders.length > 0 ||

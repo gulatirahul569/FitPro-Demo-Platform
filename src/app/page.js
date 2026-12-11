@@ -12,6 +12,8 @@ import { FEATURES } from "@/lib/features";
 import PackagesPreview from "@/components/home/PackagesPreview";
 import DemoJourney from "@/components/about/DemoJourney";
 
+export const dynamic = "force-dynamic";
+
 export default function Home() {
   return (
     <main className="min-h-screen bg-white text-slate-900">

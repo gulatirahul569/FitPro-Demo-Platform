@@ -15,13 +15,21 @@ export async function PATCH(request, { params }) {
   }
 
   const { id } = await params;
-  const { status } = await request.json();
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
+  const { status } = body || {};
 
   if (!["confirmed", "completed", "cancelled"].includes(status)) {
     return NextResponse.json({ error: "Invalid status." }, { status: 400 });
   }
 
-  const updated = await updateBookingStatus(id, session.user.id, status);
+  const updated = await updateBookingStatus(id, session.user.id, status, {
+    isAdmin: session.user.role === "admin",
+  });
 
   if (!updated) {
     return NextResponse.json(

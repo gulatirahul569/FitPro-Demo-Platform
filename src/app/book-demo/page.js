@@ -1,6 +1,8 @@
 import DemoRequestForm from "@/components/booking/DemoRequestForm";
 import { listPackages } from "@/lib/models/package";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Request a Demo",
   description:

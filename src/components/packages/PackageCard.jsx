@@ -15,7 +15,7 @@ export default function PackageCard({ pkg, isDemo = false, showPrice = true }) {
       />
 
       {/* Dark fade so the text stays readable on any photo */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/70 to-black/5 sm:via-black/60" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black via-black/80 to-black/15 sm:via-black/70" />
 
       {isDemo && (
         <span className="absolute left-3 top-3 rounded-md bg-wellness px-2.5 py-1 text-[11px] font-bold text-white shadow-sm">
@@ -63,7 +63,7 @@ export default function PackageCard({ pkg, isDemo = false, showPrice = true }) {
             <p className="text-2xl font-extrabold text-white">
               {formatPrice(pkg.price)}
             </p>
-            <p className="text-xs text-wellnessLight">{pkg.sessions}</p>
+            <p className="text-xs font-semibold text-white/90">{pkg.sessions}</p>
           </div>
         )}
 

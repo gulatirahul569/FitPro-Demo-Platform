@@ -108,7 +108,7 @@ function VideoCard() {
       md and up: this box fills the video column (absolute), and the phone inside
       takes the full height of the steps column. Its width follows from 9:16.
     */
-    <div className="relative mx-auto w-full max-w-[330px] sm:max-w-[360px] md:absolute md:inset-0 md:mx-0 md:flex md:max-w-none md:justify-center">
+    <div className="relative mx-auto flex w-full max-w-[300px] justify-center sm:max-w-[320px] md:h-full md:max-w-[300px] lg:max-w-[320px]">
       {/* Floating animation (desktop only, pauses on hover) */}
       <style>{`
         @keyframes phone-float {
@@ -124,7 +124,7 @@ function VideoCard() {
 
       <div
         ref={cardRef}
-        className="group relative w-full transition-transform duration-500 ease-out hover:-translate-y-1 md:aspect-[9/17.5] md:h-full md:w-auto md:shrink-0"
+        className="group relative w-full transition-transform duration-500 ease-out hover:-translate-y-1 md:aspect-[9/17.5] md:max-h-[560px] md:w-full"
       >
         {/* Soft glow behind the phone */}
         <div className="pointer-events-none absolute -inset-5 rounded-[3.5rem] bg-gradient-to-br from-wellness/20 via-slate-400/20 to-slate-600/30 opacity-75 blur-2xl transition-opacity duration-500 group-hover:opacity-100" />
@@ -234,9 +234,9 @@ export default function HowItWorks() {
           </h2>
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 md:items-stretch md:gap-10 lg:gap-12">
-          {/* ================= VIDEO (same height as the steps on md+) ================= */}
-          <Reveal className="relative">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:items-center md:gap-8 lg:gap-12">
+          {/* ================= VIDEO ================= */}
+          <Reveal className="relative flex justify-center">
             <VideoCard />
           </Reveal>
 
@@ -262,8 +262,8 @@ export default function HowItWorks() {
                     </div>
                   </div>
 
-                  {/* Merged Photo Panel: full-width top strip on mobile, right-merged on sm+ */}
-                  <div className="relative h-32 w-full shrink-0 overflow-hidden sm:-ml-16 sm:h-auto sm:w-52 md:w-56">
+                  {/* Merged Photo Panel: full-width top strip on mobile, right panel on sm+ */}
+                  <div className="relative h-32 w-full shrink-0 overflow-hidden sm:ml-0 sm:h-auto sm:w-36 md:w-40 lg:w-48">
                     <PackageImage
                       src={step.image}
                       alt={step.title}

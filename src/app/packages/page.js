@@ -13,6 +13,8 @@ import {
 
 import { DriftBlobs, OrbitRing } from "@/components/ui/Decor";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Packages",
   description:
@@ -46,6 +48,8 @@ export default function PackagesPage() {
             )}
             <img
               {...desktop.props}
+              alt=""
+              aria-hidden="true"
               className="absolute inset-0 -z-20 h-full w-full object-cover object-right"
             />
           </picture>
@@ -53,14 +57,14 @@ export default function PackagesPage() {
 
         {/* Restrained image treatment */}
         <div className="absolute inset-0 -z-10 bg-wellness/5" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/50 via-black/25 to-black/10" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/50 to-black/25 sm:bg-gradient-to-r sm:from-black/75 sm:via-black/45 sm:to-black/15" />
 
         {/* Subtle decorations */}
         <DriftBlobs className="opacity-25" />
         <OrbitRing className="-right-24 top-12 opacity-20 sm:right-0 md:top-16" />
 
         <div className="relative z-10 mx-auto max-w-full px-6 pb-12 pt-16 md:px-12 md:pb-20 md:pt-36">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-wellnessLight">
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-wellness-light">
             Find Your Fit
           </p>
 
@@ -120,13 +124,13 @@ export default function PackagesPage() {
             />
 
             <div className="relative z-10 max-w-3xl p-7 sm:p-10 md:p-14">
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-wellnessLight">
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-wellness-light">
                 Start Your Journey
               </p>
 
               <h2 className="text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl md:text-5xl">
                 Stronger. Healthier.
-                <span className="block text-wellnessLight">Happier.</span>
+                <span className="block text-wellness-light">Happier.</span>
               </h2>
 
               <p className="mt-4 max-w-lg text-sm leading-7 text-white/80 sm:text-base">

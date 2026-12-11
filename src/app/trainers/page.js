@@ -256,7 +256,7 @@ function TrainersContent() {
                 />
 
                 <input
-                  type="search"
+                  type="text"
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search by name, specialization, or location..."
@@ -285,7 +285,8 @@ function TrainersContent() {
                 <select
                   value={category}
                   onChange={(event) => setCategory(event.target.value)}
-                  className="w-full cursor-pointer appearance-none rounded-full border border-border bg-surface-muted py-3 pl-11 pr-10 text-sm font-medium text-ink outline-none transition-colors duration-300 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl lg:py-3.5"
+                  aria-label="Filter trainers by category"
+                  className="w-full cursor-pointer rounded-full border border-border bg-surface-muted py-3 pl-11 pr-4 text-sm font-medium text-ink outline-none transition-colors duration-300 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl lg:py-3.5"
                 >
                   {categories.map((item) => (
                     <option key={item.value} value={item.value}>
@@ -293,10 +294,6 @@ function TrainersContent() {
                     </option>
                   ))}
                 </select>
-
-                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-ink/40">
-                  ▼
-                </span>
               </div>
             </div>
 

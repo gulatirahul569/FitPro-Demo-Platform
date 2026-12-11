@@ -10,7 +10,7 @@ export async function GET() {
   const approvedGymIds = [
     ...new Set(
       profiles
-        .filter((p) => p.gymId && p.gymStatus === "approved")
+        .filter((p) => p.gymId && p.gymStatus === "approved" && ObjectId.isValid(p.gymId))
         .map((p) => p.gymId)
     ),
   ];
@@ -22,8 +22,7 @@ export async function GET() {
   const trainers = profiles.map((p) => ({
     id: p.userId,
     name: p.name,
-    email: p.email,
-    photo: p.photo || "",
+    photo: p.profileImage || p.photo || "",
     rating: 5.0,
     category: p.category || "",
     specialization: p.specialization,
@@ -35,7 +34,6 @@ export async function GET() {
     specialties: p.specialties || [],
     availability: p.availability,
     certification: p.certification,
-    phone: p.phone,
     // Only expose gym affiliation once approved by that gym's owner
     gymId: p.gymStatus === "approved" ? p.gymId : null,
     gymName: p.gymStatus === "approved" ? gymMap.get(p.gymId) || null : null,

@@ -10,31 +10,52 @@ export default function Reveal({ children, delay = 0, className = "" }) {
     const el = ref.current;
     if (!el) return;
 
-    // Skip animation for users who prefer reduced motion or elements already in/near view
-    const rect = el.getBoundingClientRect();
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      rect.top <= window.innerHeight + 180
-    ) {
+    const revealIfNearViewport = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 300) {
+        setVisible(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       const raf = requestAnimationFrame(() => setVisible(true));
       return () => cancelAnimationFrame(raf);
     }
+
+    const raf = requestAnimationFrame(() => {
+      revealIfNearViewport();
+    });
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (
           entry.isIntersecting ||
-          entry.boundingClientRect.top <= window.innerHeight + 180
+          entry.boundingClientRect.top <= window.innerHeight + 300
         ) {
           setVisible(true);
-          observer.disconnect(); // animate once, then stop observing
+          observer.disconnect();
         }
       },
-      { threshold: 0, rootMargin: "200px 0px 200px 0px" }
+      { threshold: 0, rootMargin: "350px 0px 350px 0px" }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+
+    const onScroll = () => {
+      if (revealIfNearViewport()) {
+        window.removeEventListener("scroll", onScroll);
+        observer.disconnect();
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (

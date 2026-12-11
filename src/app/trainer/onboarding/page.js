@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import { FEATURES } from "@/lib/features";
 import {
   getTrainerProfile,
   sanitizeTrainerProfileForRole,
@@ -7,6 +8,10 @@ import {
 import TrainerOnboardingClient from "@/components/trainer/TrainerOnboardingClient";
 
 export default async function TrainerOnboardingPage() {
+  if (!FEATURES.trainerVerification) {
+    redirect("/trainer/dashboard");
+  }
+
   const session = await auth();
 
   if (!session?.user || (session.user.role !== "trainer" && session.user.role !== "admin")) {

@@ -36,7 +36,7 @@ export default async function TrainerDashboardPage() {
   const db = await getDb();
 
   const FINAL = ["Completed", "Cancelled", "No Show", "Declined by Trainer"];
-  const WAITING = ["Waiting for Trainer", "Waiting for Customer", "Pending Payment"];
+  const WAITING = ["Waiting for Trainer", "Waiting for Customer", "Pending Payment", "Rescheduled"];
 
   const [enrollments, myBookings, allReviews, ratingSummary] =
     await Promise.all([
@@ -311,7 +311,7 @@ export default async function TrainerDashboardPage() {
           </h2>
 
           <Link
-            href="/trainer/demo-bookings"
+            href="/trainer/sessions"
             className="flex items-center gap-1 text-sm font-medium text-gray-500 transition-colors hover:text-black"
           >
             View all <ArrowRight size={14} />

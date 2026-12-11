@@ -24,6 +24,7 @@ async function lead(over = {}) {
   const { leadId } = await createLead({ name: `Cust ${n}`, phone: `92000000${String(n).padStart(2, "0")}`, email: `s${n}@x.com`,
     address: "Panipat", pinCode: "132103", goal: "Weight loss", slots: CUSTOMER_TIMES, packageSlug: "yoga4", packageName: "Yoga 4",
     packageType: "main", paymentStatus: "paid", amount: 500000, currency: "INR", ...over });
+  await db.collection("leads").updateOne({ leadId }, { $set: { onboardingStatus: "complete" } });
   return getLeadByLeadId(leadId);
 }
 

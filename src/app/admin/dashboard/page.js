@@ -142,10 +142,10 @@ export default async function AdminDashboardPage() {
               href={stat.href}
               className="group bg-white flex gap-5 items-center rounded-2xl border border-gray-200 p-4 transition-all duration-500 ease-out hover:-translate-y-0.5 hover:border-black/20 hover:shadow-lg"
             >
-              <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center   group-hover:text-white transition-colors duration-500">
+              <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center group-hover:text-black transition-colors duration-500">
                 <Icon
                   size={20}
-                  className={`${stat.iconColor} ${stat.hoverIconColor}`}
+                  className={stat.iconColor}
                 />
               </div>
             <div>
@@ -390,13 +390,13 @@ async function AdminActivityPanels({
 
                     <span
                       className={`text-[10px] font-medium px-2 py-0.5 rounded-full capitalize ${
-                        booking.status === "pending"
-                          ? "bg-yellow-50 text-yellow-700"
-                          : booking.status === "confirmed"
+                        booking.status === "Confirmed" || booking.status === "Rescheduled"
                           ? "bg-blue-50 text-blue-700"
-                          : booking.status === "completed"
+                          : booking.status === "Completed"
                           ? "bg-green-50 text-green-700"
-                          : "bg-red-50 text-red-700"
+                          : booking.status === "Cancelled" || booking.status === "Declined by Trainer" || booking.status === "No Show"
+                          ? "bg-red-50 text-red-700"
+                          : "bg-yellow-50 text-yellow-700"
                       }`}
                     >
                       {booking.status}

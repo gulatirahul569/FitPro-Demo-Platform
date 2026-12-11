@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import Script from "next/script";
 import {
   CalendarDays,
   Clock3,
@@ -41,6 +42,7 @@ const labelClass = "mb-1.5 block text-sm font-medium text-ink lg:mb-2";
 const SLOT_LABELS = ["First choice *", "Second choice", "Third choice"];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 1);
 const MINUTES = Array.from({ length: 12 }, (_, i) =>
@@ -214,7 +216,20 @@ export default function DemoRequestForm({
   const [fieldErrors, setFieldErrors] = useState({});
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileRef = useRef(null);
   const today = new Date().toLocaleDateString("en-CA");
+
+  useEffect(() => {
+    if (!TURNSTILE_SITE_KEY || !turnstileRef.current) return;
+    if (typeof window !== "undefined" && window.turnstile && turnstileRef.current.childElementCount === 0) {
+      window.turnstile.render(turnstileRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        callback: (t) => setTurnstileToken(t),
+        "expired-callback": () => setTurnstileToken(""),
+      });
+    }
+  }, []);
 
   const selectedPackage = packages.find((p) => p.slug === form.packageSlug);
 
@@ -298,6 +313,7 @@ export default function DemoRequestForm({
           source,
           medium,
           campaign,
+          turnstileToken,
         }),
       });
       const data = await res.json();
@@ -363,6 +379,21 @@ export default function DemoRequestForm({
 
   return (
     <div className="mt-4 overflow-visible rounded-xl border border-border bg-white shadow-xl shadow-ink/5 lg:mt-8 lg:rounded-2xl">
+      {TURNSTILE_SITE_KEY && (
+        <Script
+          src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+          strategy="afterInteractive"
+          onLoad={() => {
+            if (window.turnstile && turnstileRef.current && turnstileRef.current.childElementCount === 0) {
+              window.turnstile.render(turnstileRef.current, {
+                sitekey: TURNSTILE_SITE_KEY,
+                callback: (t) => setTurnstileToken(t),
+                "expired-callback": () => setTurnstileToken(""),
+              });
+            }
+          }}
+        />
+      )}
       <div className="grid items-start lg:grid-cols-[0.8fr_1.2fr]">
         {/* Info panel: hidden on mobile/tablet, visible and sticky on desktop (lg and up). */}
         <aside className="hidden border-border bg-surface-muted p-9 lg:sticky lg:top-6 lg:block lg:self-start lg:rounded-l-2xl lg:border-r">
@@ -674,6 +705,12 @@ export default function DemoRequestForm({
             </section>
 
             <section className="space-y-3.5 border-t border-slate-200 pt-5 lg:space-y-4 lg:pt-7">
+              {TURNSTILE_SITE_KEY && (
+                <div>
+                  <div ref={turnstileRef} />
+                </div>
+              )}
+
               <div>
                 <label
                   className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 lg:p-4 ${

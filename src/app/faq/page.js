@@ -104,7 +104,7 @@ const jsonLd = {
 
 export default function FAQPage() {
   return (
-    <main className="min-h-screen bg-[#070d17] pt-8 text-white lg:pt-24">
+    <main className="min-h-screen bg-[#070d17] pt-8 text-white md:pt-28">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

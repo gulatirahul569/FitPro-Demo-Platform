@@ -48,6 +48,8 @@ export default function CustomerOverrideActions({ customerId, currentDob, curren
       setKeyReason("");
       setMessage("Customer lookup key hash updated and logged.");
       router.refresh();
+    } catch {
+      setError("Network error while updating lookup key.");
     } finally {
       setBusy("");
     }
@@ -78,6 +80,8 @@ export default function CustomerOverrideActions({ customerId, currentDob, curren
       setLeadReason("");
       setMessage("Lead customer type overridden and logged.");
       router.refresh();
+    } catch {
+      setError("Network error while overriding lead type.");
     } finally {
       setBusy("");
     }

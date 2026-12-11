@@ -1,10 +1,15 @@
 import { auth } from "@/auth";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { FEATURES } from "@/lib/features";
 import { getGymByOwnerId } from "@/lib/models/gym";
 import GymProfileSection from "./GymProfileSection";
 import { Building2 } from "lucide-react";
 
 export default async function GymOwnerProfilePage() {
+  if (!FEATURES.gyms) {
+    notFound();
+  }
+
   const session = await auth();
 
   if (

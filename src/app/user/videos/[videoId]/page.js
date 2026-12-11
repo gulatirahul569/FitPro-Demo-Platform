@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,6 +13,7 @@ import {
 
 import { getApprovedVideoById } from "@/lib/models/video";
 import { hasUnlockedTrainerVideos } from "@/lib/models/booking";
+import { getEnrollmentsByUserId } from "@/lib/models/enrollment";
 import { auth } from "@/auth";
 
 import VideoPlayer from "./VideoPlayer";
@@ -33,6 +34,7 @@ async function getVideo(id) {
     thumbnail: databaseVideo.thumbnail,
     videoUrl: databaseVideo.videoUrl,
     description: databaseVideo.description,
+    isDemo: Boolean(databaseVideo.isDemo),
     rating: databaseVideo.rating || 5,
     duration: databaseVideo.duration || "—",
     views: databaseVideo.views || "New",
@@ -42,14 +44,47 @@ async function getVideo(id) {
 }
 
 async function getVideoAccess(video, session) {
-  // For user videos, we treat all videos as accessible.
+  if (!session?.user?.id) {
+    return { isDemo: video.isDemo, hasAccess: false };
+  }
+
+  if (
+    video.isDemo ||
+    session.user.role === "admin" ||
+    (video.trainerId && session.user.id === video.trainerId)
+  ) {
+    return { isDemo: video.isDemo, hasAccess: true };
+  }
+
+  if (video.trainerId) {
+    const unlockedDirect = await hasUnlockedTrainerVideos(session.user.id, video.trainerId);
+    if (unlockedDirect) {
+      return { isDemo: false, hasAccess: true };
+    }
+
+    const enrollments = await getEnrollmentsByUserId(session.user.id, session.user.email);
+    const unlockedEnrollment = enrollments.some(
+      (e) =>
+        e.trainerId === video.trainerId &&
+        (e.status === "Active" || e.status === "Completed")
+    );
+    if (unlockedEnrollment) {
+      return { isDemo: false, hasAccess: true };
+    }
+  }
+
   return {
     isDemo: false,
-    hasAccess: true,
+    hasAccess: false,
   };
 }
 
 export default async function UserVideoDetailPage({ params }) {
+  const session = await auth();
+  if (!session?.user) {
+    redirect("/login");
+  }
+
   const { videoId } = await params;
 
   const video = await getVideo(videoId);
@@ -57,8 +92,6 @@ export default async function UserVideoDetailPage({ params }) {
   if (!video) {
     notFound();
   }
-
-  const session = await auth();
 
   const { isDemo, hasAccess } = await getVideoAccess(video, session);
 
@@ -68,7 +101,7 @@ export default async function UserVideoDetailPage({ params }) {
   const safeVideoUrl = hasAccess ? video.videoUrl : null;
 
   return (
-    <section className="min-h-screen bg-gray-50 pt-24">
+    <section className="min-h-screen bg-gray-50 pt-6">
       <div className="mx-auto max-w-6xl px-6 pb-20 md:px-12">
         <Link
           href="/user/videos"

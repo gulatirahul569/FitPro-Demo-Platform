@@ -37,7 +37,7 @@ export default async function UserBookingsPage() {
 
       {bookings.length === 0 ? (
         <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
-          <p className="text-gray-500 text-sm mb-4">You haven't booked any sessions yet.</p>
+          <p className="text-gray-500 text-sm mb-4">You haven&apos;t booked any sessions yet.</p>
           <Link
             href="/trainers"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-black text-white text-sm font-medium hover:bg-gray-800 transition-colors"

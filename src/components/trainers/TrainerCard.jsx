@@ -49,7 +49,7 @@ export default function TrainerCard({ trainer }) {
           </h3>
 
           {trainer.isVerified && (
-            <BadgeCheck size={19} className="shrink-0 text-wellnessLight" />
+            <BadgeCheck size={19} className="shrink-0 text-wellness-light" />
           )}
         </div>
 
@@ -86,13 +86,13 @@ export default function TrainerCard({ trainer }) {
 
           {locationText && (
             <span className="inline-flex min-w-0 items-center gap-1.5">
-              <MapPin size={14} className="shrink-0 text-wellnessLight" />
+              <MapPin size={14} className="shrink-0 text-wellness-light" />
               <span className="line-clamp-1">{locationText}</span>
             </span>
           )}
 
           {trainer.firstSessionFree && (
-            <span className="inline-flex items-center gap-1.5 font-semibold text-wellnessLight">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-wellness-light">
               <BadgeCheck size={14} />
               First session free
             </span>

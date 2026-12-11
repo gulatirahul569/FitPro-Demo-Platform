@@ -133,8 +133,8 @@ export default async function TrainerClientsPage() {
 
       <p className="mt-6 text-xs text-gray-400">
         Session details are under{" "}
-        <Link href="/trainer/demo-bookings" className="font-medium underline">
-          Demo-Bookings
+        <Link href="/trainer/sessions" className="font-medium underline">
+          Sessions
         </Link>
         .
       </p>

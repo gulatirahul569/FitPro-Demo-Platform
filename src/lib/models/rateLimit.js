@@ -42,19 +42,35 @@ async function bumpBucket(col, key, { max, windowMs, now }) {
   }
 
   if (verdict.isNewWindow) {
-    await col.updateOne(
-      { key },
-      {
-        $set: {
+    if (!existing) {
+      try {
+        await col.insertOne({
           key,
           count: 1,
           expiresAt: verdict.resetAt,
           updatedAt: now,
+        });
+        return verdict;
+      } catch (err) {
+        if (err?.code !== 11000) throw err;
+      }
+    } else {
+      const resetWinner = await col.findOneAndUpdate(
+        { key, expiresAt: { $lte: now } },
+        {
+          $set: {
+            count: 1,
+            expiresAt: verdict.resetAt,
+            updatedAt: now,
+          },
         },
-      },
-      { upsert: true }
-    );
-  } else {
+        { returnDocument: "after" }
+      );
+      if (resetWinner) return verdict;
+    }
+  }
+
+  {
     const updated = await col.findOneAndUpdate(
       { key, count: { $lt: max } },
       {

@@ -92,9 +92,37 @@ export async function getEnrollmentById(enrollmentId) {
   return plain(await col.findOne({ enrollmentId }));
 }
 
-export async function getEnrollmentsByUserId(userId) {
-  const col = await getCol();
-  return plain(await col.find({}).sort({ createdAt: -1 }).toArray());
+export async function getEnrollmentsByUserId(userId, email = "") {
+  const db = await getDb();
+  const uid = String(userId || "").trim();
+  const cleanEmail = String(email || "").trim().toLowerCase();
+
+  const orClauses = [];
+  if (uid) {
+    const linkedCustomer = await db.collection("customers").findOne(
+      { userId: uid },
+      { projection: { enrollmentIds: 1 } }
+    );
+    const enrollmentIds = Array.isArray(linkedCustomer?.enrollmentIds)
+      ? linkedCustomer.enrollmentIds.filter(Boolean)
+      : [];
+    if (enrollmentIds.length > 0) {
+      orClauses.push({ enrollmentId: { $in: enrollmentIds } });
+    }
+  }
+  if (cleanEmail) {
+    orClauses.push({ customerEmail: cleanEmail });
+  }
+
+  if (orClauses.length === 0) return [];
+
+  const col = db.collection("enrollments");
+  return plain(
+    await col
+      .find(orClauses.length === 1 ? orClauses[0] : { $or: orClauses })
+      .sort({ createdAt: -1 })
+      .toArray()
+  );
 }
 
 export async function getEnrollmentByLeadId(leadId) {

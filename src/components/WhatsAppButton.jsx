@@ -8,7 +8,18 @@ const NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";
 const MESSAGE = "Hi! I'd like to know more about the in-home fitness demo.";
 
 // Routes where the button should NOT appear. Change these to your real internal URLs.
-const HIDE_ON = ["/admin", "/sales", "/dashboard", "/login"];
+const HIDE_ON = [
+  "/admin",
+  "/sales",
+  "/trainer",
+  "/user",
+  "/gym-owner",
+  "/dashboard",
+  "/login",
+  "/register",
+  "/set-password",
+  "/onboarding",
+];
 
 function WhatsAppIcon({ size = 28 }) {
   return (

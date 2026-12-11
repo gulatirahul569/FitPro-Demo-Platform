@@ -48,13 +48,18 @@ export async function getBookingsByUser(userId) {
     .toArray();
 }
 
-export async function updateBookingStatus(bookingId, trainerId, status) {
+export async function updateBookingStatus(bookingId, trainerId, status, { isAdmin = false } = {}) {
+  if (!ObjectId.isValid(bookingId)) return null;
   const db = await getDb();
 
   // trainerId check ensures a trainer can only update their OWN bookings —
-  // never trust the client to only send valid IDs, always scope by ownership
+  // admins can override across bookings when isAdmin is true.
+  const filter = isAdmin
+    ? { _id: new ObjectId(bookingId) }
+    : { _id: new ObjectId(bookingId), trainerId };
+
   const result = await db.collection("bookings").findOneAndUpdate(
-    { _id: new ObjectId(bookingId), trainerId },
+    filter,
     { $set: { status, updatedAt: new Date() } },
     { returnDocument: "after" }
   );

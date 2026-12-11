@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 import { HeartbeatLine } from "@/components/ui/Decor";
@@ -42,7 +42,7 @@ export default function Testimonials() {
 
   const sliderRef = useRef(null);
 
-  const updateSliderPosition = () => {
+  const updateSliderPosition = useCallback(() => {
     if (!sliderRef.current) return;
 
     const firstSlide = sliderRef.current.children[0];
@@ -53,7 +53,21 @@ export default function Testimonials() {
     const gap = 32;
 
     setTranslateX(activeIndex * (slideWidth + gap));
-  };
+  }, [activeIndex]);
+
+  const handleNext = useCallback(() => {
+    /*
+      Ignore extra clicks while a slide is moving.
+      This prevents moving past the cloned final slide.
+    */
+    if (isAnimating || activeIndex >= testimonials.length) {
+      return;
+    }
+
+    setIsAnimating(true);
+    setIsTransitioning(true);
+    setActiveIndex((current) => current + 1);
+  }, [activeIndex, isAnimating]);
 
   useEffect(() => {
     updateSliderPosition();
@@ -72,7 +86,7 @@ export default function Testimonials() {
       resizeObserver.disconnect();
       window.removeEventListener("resize", updateSliderPosition);
     };
-  }, [activeIndex]);
+  }, [updateSliderPosition]);
 
   useEffect(() => {
     if (isAnimating) return;
@@ -82,21 +96,7 @@ export default function Testimonials() {
     }, 4000);
 
     return () => clearTimeout(timer);
-  }, [activeIndex, isAnimating]);
-
-  const handleNext = () => {
-    /*
-      Ignore extra clicks while a slide is moving.
-      This prevents moving past the cloned final slide.
-    */
-    if (isAnimating || activeIndex >= testimonials.length) {
-      return;
-    }
-
-    setIsAnimating(true);
-    setIsTransitioning(true);
-    setActiveIndex((current) => current + 1);
-  };
+  }, [handleNext, isAnimating]);
 
   const handlePrevious = () => {
     if (isAnimating) return;

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   Building2,
@@ -6,12 +7,19 @@ import {
   UsersRound,
 } from "lucide-react";
 
+import { FEATURES } from "@/lib/features";
 import { getAllGyms } from "@/lib/models/gym";
 import { getDb } from "@/lib/db";
 import GymsList from "./GymsList";
 import Reveal from "@/components/ui/Reveal";
 
+export const dynamic = "force-dynamic";
+
 export default async function GymsPage() {
+  if (!FEATURES.gyms) {
+    notFound();
+  }
+
   const gyms = await getAllGyms();
 
   const db = await getDb();

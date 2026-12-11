@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import { getDb } from "@/lib/db";
 import { calculatePayout } from "@/lib/payoutRules";
 import { getTrainerProfile } from "@/lib/models/trainerProfile";
@@ -12,6 +13,7 @@ async function getCol() {
   if (!indexesReady) {
     indexesReady = true;
     try {
+      await col.createIndex({ payoutId: 1 }, { unique: true, sparse: true });
       await col.createIndex({ bookingId: 1 }, { unique: true, sparse: true });
       await col.createIndex({ trainerId: 1, monthKey: 1 }, { unique: true, sparse: true });
       await col.createIndex({ trainerId: 1, status: 1 });
@@ -43,7 +45,7 @@ export async function createSessionPayoutIfEligible({ booking, previousStatus })
 
   const now = new Date();
   const doc = {
-    payoutId: `PO-SESS-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+    payoutId: `PO-SESS-${randomBytes(3).toString("hex").toUpperCase()}`,
     type: "session",
     trainerId: String(booking.trainerId),
     bookingId: booking.bookingId,

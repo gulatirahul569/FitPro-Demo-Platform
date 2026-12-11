@@ -60,7 +60,7 @@ const allNavItems = [
     label: "Trainers",
     icon: Dumbbell,
   },
-  { href: "/admin/gyms", label: "Gyms", icon: Building2 },
+  { href: "/admin/gyms", label: "Gyms", icon: Building2, flag: "gyms" },
   {
     href: "/admin/applications",
     label: "Applications",
@@ -180,7 +180,8 @@ export default function AdminLayout({ children }) {
         <nav className="flex-1 overflow-y-auto px-4 py-6 flex flex-col gap-1">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive =
+              pathname === item.href || pathname?.startsWith(`${item.href}/`);
             const isPending = pendingHref === item.href && !isActive;
 
             return (

@@ -5,9 +5,6 @@ import { getEnrollmentsByUserId } from "@/lib/models/enrollment";
 import { getPackageBySlug } from "@/lib/models/package";
 import { getVideosByTrainer } from "@/lib/models/video";
 import { getBookingsByUser } from "@/lib/models/booking";
-import { getAllVideosForAdmin } from "@/lib/models/video";
-import { formatDate } from "@/lib/models/enrollment";
-import { getUniqueClientsForTrainer } from "@/lib/models/booking";
 import {
   Dumbbell,
   CalendarDays,
@@ -21,6 +18,10 @@ import {
 import Link from "next/link";
 
 export default async function UserTrainingPage() {
+  if (!FEATURES.directBooking) {
+    redirect("/user/dashboard");
+  }
+
   const session = await auth();
 
   if (!session?.user) {
@@ -28,21 +29,12 @@ export default async function UserTrainingPage() {
   }
 
   const userId = session.user.id;
-  const role = session.user.role;
 
-  // Get all enrollments for this user
-  const enrollments = await getEnrollmentsByUserId(userId);
+  // Get all enrollments belonging to this user
+  const enrollments = await getEnrollmentsByUserId(userId, session.user.email);
 
   // Get user's bookings
   const bookings = await getBookingsByUser(userId);
-
-  // Get all packages the user has
-  const packageIds = [...new Set(
-    enrollments.map((e) => e.packageSlug)
-  )];
-  const packages = await Promise.all(
-    packageIds.map((slug) => getPackageBySlug(slug))
-  );
 
   // Filter confirmed/completed bookings for stats
   const confirmedBookings = bookings.filter(
@@ -51,17 +43,6 @@ export default async function UserTrainingPage() {
   const completedBookings = bookings.filter(
     (booking) => booking.status === "completed"
   );
-  const pendingBookings = bookings.filter(
-    (booking) => booking.status === "pending"
-  );
-
-  // Get trainer IDs from enrollments and bookings
-  const trainerIds = [
-    ...new Set([
-      ...enrollments.map((e) => e.trainerId).filter(Boolean),
-      ...bookings.map((b) => b.trainerId).filter(Boolean),
-    ]),
-  ];
 
   // Count total unique trainers
   const uniqueTrainers = [
@@ -71,15 +52,6 @@ export default async function UserTrainingPage() {
         .map((e) => e.trainerId)
     ),
   ];
-
-  // Count total sessions across all packages
-  const totalSessions = packages.reduce((sum, pkg) => {
-    const sessions = parseInt(pkg?.sessions || "0");
-    return sum + sessions;
-  }, 0);
-
-  // Count sessions used (completed bookings)
-  const sessionsUsed = completedBookings.length;
 
   // Get progress per package
   const packageProgress = await Promise.all(
@@ -125,7 +97,7 @@ export default async function UserTrainingPage() {
     pending: {
       label: "Pending",
       icon: Hourglass,
-      className: "bg-white text-white border-white",
+      className: "bg-amber-50 text-amber-700 border-amber-200",
     },
     confirmed: {
       label: "Confirmed",
@@ -143,12 +115,6 @@ export default async function UserTrainingPage() {
       className: "bg-red-50 text-red-700 border-red-100",
     },
   };
-
-  // Calculate total sessions used from enrollments
-  const totalSessionsUsed = enrollments.reduce(
-    (sum, e) => sum + (e.sessionsUsed || 0),
-    0
-  );
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -204,7 +170,7 @@ export default async function UserTrainingPage() {
           </h2>
 
           <p className="text-sm text-gray-500 max-w-md mx-auto mt-2 mb-6">
-            You haven't enrolled in any packages yet. Browse trainers and book a
+            You haven&apos;t enrolled in any packages yet. Browse trainers and book a
             package to get started.
           </p>
 
@@ -252,7 +218,9 @@ export default async function UserTrainingPage() {
                 {/* Progress bar */}
                 <div className="w-full bg-gray-200 rounded-full h-4 mb-3">
                   <div
-                    className={`h-4 rounded-full bg-black transition-width duration-500 ${pkg.progressPercentage >= 100 ? "bg-green-500" : "bg-gray-300"}`}
+                    className={`h-4 rounded-full transition-all duration-500 ${
+                      pkg.progressPercentage >= 100 ? "bg-green-500" : "bg-black"
+                    }`}
                     style={{ width: `${pkg.progressPercentage}%` }}
                   ></div>
                 </div>
@@ -269,7 +237,7 @@ export default async function UserTrainingPage() {
                     Available Videos: {pkg.approvedVideos}
                   </p>
                   <Link
-                    href={`/videos?trainer=${pkg.trainerId}`}
+                    href={pkg.trainerId ? `/trainers/${pkg.trainerId}/videos` : "/videos"}
                     className="text-xs text-black/60 hover:text-black transition-colors"
                   >
                     View all {pkg.trainerName || "trainer"} videos

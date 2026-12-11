@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { FEATURES } from "@/lib/features";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, Clock, ShieldCheck } from "lucide-react";
 import { listComplianceTrainers } from "@/lib/models/trainerProfile";
@@ -7,6 +8,10 @@ import { getActiveStrikes, getPoliceCountdown } from "@/lib/trainerStrikeRules";
 import { STAGE_LABELS } from "@/lib/trainerStageRules";
 
 export default async function AdminCompliancePage() {
+  if (!FEATURES.trainerVerification) {
+    notFound();
+  }
+
   const session = await auth();
   if (!session?.user || session.user.role !== "admin") {
     redirect("/login");

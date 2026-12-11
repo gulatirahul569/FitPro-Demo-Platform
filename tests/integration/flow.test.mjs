@@ -16,6 +16,10 @@ await (await (await import("@/lib/db")).getDb()).collection("packages").insertOn
 
 async function newMainLead(over = {}) {
   const { leadId } = await createLead({ ...base, ...over });
+  if ((over.packageType ?? base.packageType) === "main" && !over.onboardingStatus) {
+    const db = await (await import("@/lib/db")).getDb();
+    await db.collection("leads").updateOne({ leadId }, { $set: { onboardingStatus: "complete" } });
+  }
   return getLeadByLeadId(leadId);
 }
 const leadStatus = async (id) => (await getLeadByLeadId(id)).status;
@@ -32,7 +36,7 @@ test("new lead gets customerType/startMode/enrollmentId defaults", async () => {
 
 test("full trial flow: reject, reject, approve third -> Package Active", async () => {
   const lead = await newMainLead({ phone: "9000000002", email: "n2@x.com" });
-  await setLeadCustomerType(lead.leadId, "new", "u1", "Sales One");
+  await setLeadCustomerType(lead.leadId, "new", "u1", "Sales One", { adminOverride: true, reason: "test" });
   assert.equal((await getLeadByLeadId(lead.leadId)).startMode, "trial");
 
   const { enrollment: enr, created } = await E.createEnrollmentForLead(await getLeadByLeadId(lead.leadId), { byName: "Sales One" });
@@ -47,7 +51,7 @@ test("full trial flow: reject, reject, approve third -> Package Active", async (
   assert.equal(again.enrollment.enrollmentId, enr.enrollmentId);
 
   // customer type can't change once an enrollment exists
-  await assert.rejects(() => setLeadCustomerType(lead.leadId, "returning", "u1", "S"), /ENROLLMENT_EXISTS/);
+  await assert.rejects(() => setLeadCustomerType(lead.leadId, "returning", "u1", "S", { adminOverride: true, reason: "test" }), /ENROLLMENT_EXISTS/);
 
   let current = enr;
   for (const [i, t] of ["tA", "tB"].entries()) {
@@ -86,7 +90,7 @@ test("3 rejections -> Refund Review on both enrollment and lead", async () => {
 
 test("returning customer: direct start -> Active, lead Package Active, no trial", async () => {
   const lead = await newMainLead({ phone: "9000000004", email: "n4@x.com" });
-  await setLeadCustomerType(lead.leadId, "returning", "u1", "S");
+  await setLeadCustomerType(lead.leadId, "returning", "u1", "S", { adminOverride: true, reason: "test" });
   const { enrollment } = await E.createEnrollmentForLead(await getLeadByLeadId(lead.leadId), { trainer: { trainerId: "tOld", trainerName: "Old" } });
   assert.equal(enrollment.status, "Active");
   assert.equal(enrollment.startMode, "direct");

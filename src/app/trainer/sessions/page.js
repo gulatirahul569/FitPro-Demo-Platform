@@ -46,7 +46,7 @@ export default async function TrainerSessionsPage({ searchParams }) {
   let sort = { date: 1, time: 1 };
 
   if (tab === "needs_response") {
-    filter.status = { $in: ["Waiting for Trainer", "Reschedule Requested"] };
+    filter.status = { $in: ["Waiting for Trainer", "Rescheduled"] };
   } else if (tab === "upcoming") {
     filter.status = "Confirmed";
     // Show future confirmed sessions

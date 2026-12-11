@@ -27,6 +27,12 @@ export async function POST(request) {
     if (!trainerId || !type || !date || !time) {
       return NextResponse.json({ error: "Missing required booking details." }, { status: 400 });
     }
+    if (!["demo", "session"].includes(type)) {
+      return NextResponse.json({ error: "Invalid booking type." }, { status: 400 });
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date).trim()) || String(time).trim().length > 40) {
+      return NextResponse.json({ error: "Invalid date or time format." }, { status: 400 });
+    }
 
     // A trainer can't book themselves
     if (trainerId === session.user.id) {
@@ -131,7 +137,8 @@ export async function PATCH(request) {
     const booking = await updateBookingStatus(
       bookingId,
       session.user.id,
-      status
+      status,
+      { isAdmin: session.user.role === "admin" }
     );
 
     if (!booking) {

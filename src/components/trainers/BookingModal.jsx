@@ -53,8 +53,6 @@ export default function BookingModal({
    */
   useEffect(() => {
     if (!date || !isOpen) {
-      setTimeSlots([]);
-      setTime("");
       return;
     }
 
@@ -362,9 +360,11 @@ export default function BookingModal({
                         type="date"
                         value={date}
                         min={today}
-                        onChange={(e) =>
-                          setDate(e.target.value)
-                        }
+                        onChange={(e) => {
+                          setDate(e.target.value);
+                          setTimeSlots([]);
+                          setTime("");
+                        }}
                         className="w-full pl-11 pr-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-wellness/20 focus:border-wellness transition-all"
                       />
                     </div>

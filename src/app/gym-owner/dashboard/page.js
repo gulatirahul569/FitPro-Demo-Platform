@@ -1,11 +1,16 @@
 import { auth } from "@/auth";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { FEATURES } from "@/lib/features";
 import { getGymByOwnerId } from "@/lib/models/gym";
 import { getDb } from "@/lib/db";
 import Link from "next/link";
 import { Building2, Users, Clock, ArrowRight } from "lucide-react";
 
 export default async function GymOwnerDashboardPage() {
+  if (!FEATURES.gyms) {
+    notFound();
+  }
+
   const session = await auth();
 
   if (!session?.user || (session.user.role !== "gym-owner" && session.user.role !== "admin")) {

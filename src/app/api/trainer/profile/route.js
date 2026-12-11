@@ -39,7 +39,12 @@ export async function PATCH(request) {
   }
 
   try {
-    const body = await request.json();
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+    }
     const {
       photo,
       phone,
@@ -47,6 +52,7 @@ export async function PATCH(request) {
       dob,
       specialization,
       category,
+      price,
       experience,
       certification,
       location,
@@ -59,10 +65,19 @@ export async function PATCH(request) {
       payoutDetails,
       consentAccepted,
       gymId,
-    } = body;
+    } = body || {};
 
     if (photo !== undefined && !isSafeMediaUrl(photo, { allowEmpty: true, allowRelative: true })) {
       return NextResponse.json({ error: "Photo must be a valid https:// URL." }, { status: 400 });
+    }
+
+    let parsedPrice;
+    if (price !== undefined && price !== "" && price !== null) {
+      const n = Number(price);
+      if (!Number.isFinite(n) || n <= 0) {
+        return NextResponse.json({ error: "Monthly coaching fee must be a positive number." }, { status: 400 });
+      }
+      parsedPrice = Math.round(n);
     }
 
     const existingProfile = await getTrainerProfile(session.user.id);
@@ -75,6 +90,7 @@ export async function PATCH(request) {
       phone,
       specialization,
       category,
+      ...(parsedPrice !== undefined ? { price: parsedPrice } : {}),
       experience,
       certification,
       location,

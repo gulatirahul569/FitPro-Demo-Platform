@@ -6,13 +6,37 @@ import { Loader2, Wallet, History } from "lucide-react";
 export default function EarningsClient() {
   const [payouts, setPayouts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("/api/trainer/earnings")
-      .then((res) => res.json())
-      .then((data) => setPayouts(data.payouts || []))
-      .catch(() => setPayouts([]))
-      .finally(() => setLoading(false));
+    let ignore = false;
+
+    async function load() {
+      try {
+        const res = await fetch("/api/trainer/earnings");
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data?.error || "Failed to load earnings.");
+        }
+        if (!ignore) {
+          setPayouts(data.payouts || []);
+        }
+      } catch (err) {
+        if (!ignore) {
+          setError(err?.message || "Failed to load earnings.");
+          setPayouts([]);
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    load();
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const totalDue = payouts.filter((p) => p.status === "due").reduce((sum, p) => sum + p.amount, 0);
@@ -22,6 +46,14 @@ export default function EarningsClient() {
     return (
       <div className="flex items-center justify-center py-20 text-gray-500 text-sm">
         <Loader2 className="animate-spin mr-2" size={16} /> Loading earnings...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center text-sm font-medium text-rose-700">
+        {error}
       </div>
     );
   }

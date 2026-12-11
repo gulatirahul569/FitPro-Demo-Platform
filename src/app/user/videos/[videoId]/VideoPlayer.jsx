@@ -2,6 +2,14 @@
 
 import { Play } from "lucide-react";
 
+function getYouTubeId(url) {
+  if (!url || typeof url !== "string") return null;
+  const match = url.match(
+    /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{6,})/
+  );
+  return match ? match[1] : null;
+}
+
 export default function VideoPlayer({
   videoUrl,
   thumbnail,
@@ -32,14 +40,18 @@ export default function VideoPlayer({
     );
   }
 
-  // If it's a standard web video (mp4, webm, etc.) or youtube/embed
-  const isEmbed = videoUrl.includes("youtube") || videoUrl.includes("vimeo") || videoUrl.includes("embed");
+  const youTubeId = getYouTubeId(videoUrl);
+  const isEmbed =
+    Boolean(youTubeId) || videoUrl.includes("vimeo") || videoUrl.includes("embed");
+  const embedSrc = youTubeId
+    ? `https://www.youtube.com/embed/${youTubeId}?rel=0`
+    : videoUrl;
 
   if (isEmbed) {
     return (
       <div className="aspect-video w-full overflow-hidden bg-black">
         <iframe
-          src={videoUrl}
+          src={embedSrc}
           title={title}
           className="h-full w-full"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

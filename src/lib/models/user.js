@@ -2,36 +2,35 @@ import { getDb } from "@/lib/db";
 import { ObjectId } from "mongodb";
 import bcrypt from "bcryptjs";
 
-// User shape:
-//
-// {
-//   _id: ObjectId,
-//   name: string,
-//   email: string,
-//   password: string,
-//   role: "user" | "trainer" | "admin",
-//   phone?: string,
-//   profileImage?: string,
-//   bio?: string,
-//   location?: string,
-//   emailNotifications?: boolean,
-//   bookingNotifications?: boolean,
-//   trainingNotifications?: boolean,
-//   createdAt: Date,
-// }
+let indexesReady = false;
+
+async function getCol() {
+  const db = await getDb();
+  const col = db.collection("users");
+  if (!indexesReady) {
+    indexesReady = true;
+    try {
+      await col.createIndex({ email: 1 }, { unique: true });
+    } catch (error) {
+      console.error("User index creation failed:", error);
+    }
+  }
+  return col;
+}
 
 export async function getUserByEmail(email) {
-  const db = await getDb();
+  const col = await getCol();
 
-  return db.collection("users").findOne({
-    email: email.toLowerCase(),
+  return col.findOne({
+    email: String(email || "").trim().toLowerCase(),
   });
 }
 
 export async function getUserById(id) {
-  const db = await getDb();
+  if (!ObjectId.isValid(id)) return null;
+  const col = await getCol();
 
-  return db.collection("users").findOne({
+  return col.findOne({
     _id: new ObjectId(id),
   });
 }
@@ -42,34 +41,43 @@ export async function createUser({
   hashedPassword,
   role = "user",
 }) {
-  const db = await getDb();
+  const col = await getCol();
+  const normalizedEmail = String(email || "").trim().toLowerCase();
 
-  const existing = await getUserByEmail(email);
+  const existing = await getUserByEmail(normalizedEmail);
 
   if (existing) {
     throw new Error("A user with this email already exists.");
   }
 
-  const result = await db.collection("users").insertOne({
-    name,
-    email: email.toLowerCase(),
-    password: hashedPassword,
-    role,
+  try {
+    const result = await col.insertOne({
+      name,
+      email: normalizedEmail,
+      password: hashedPassword,
+      role,
 
-    // Optional profile fields
-    phone: "",
-    profileImage: "",
-    bio: "",
-    location: "",
+      // Optional profile fields
+      phone: "",
+      profileImage: "",
+      bio: "",
+      location: "",
 
-    createdAt: new Date(),
-  });
+      createdAt: new Date(),
+    });
 
-  return result.insertedId;
+    return result.insertedId;
+  } catch (err) {
+    if (err?.code === 11000) {
+      throw new Error("A user with this email already exists.");
+    }
+    throw err;
+  }
 }
 
 export async function updateUserProfile(userId, data) {
-  const db = await getDb();
+  if (!ObjectId.isValid(userId)) return null;
+  const col = await getCol();
 
   const allowedFields = {
     name: data.name,
@@ -86,7 +94,7 @@ export async function updateUserProfile(userId, data) {
     }
   });
 
-  const result = await db.collection("users").findOneAndUpdate(
+  const result = await col.findOneAndUpdate(
     {
       _id: new ObjectId(userId),
     },
@@ -105,14 +113,15 @@ export async function updateUserProfile(userId, data) {
 }
 
 export async function getAllUsers() {
-  const db = await getDb();
-  return db.collection("users").find({}).sort({ createdAt: -1 }).toArray();
+  const col = await getCol();
+  return col.find({}).sort({ createdAt: -1 }).toArray();
 }
 
 export async function setUserRole(userId, role) {
-  const db = await getDb();
+  if (!ObjectId.isValid(userId)) return null;
+  const col = await getCol();
 
-  const result = await db.collection("users").findOneAndUpdate(
+  const result = await col.findOneAndUpdate(
     { _id: new ObjectId(userId) },
     { $set: { role, updatedAt: new Date() } },
     { returnDocument: "after" }
@@ -122,9 +131,10 @@ export async function setUserRole(userId, role) {
 }
 
 export async function getUserSettings(userId) {
-  const db = await getDb();
+  if (!ObjectId.isValid(userId)) return null;
+  const col = await getCol();
 
-  const user = await db.collection("users").findOne(
+  const user = await col.findOne(
     { _id: new ObjectId(userId) },
     { projection: { password: 0 } } // never fetch the password hash here
   );
@@ -134,27 +144,48 @@ export async function getUserSettings(userId) {
   return {
     name: user.name,
     email: user.email,
-    emailNotifications: user.emailNotifications ?? true,
-    bookingNotifications: user.bookingNotifications ?? true,
-    trainingNotifications: user.trainingNotifications ?? true,
+    emailNotifications:
+      user.settings?.emailNotifications ?? user.emailNotifications ?? true,
+    bookingNotifications:
+      user.settings?.bookingNotifications ?? user.bookingNotifications ?? true,
+    trainingNotifications:
+      user.settings?.trainingNotifications ?? user.trainingNotifications ?? true,
   };
 }
 
 export async function updateNotificationSettings(userId, prefs) {
-  const db = await getDb();
+  if (!ObjectId.isValid(userId)) return null;
+  const col = await getCol();
 
-  await db.collection("users").updateOne(
+  const setFields = { updatedAt: new Date() };
+  if (typeof prefs?.emailNotifications === "boolean") {
+    setFields["settings.emailNotifications"] = prefs.emailNotifications;
+    setFields.emailNotifications = prefs.emailNotifications;
+  }
+  if (typeof prefs?.bookingNotifications === "boolean") {
+    setFields["settings.bookingNotifications"] = prefs.bookingNotifications;
+    setFields.bookingNotifications = prefs.bookingNotifications;
+  }
+  if (typeof prefs?.trainingNotifications === "boolean") {
+    setFields["settings.trainingNotifications"] = prefs.trainingNotifications;
+    setFields.trainingNotifications = prefs.trainingNotifications;
+  }
+
+  await col.updateOne(
     { _id: new ObjectId(userId) },
-    { $set: { ...prefs, updatedAt: new Date() } }
+    { $set: setFields }
   );
 
   return getUserSettings(userId);
 }
 
 export async function changePassword(userId, currentPassword, newPassword) {
-  const db = await getDb();
+  if (!ObjectId.isValid(userId)) {
+    throw new Error("User not found.");
+  }
+  const col = await getCol();
 
-  const user = await db.collection("users").findOne({
+  const user = await col.findOne({
     _id: new ObjectId(userId),
   });
 
@@ -170,7 +201,7 @@ export async function changePassword(userId, currentPassword, newPassword) {
 
   const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-  await db.collection("users").updateOne(
+  await col.updateOne(
     { _id: new ObjectId(userId) },
     { $set: { password: hashedPassword, updatedAt: new Date() } }
   );
@@ -179,9 +210,9 @@ export async function changePassword(userId, currentPassword, newPassword) {
 }
 
 export async function findUserByEmailForAssignment(email) {
-  const db = await getDb();
-  return db.collection("users").findOne(
-    { email: email.toLowerCase() },
+  const col = await getCol();
+  return col.findOne(
+    { email: String(email || "").trim().toLowerCase() },
     { projection: { password: 0 } }
   );
 }

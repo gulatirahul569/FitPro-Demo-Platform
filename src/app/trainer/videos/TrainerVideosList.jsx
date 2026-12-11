@@ -4,13 +4,13 @@ import Link from "next/link";
 import { Play, Star, Lock, Eye } from "lucide-react";
 
 export default function TrainerVideosList({ video }) {
-  // You can adjust the link to whatever detail page you want trainers to use.
-  // For now, we’ll reuse the public video detail route if it exists, e.g. /videos/[id]
-  const detailHref = `/videos/${video._id}`;
+  const isApproved = video.status === "approved";
+  const CardWrapper = isApproved ? Link : "div";
+  const wrapperProps = isApproved ? { href: `/videos/${video._id}` } : {};
 
   return (
-    <Link
-      href={detailHref}
+    <CardWrapper
+      {...wrapperProps}
       className="group block h-full overflow-hidden rounded-2xl border border-black/10 bg-white shadow-sm transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-lg"
     >
       {/* Thumbnail */}
@@ -96,6 +96,6 @@ export default function TrainerVideosList({ video }) {
           </span>
         </div>
       </div>
-    </Link>
+    </CardWrapper>
   );
 }

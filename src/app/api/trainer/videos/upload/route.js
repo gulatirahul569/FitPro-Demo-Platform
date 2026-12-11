@@ -1,6 +1,42 @@
 import { put } from "@vercel/blob";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { extractExtension, hasMatchingMagicBytes } from "@/lib/fileValidation";
+
+const MAX_VIDEO_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB
+const MAX_IMAGE_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB
+
+const ALLOWED_PUBLIC_MEDIA = {
+  mp4: { contentType: "video/mp4", maxBytes: MAX_VIDEO_UPLOAD_BYTES, kind: "video" },
+  webm: { contentType: "video/webm", maxBytes: MAX_VIDEO_UPLOAD_BYTES, kind: "video" },
+  mov: { contentType: "video/quicktime", maxBytes: MAX_VIDEO_UPLOAD_BYTES, kind: "video" },
+  m4v: { contentType: "video/x-m4v", maxBytes: MAX_VIDEO_UPLOAD_BYTES, kind: "video" },
+  jpg: { contentType: "image/jpeg", maxBytes: MAX_IMAGE_UPLOAD_BYTES, kind: "image" },
+  jpeg: { contentType: "image/jpeg", maxBytes: MAX_IMAGE_UPLOAD_BYTES, kind: "image" },
+  png: { contentType: "image/png", maxBytes: MAX_IMAGE_UPLOAD_BYTES, kind: "image" },
+  webp: { contentType: "image/webp", maxBytes: MAX_IMAGE_UPLOAD_BYTES, kind: "image" },
+};
+
+async function readStreamWithLimit(body, maxBytes) {
+  if (!body) return Buffer.alloc(0);
+  const reader = body.getReader();
+  const chunks = [];
+  let total = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (!value) continue;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      throw new Error("FILE_TOO_LARGE");
+    }
+    chunks.push(Buffer.from(value));
+  }
+
+  return Buffer.concat(chunks, total);
+}
 
 export async function POST(request) {
   const session = await auth();
@@ -10,16 +46,80 @@ export async function POST(request) {
   }
 
   const { searchParams } = new URL(request.url);
-  const filename = searchParams.get("filename");
+  const rawFilename = searchParams.get("filename");
 
-  if (!filename) {
+  if (!rawFilename) {
     return NextResponse.json({ error: "Missing filename." }, { status: 400 });
   }
 
+  const ext = extractExtension(rawFilename);
+  const rule = ALLOWED_PUBLIC_MEDIA[ext];
+  if (!rule) {
+    return NextResponse.json(
+      { error: "Only MP4, WebM, MOV, M4V videos or JPG, PNG, WebP thumbnails are allowed." },
+      { status: 400 }
+    );
+  }
+
+  const reqContentType = String(request.headers.get("content-type") || "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+  if (
+    reqContentType &&
+    reqContentType !== "application/octet-stream" &&
+    !reqContentType.startsWith(rule.kind === "video" ? "video/" : "image/")
+  ) {
+    return NextResponse.json(
+      { error: "File Content-Type does not match the selected media extension." },
+      { status: 400 }
+    );
+  }
+
+  const declaredLen = Number(request.headers.get("content-length") || 0);
+  if (Number.isFinite(declaredLen) && declaredLen > rule.maxBytes) {
+    return NextResponse.json(
+      { error: `File exceeds the ${Math.round(rule.maxBytes / (1024 * 1024))} MB limit.` },
+      { status: 400 }
+    );
+  }
+
+  let buffer;
   try {
-    const blob = await put(filename, request.body, {
+    buffer = await readStreamWithLimit(request.body, rule.maxBytes);
+  } catch (err) {
+    if (err?.message === "FILE_TOO_LARGE") {
+      return NextResponse.json(
+        { error: `File exceeds the ${Math.round(rule.maxBytes / (1024 * 1024))} MB limit.` },
+        { status: 400 }
+      );
+    }
+    return NextResponse.json({ error: "Invalid upload stream." }, { status: 400 });
+  }
+
+  if (buffer.length === 0) {
+    return NextResponse.json({ error: "Uploaded file is empty." }, { status: 400 });
+  }
+
+  if (rule.kind === "image" && !hasMatchingMagicBytes(buffer, ext)) {
+    return NextResponse.json(
+      { error: "Image contents do not match the file extension." },
+      { status: 400 }
+    );
+  }
+
+  const baseName = rawFilename
+    .split(/[\\/]/)
+    .pop()
+    .replace(/[^a-zA-Z0-9._-]/g, "_")
+    .slice(0, 80);
+  const safePath = `trainer-videos/${session.user.id}/${baseName || `upload.${ext}`}`;
+
+  try {
+    const blob = await put(safePath, buffer, {
       access: "public",
       addRandomSuffix: true,
+      contentType: rule.contentType,
     });
 
     return NextResponse.json(blob);

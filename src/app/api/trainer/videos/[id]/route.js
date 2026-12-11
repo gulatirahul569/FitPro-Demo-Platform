@@ -10,10 +10,12 @@ export async function PATCH(request, { params }) {
   }
 
   const { id } = await params;
-  const { action } = await request.json();
+  const body = await request.json().catch(() => null);
+  const action = body?.action;
+  const isAdmin = session.user.role === "admin";
 
   if (action === "setDemo") {
-    const updated = await setAsDemo(id, session.user.id);
+    const updated = await setAsDemo(id, session.user.id, { isAdmin });
     if (!updated) {
       return NextResponse.json({ error: "Video not found." }, { status: 404 });
     }
@@ -31,7 +33,9 @@ export async function DELETE(request, { params }) {
   }
 
   const { id } = await params;
-  const deleted = await deleteVideo(id, session.user.id);
+  const deleted = await deleteVideo(id, session.user.id, {
+    isAdmin: session.user.role === "admin",
+  });
 
   if (!deleted) {
     return NextResponse.json({ error: "Video not found." }, { status: 404 });

@@ -302,10 +302,10 @@ export default function RegisterPage() {
                   name="password"
                   autoComplete="new-password"
                   required
-                  minLength={6}
+                  minLength={8}
                   value={form.password}
                   onChange={handleChange}
-                  placeholder="At least 6 characters"
+                  placeholder="At least 8 characters"
                   className={inputClass}
                 />
 

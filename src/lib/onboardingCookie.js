@@ -1,7 +1,12 @@
 import { createHmac, timingSafeEqual } from "crypto";
 
 function getSigningSecret() {
-  return process.env.AUTH_SECRET || process.env.CUSTOMER_KEY_SECRET || "dev-fallback-onboarding-key";
+  const secret = process.env.AUTH_SECRET || process.env.CUSTOMER_KEY_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Missing AUTH_SECRET or CUSTOMER_KEY_SECRET for onboarding verification.");
+  }
+  return "dev-fallback-onboarding-key";
 }
 
 export function signOnboardingVerification(tokenHash, leadId, ttlMs = 30 * 60 * 1000) {

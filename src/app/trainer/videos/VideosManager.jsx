@@ -39,7 +39,10 @@ export default function VideosManager({ initialVideos }) {
         }
       );
 
-      if (!videoRes.ok) throw new Error("Video upload failed.");
+      if (!videoRes.ok) {
+        const uploadErr = await videoRes.json().catch(() => ({}));
+        throw new Error(uploadErr.error || "Video upload failed.");
+      }
       const videoBlob = await videoRes.json();
 
       // Optionally upload a thumbnail image too
@@ -52,10 +55,12 @@ export default function VideosManager({ initialVideos }) {
             body: thumbnailFile,
           }
         );
-        if (thumbRes.ok) {
-          const thumbBlob = await thumbRes.json();
-          thumbnailUrl = thumbBlob.url;
+        if (!thumbRes.ok) {
+          const thumbErr = await thumbRes.json().catch(() => ({}));
+          throw new Error(thumbErr.error || "Thumbnail upload failed.");
         }
+        const thumbBlob = await thumbRes.json();
+        thumbnailUrl = thumbBlob.url;
       }
 
       // Now create the video record with the real hosted URLs
@@ -189,7 +194,7 @@ export default function VideosManager({ initialVideos }) {
 
               {!hasDemo && (
                 <p className="text-xs text-gray-500 bg-gray-50 rounded-lg px-3 py-2">
-                  This will automatically become your free Demo video, since you don't have one yet.
+                  This will automatically become your free Demo video, since you don&apos;t have one yet.
                 </p>
               )}
 

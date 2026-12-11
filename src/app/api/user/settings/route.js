@@ -1,7 +1,9 @@
 
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import { auth } from "../../../../auth";
 import { getUserById } from "@/lib/models/user";
+import { consumeRateLimit, getClientIp } from "@/lib/models/rateLimit";
 import bcrypt from "bcryptjs";
 
 export async function GET() {
@@ -142,20 +144,43 @@ export async function PUT(request) {
   try {
     const session = await auth();
 
-    if (!session?.user?.id) {
+    if (!session?.user?.id || !ObjectId.isValid(session.user.id)) {
       return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401 }
       );
     }
 
-    const body = await request.json();
+    const ip = getClientIp(request);
+    const rl = await consumeRateLimit({
+      scope: "change-password",
+      ip,
+      token: String(session.user.id),
+      max: 10,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: "Too many password change attempts. Please wait a few minutes." },
+        { status: 429 }
+      );
+    }
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid request body." },
+        { status: 400 }
+      );
+    }
 
     const {
       currentPassword,
       newPassword,
       confirmPassword,
-    } = body;
+    } = body || {};
 
     if (!currentPassword || !newPassword || !confirmPassword) {
       return NextResponse.json(
@@ -171,9 +196,9 @@ export async function PUT(request) {
       );
     }
 
-    if (newPassword.length < 6) {
+    if (newPassword.length < 8) {
       return NextResponse.json(
-        { error: "New password must be at least 6 characters." },
+        { error: "New password must be at least 8 characters." },
         { status: 400 }
       );
     }

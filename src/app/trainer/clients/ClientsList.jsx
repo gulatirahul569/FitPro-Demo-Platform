@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Mail, MoreVertical } from "lucide-react";
+import { Search, Mail } from "lucide-react";
 
 export default function ClientsList({ clients }) {
   const [search, setSearch] = useState("");
@@ -53,7 +53,7 @@ export default function ClientsList({ clients }) {
         <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
           <p className="text-gray-500 text-sm">
             No clients yet — once someone books a session with you,
-            they'll show up here.
+            they&apos;ll show up here.
           </p>
         </div>
       ) : filteredClients.length === 0 ? (
@@ -61,7 +61,7 @@ export default function ClientsList({ clients }) {
           <p className="text-gray-500 text-sm">
             No clients found matching{" "}
             <span className="font-medium text-gray-700">
-              "{search}"
+              &ldquo;{search}&rdquo;
             </span>
             .
           </p>
@@ -137,17 +137,11 @@ export default function ClientsList({ clients }) {
                 <div className="md:col-span-2 flex items-center justify-start md:justify-end gap-2">
                   <a
                     href={`mailto:${client.email}`}
+                    aria-label={`Email ${client.name || "client"}`}
                     className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:border-black hover:text-black transition-colors"
                   >
                     <Mail size={14} />
                   </a>
-
-                  <button
-                    type="button"
-                    className="w-8 h-8 rounded-lg border border-gray-200 flex items-center justify-center text-gray-500 hover:border-black hover:text-black transition-colors"
-                  >
-                    <MoreVertical size={14} />
-                  </button>
                 </div>
               </div>
             ))}

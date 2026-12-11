@@ -1,9 +1,14 @@
 import { auth } from "@/auth";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { FEATURES } from "@/lib/features";
 import { getAllGyms } from "@/lib/models/gym";
 import GymsManager from "./GymsManager";
 
 export default async function AdminGymsPage() {
+  if (!FEATURES.gyms) {
+    notFound();
+  }
+
   const session = await auth();
 
   if (!session?.user || session.user.role !== "admin") {

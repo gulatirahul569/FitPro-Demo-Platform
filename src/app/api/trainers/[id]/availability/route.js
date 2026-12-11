@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { FEATURES } from "@/lib/features";
 import { getTrainerSchedule } from "@/lib/models/trainerProfile";
 import { getBookingsByTrainer } from "@/lib/models/booking";
 
@@ -51,6 +52,10 @@ function generateTimeSlots(start, end) {
 }
 
 export async function GET(request, { params }) {
+  if (!FEATURES.directBooking) {
+    return NextResponse.json({ error: "Not available." }, { status: 404 });
+  }
+
   try {
     const { id } = await params;
 

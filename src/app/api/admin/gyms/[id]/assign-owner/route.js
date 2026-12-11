@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
 import { auth } from "@/auth";
-import { assignGymOwner } from "@/lib/models/gym";
+import { assignGymOwner, getGymById } from "@/lib/models/gym";
 import { findUserByEmailForAssignment, setUserRole } from "@/lib/models/user";
 
 export async function POST(request, { params }) {
@@ -11,10 +12,25 @@ export async function POST(request, { params }) {
   }
 
   const { id } = await params;
-  const { email } = await request.json();
+  if (!ObjectId.isValid(id)) {
+    return NextResponse.json({ error: "Invalid gym id." }, { status: 400 });
+  }
 
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
+
+  const email = String(body?.email || "").trim();
   if (!email) {
     return NextResponse.json({ error: "Email is required." }, { status: 400 });
+  }
+
+  const existingGym = await getGymById(id);
+  if (!existingGym) {
+    return NextResponse.json({ error: "Gym not found." }, { status: 404 });
   }
 
   const user = await findUserByEmailForAssignment(email);
@@ -29,12 +45,12 @@ export async function POST(request, { params }) {
 
   const userId = user._id.toString();
 
-  await setUserRole(userId, "gym-owner");
   const gym = await assignGymOwner(id, userId);
-
   if (!gym) {
     return NextResponse.json({ error: "Gym not found." }, { status: 404 });
   }
+
+  await setUserRole(userId, "gym-owner");
 
   return NextResponse.json({
     gym,

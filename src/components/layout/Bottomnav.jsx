@@ -12,7 +12,6 @@ import {
   LogIn,
   Package,
   CalendarPlus,
-  Info,
   Calculator,
 } from "lucide-react";
 import { FEATURES } from "@/lib/features";
@@ -24,7 +23,9 @@ export default function BottomNav() {
   const isLoggedIn = status === "authenticated";
   const role = session?.user?.role;
 
-  const profileHref = isLoggedIn ? `/${role}/dashboard` : "/login";
+  const profileHref = isLoggedIn
+    ? `/${role || "user"}/dashboard`
+    : "/login";
 
   const isDashboard =
     pathname.startsWith("/user/") ||
@@ -79,13 +80,6 @@ export default function BottomNav() {
     isActive: pathname.startsWith("/bmi-calculator"),
   };
 
-  const aboutTab = {
-    href: "/about",
-    label: "About",
-    icon: Info,
-    isActive: pathname === "/about" || (pathname === "/" && false),
-  };
-
   const demoTab = {
     href: "/book-demo",
     label: "Book Demo",
@@ -102,14 +96,13 @@ export default function BottomNav() {
   };
 
   // Keep Book Demo in the center whenever it is available.
-  // Five tabs: Home | Packages | Book Demo | About | Login/Dashboard
   const tabs = showBookDemo
     ? [homeTab, bmiTab, demoTab, packagesTab, profileTab]
     : [homeTab, bmiTab, packagesTab, profileTab];
 
   // Use optional feature tabs only if there is room.
   const finalTabs =
-    optionalTabs.length > 0
+    optionalTabs.length > 0 && tabs.length < 5
       ? [
           ...tabs.slice(0, 2),
           ...optionalTabs.slice(0, Math.max(0, 5 - tabs.length)),

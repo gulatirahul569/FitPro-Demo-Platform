@@ -122,6 +122,7 @@
   function MobileStack({ list }) {
     const [activeIndex, setActiveIndex] = useState(0);
     const [dragX, setDragX] = useState(0);
+    const [isDragging, setIsDragging] = useState(false);
     const [exiting, setExiting] = useState(null); // "left" | "right" | null
     const dragState = useRef({ startX: 0, isDragging: false, moved: false });
 
@@ -141,6 +142,7 @@
     const handlePointerDown = (e) => {
       if (exiting) return;
       dragState.current = { startX: e.clientX, isDragging: true, moved: false };
+      setIsDragging(true);
       e.currentTarget.setPointerCapture(e.pointerId);
     };
 
@@ -154,6 +156,7 @@
     const handlePointerUp = () => {
       if (!dragState.current.isDragging) return;
       dragState.current.isDragging = false;
+      setIsDragging(false);
 
       if (Math.abs(dragX) > SWIPE_THRESHOLD) {
         cycle(dragX > 0 ? "right" : "left");
@@ -181,7 +184,7 @@
                   transform: `translateX(${dragX + exitOffset}px) rotate(${
                     (dragX + exitOffset) / 18
                   }deg)`,
-                  transition: dragState.current.isDragging
+                  transition: isDragging
                     ? "none"
                     : "transform 0.3s ease, opacity 0.3s ease",
                   opacity: exiting ? 0 : 1,

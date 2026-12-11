@@ -2,7 +2,7 @@ export const BRAND = {
   name: "KP WELLORA",
   nameParts: ["KP ", "WELLORA"],
   tagline: "Your fitness journey starts here.",
-  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@yourdomain.com",
+  supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@kpwellora.com",
 
   colors: {
     // Primary brand green

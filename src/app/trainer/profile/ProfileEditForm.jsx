@@ -16,7 +16,9 @@ import {
   Globe,
   ShieldAlert,
   Wallet,
+  IndianRupee,
 } from "lucide-react";
+import { FEATURES } from "@/lib/features";
 
 const categories = [
   { label: "Select a category", value: "" },
@@ -52,6 +54,7 @@ export default function ProfileEditForm({ initialData, onCancel, onSaved }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!FEATURES.gyms) return;
     fetch("/api/gyms/public")
       .then((res) => res.json())
       .then((data) => setGyms(data.gyms || []))
@@ -84,6 +87,7 @@ export default function ProfileEditForm({ initialData, onCancel, onSaved }) {
       dob: form.dobInput || undefined,
       specialization: form.specialization,
       category: form.category,
+      price: form.price !== undefined && form.price !== "" ? Number(form.price) : undefined,
       experience: form.experience,
       certification: form.certification,
       location: form.location,
@@ -206,24 +210,45 @@ export default function ProfileEditForm({ initialData, onCancel, onSaved }) {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">Affiliated Gym (optional)</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1.5">
+            Monthly Coaching Fee (₹) *
+          </label>
           <div className="relative">
-            <Building2 size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-            <select
-              name="gymId"
-              value={form.gymId || ""}
+            <IndianRupee size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type="number"
+              name="price"
+              min="1"
+              step="1"
+              value={form.price ?? ""}
               onChange={handleChange}
-              className="w-full pl-11 pr-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all bg-white"
-            >
-              <option value="">Not affiliated with a gym</option>
-              {gyms.map((gym) => (
-                <option key={gym._id} value={gym._id}>
-                  {gym.name} — {gym.location}
-                </option>
-              ))}
-            </select>
+              placeholder="e.g. 5000"
+              className="w-full pl-11 pr-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all"
+            />
           </div>
         </div>
+
+        {FEATURES.gyms && (
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">Affiliated Gym (optional)</label>
+            <div className="relative">
+              <Building2 size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+              <select
+                name="gymId"
+                value={form.gymId || ""}
+                onChange={handleChange}
+                className="w-full pl-11 pr-4 py-2.5 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-black/10 focus:border-black transition-all bg-white"
+              >
+                <option value="">Not affiliated with a gym</option>
+                {gyms.map((gym) => (
+                  <option key={gym._id} value={gym._id}>
+                    {gym.name} — {gym.location}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
 
         <Field label="Experience *" name="experience" icon={Briefcase} value={form.experience} onChange={handleChange} placeholder="e.g. 5 years" />
         <Field label="Certification" name="certification" icon={Award} value={form.certification} onChange={handleChange} />

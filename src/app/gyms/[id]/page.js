@@ -9,11 +9,16 @@ import {
   UsersRound,
 } from "lucide-react";
 
+import { FEATURES } from "@/lib/features";
 import { getGymById, getTrainersByGymId } from "@/lib/models/gym";
 import TrainerCard from "@/components/trainers/TrainerCard";
 import Reveal from "@/components/ui/Reveal";
 
 export default async function GymDetailPage({ params }) {
+  if (!FEATURES.gyms) {
+    notFound();
+  }
+
   const { id } = await params;
 
   const gym = await getGymById(id);

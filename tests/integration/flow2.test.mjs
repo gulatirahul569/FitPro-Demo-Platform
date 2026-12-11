@@ -31,8 +31,11 @@ async function mainLead(over = {}) {
   const { leadId } = await createLead({ name: `Cust ${n}`, phone: `91000000${String(n).padStart(2, "0")}`, email: `c${n}@x.com`,
     address: "Panipat", pinCode: "132103", goal: "Weight loss", slots: [], packageSlug: "mini", packageName: "Mini", packageType: "main",
     paymentStatus: "paid", amount: 500000, currency: "INR", ...over });
-  // mark paid with a payment id, like the Razorpay confirmation does
-  await db.collection("leads").updateOne({ leadId }, { $set: { razorpayPaymentId: `pay_${n}`, paymentStatus: "paid" } });
+  // mark paid with a payment id & complete onboarding, like Razorpay + onboarding do
+  await db.collection("leads").updateOne(
+    { leadId },
+    { $set: { razorpayPaymentId: `pay_${n}`, paymentStatus: "paid", onboardingStatus: "complete" } }
+  );
   return getLeadByLeadId(leadId);
 }
 const day = (i) => `2099-06-${String(10 + i).padStart(2, "0")}`;

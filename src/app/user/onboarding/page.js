@@ -96,6 +96,7 @@ export default function UserOnboardingPage() {
           )}
 
           <CustomerOnboardingForm
+            key={activeLead.leadId}
             endpoint="/api/user/onboarding"
             extraFields={{ leadId: activeLead.leadId }}
             prefill={{

@@ -23,6 +23,7 @@ const ROLE_HOME = {
   admin: "/admin/dashboard",
   trainer: "/trainer/dashboard",
   sales: "/sales/dashboard",
+  "gym-owner": "/gym-owner/dashboard",
 };
 
 function GoogleIcon() {

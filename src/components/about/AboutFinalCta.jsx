@@ -32,7 +32,7 @@ export default function AboutFinalCta() {
               <h2 className="mx-auto max-w-3xl text-3xl font-black leading-tight text-white sm:text-4xl md:text-5xl">
                 Ready to experience a
                 <br />
-                <span className="text-white bg-clip-text text-transparent">
+                <span className="text-wellness-light">
                   fitness demo at home?
                 </span>
               </h2>

@@ -60,6 +60,7 @@ export async function deleteGym(id) {
 }
 
 export async function assignGymOwner(gymId, ownerId) {
+  if (!ObjectId.isValid(gymId)) return null;
   const db = await getDb();
 
   const result = await db.collection("gyms").findOneAndUpdate(
