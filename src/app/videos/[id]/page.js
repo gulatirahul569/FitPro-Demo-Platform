@@ -118,7 +118,7 @@ export default async function VideoDetailPage({ params }) {
 
         {/* Video player */}
         <Reveal>
-          <div className="overflow-hidden rounded-[2rem] border border-gray-200/80 bg-black shadow-xl shadow-black/10">
+          <div className="overflow-hidden rounded-2xl border border-gray-200/80 bg-black shadow-xl shadow-black/10 sm:rounded-[2rem]">
             <VideoPlayer
               videoUrl={safeVideoUrl}
               thumbnail={video.thumbnail}
@@ -128,10 +128,10 @@ export default async function VideoDetailPage({ params }) {
           </div>
         </Reveal>
 
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="mt-6 grid grid-cols-1 gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           {/* Main details card */}
           <Reveal delay={80}>
-            <div className="rounded-[2rem] border border-gray-200/80 bg-white p-6 shadow-sm sm:p-8 lg:p-10">
+            <div className="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-sm sm:rounded-[2rem] sm:p-8 lg:p-10">
               <div className="mb-4 flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-gray-800">
                   <Sparkles size={12} className="text-[#46670f]" />
@@ -139,7 +139,7 @@ export default async function VideoDetailPage({ params }) {
                 </span>
               </div>
 
-              <h1 className="text-3xl font-black leading-tight tracking-tight text-black sm:text-4xl">
+              <h1 className="text-2xl font-black leading-tight tracking-tight text-black sm:text-4xl">
                 {video.title}
               </h1>
 

@@ -61,13 +61,13 @@ export default async function TrainerVideosPage({ params }) {
         </Link>
 
         {/* Modern Header Banner */}
-        <div className="mb-14 overflow-hidden rounded-[2.5rem] bg-gray-50 p-8 sm:p-12 ring-1 ring-black/5">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div className="mb-10 overflow-hidden rounded-3xl bg-gray-50 p-6 ring-1 ring-black/5 sm:mb-14 sm:rounded-[2.5rem] sm:p-12">
+          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="max-w-2xl">
               <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-black/5 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-black">
                 <Sparkles size={14} className="text-black" /> Training Library
               </div>
-              <h1 className="text-4xl font-black tracking-tight text-black sm:text-5xl">
+              <h1 className="text-3xl font-black tracking-tight text-black sm:text-5xl">
                 Workouts by {trainer.name}
               </h1>
               <p className="mt-4 text-base leading-relaxed text-gray-600 sm:text-lg">

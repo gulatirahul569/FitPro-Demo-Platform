@@ -57,7 +57,7 @@ export default async function PackagesPreview() {
           {packages.map((pkg, index) => (
             <Reveal key={pkg.slug} delay={index * 120} className="h-full">
               {/* Full-card image: it fills the whole card and the text sits on top. */}
-              <div className="group relative isolate flex h-full min-h-[340px] min-w-0 flex-col justify-end overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-slate-900/20 sm:min-h-[400px] md:min-h-[440px]">
+              <div className="group relative isolate flex h-full min-h-[290px] min-w-0 flex-col justify-end overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg shadow-slate-900/10 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-slate-900/20 sm:min-h-[380px] md:min-h-[440px]">
                 <PackageImage
                   src={imageFor(pkg)}
                   alt={pkg.name}

@@ -171,7 +171,7 @@ function TrainersContent() {
 
         {/* Restrained image treatment */}
         <div className="absolute inset-0 -z-10 bg-wellness/5" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/70 via-black/40 to-black/15" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/60 to-black/35 sm:bg-gradient-to-r sm:from-black/70 sm:via-black/40 sm:to-black/15" />
 
         {/* Subtle decorations */}
         <DriftBlobs className="opacity-25" />
@@ -358,8 +358,8 @@ function TrainersContent() {
 
           {/* Trainer cards */}
           {showSkeleton ? (
-            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3, 4, 5, 6].map((item) => (
+            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
                 <div
                   key={item}
                   className="overflow-hidden rounded-3xl border border-border bg-surface"

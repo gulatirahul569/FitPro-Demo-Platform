@@ -183,7 +183,7 @@ function VideosContent() {
         />
 
         <div className="absolute inset-0 -z-10 bg-wellness/5" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/45 to-black/15" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/60 to-black/35 sm:bg-gradient-to-r sm:from-black/75 sm:via-black/45 sm:to-black/15" />
 
         <DriftBlobs className="opacity-25" />
         <OrbitRing className="-right-24 top-12 opacity-20 sm:right-0 md:top-16" />
@@ -281,44 +281,47 @@ function VideosContent() {
                 )}
               </div>
 
-              {/* Category select filter */}
-              <div className="relative min-w-full sm:min-w-[210px] lg:min-w-[220px]">
-                <SlidersHorizontal
-                  size={17}
-                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/40"
-                />
-                <select
-                  value={category}
-                  onChange={(event) => setCategory(event.target.value)}
-                  aria-label="Filter videos by category"
-                  className="w-full cursor-pointer appearance-none rounded-full border border-border bg-surface-muted py-3.5 pl-11 pr-10 text-sm font-medium text-ink outline-none transition-colors duration-300 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl"
-                >
-                  {categories.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-ink/40">
-                  ▼
-                </span>
-              </div>
+              {/* Filter dropdowns: stacked on phone, 2-col on tablet, inline on desktop */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:w-auto">
+                {/* Category select filter */}
+                <div className="relative min-w-0 sm:min-w-[200px] lg:min-w-[220px]">
+                  <SlidersHorizontal
+                    size={17}
+                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink/40"
+                  />
+                  <select
+                    value={category}
+                    onChange={(event) => setCategory(event.target.value)}
+                    aria-label="Filter videos by category"
+                    className="w-full cursor-pointer appearance-none rounded-full border border-border bg-surface-muted py-3.5 pl-11 pr-10 text-sm font-medium text-ink outline-none transition-colors duration-300 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl"
+                  >
+                    {categories.map((item) => (
+                      <option key={item.value} value={item.value}>
+                        {item.label}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-ink/40">
+                    ▼
+                  </span>
+                </div>
 
-              {/* Sort select */}
-              <div className="relative min-w-full sm:min-w-[180px] lg:min-w-[190px]">
-                <select
-                  value={sortBy}
-                  onChange={(event) => setSortBy(event.target.value)}
-                  aria-label="Sort videos"
-                  className="w-full cursor-pointer appearance-none rounded-full border border-border bg-surface-muted py-3.5 pl-4 pr-10 text-sm font-medium text-ink outline-none transition-colors duration-300 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl"
-                >
-                  <option value="featured">Sort: Featured</option>
-                  <option value="rating">Highest Rated</option>
-                  <option value="title">Title (A–Z)</option>
-                </select>
-                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-ink/40">
-                  ▼
-                </span>
+                {/* Sort select */}
+                <div className="relative min-w-0 sm:min-w-[180px] lg:min-w-[190px]">
+                  <select
+                    value={sortBy}
+                    onChange={(event) => setSortBy(event.target.value)}
+                    aria-label="Sort videos"
+                    className="w-full cursor-pointer appearance-none rounded-full border border-border bg-surface-muted py-3.5 pl-4 pr-10 text-sm font-medium text-ink outline-none transition-colors duration-300 focus:border-wellness focus:ring-4 focus:ring-wellness/10 lg:rounded-2xl"
+                  >
+                    <option value="featured">Sort: Featured</option>
+                    <option value="rating">Highest Rated</option>
+                    <option value="title">Title (A–Z)</option>
+                  </select>
+                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs text-ink/40">
+                    ▼
+                  </span>
+                </div>
               </div>
             </div>
 

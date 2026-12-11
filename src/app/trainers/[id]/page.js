@@ -184,7 +184,7 @@ export default async function TrainerProfilePage({ params }) {
 
         {/* Hero Section */}
         <section className="mb-10 lg:mb-12">
-          <div className="overflow-hidden rounded-[2.5rem] bg-white border border-gray-200/80 shadow-sm">
+          <div className="overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-sm sm:rounded-[2.5rem]">
             <div className="grid grid-cols-1 lg:grid-cols-[440px_1fr]">
               {/* Profile Image Column */}
               <div className="relative aspect-[4/5] overflow-hidden lg:aspect-auto">
@@ -221,7 +221,7 @@ export default async function TrainerProfilePage({ params }) {
               </div>
 
               {/* Profile Details Column */}
-              <div className="flex flex-col justify-center p-8 sm:p-12 lg:p-14">
+              <div className="flex flex-col justify-center p-6 sm:p-12 lg:p-14">
                 <div className="mb-3 flex items-center gap-2">
                   <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-gray-700">
                     <Sparkles size={12} className="text-black" /> Pro Trainer
@@ -229,10 +229,10 @@ export default async function TrainerProfilePage({ params }) {
                 </div>
 
                 <div className="mb-2 flex items-center gap-3">
-                  <h1 className="text-4xl font-black tracking-tight text-black sm:text-5xl lg:text-6xl">
+                  <h1 className="text-3xl font-black tracking-tight text-black sm:text-5xl lg:text-6xl">
                     {trainer.name}
                   </h1>
-                  <BadgeCheck size={32} className="shrink-0 text-black" />
+                  <BadgeCheck size={28} className="shrink-0 text-black sm:h-8 sm:w-8" />
                 </div>
 
                 <p className="text-lg font-bold text-gray-500 sm:text-xl">

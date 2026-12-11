@@ -233,10 +233,10 @@ export default function WhatWeDo() {
 
               return (
                 <Reveal key={service.number} delay={index * 70}>
-                  <div className="group relative flex w-full items-stretch overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/20 md:min-h-[116px]">
+                  <div className="group relative flex w-full flex-col-reverse items-stretch overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/20 sm:flex-row md:min-h-[116px]">
                     {/* Text Content */}
-                    <div className="relative z-10 flex flex-1 items-center gap-3.5 p-4 sm:gap-4 sm:p-5">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-white backdrop-blur-sm transition-colors duration-300 group-hover:border-wellness group-hover:bg-wellness">
+                    <div className="relative z-10 flex flex-1 items-center gap-3.5 p-4 pt-2 sm:gap-4 sm:p-5">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-white backdrop-blur-sm transition-colors duration-300 group-hover:border-wellness group-hover:bg-wellness sm:h-11 sm:w-11">
                         <Icon size={19} />
                       </div>
 
@@ -257,17 +257,24 @@ export default function WhatWeDo() {
                       </div>
                     </div>
 
-                    {/* Merged Photo Panel on Right */}
-                    <div className="relative -ml-10 w-32 shrink-0 overflow-hidden sm:-ml-16 sm:w-48 md:w-52">
+                    {/* Merged Photo Panel: top banner on mobile, right-merged on sm+ */}
+                    <div className="relative h-32 w-full shrink-0 overflow-hidden sm:-ml-16 sm:h-auto sm:w-48 md:w-52">
                       <PackageImage
                         src={service.image}
                         alt={service.title}
-                        sizes="(min-width: 768px) 208px, 128px"
+                        sizes="(min-width: 768px) 208px, (min-width: 640px) 192px, 100vw"
                         loading="eager"
                         className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${service.imagePosition}`}
                       />
                       <div
-                        className="pointer-events-none absolute -inset-y-px -left-1 right-0 z-10"
+                        className="pointer-events-none absolute -bottom-1 inset-x-0 top-0 z-10 sm:hidden"
+                        style={{
+                          background:
+                            "linear-gradient(to top, #0f172a 0%, #0f172a 12%, rgba(15, 23, 42, 0.55) 48%, rgba(15, 23, 42, 0) 100%)",
+                        }}
+                      />
+                      <div
+                        className="pointer-events-none absolute -inset-y-px -left-1 right-0 z-10 hidden sm:block"
                         style={{
                           background:
                             "linear-gradient(to right, #0f172a 0%, #0f172a 10%, rgba(15, 23, 42, 0.8) 34%, rgba(15, 23, 42, 0.22) 66%, rgba(15, 23, 42, 0) 100%)",

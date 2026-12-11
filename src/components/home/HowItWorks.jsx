@@ -245,10 +245,10 @@ export default function HowItWorks() {
           <div className="flex flex-col gap-4 sm:gap-5 md:gap-6">
             {steps.map((step) => (
               <div key={step.number}>
-                <div className="group relative flex items-stretch overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/20 md:min-h-[132px]">
+                <div className="group relative flex flex-col-reverse items-stretch overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-slate-900/20 sm:flex-row md:min-h-[132px]">
                   {/* Text Content */}
-                  <div className="relative z-10 flex flex-1 items-center gap-4 p-4 sm:gap-5 sm:p-5 lg:px-6">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/15 text-sm font-black text-white backdrop-blur-sm transition-colors duration-300 group-hover:border-wellness group-hover:bg-wellness sm:h-12 sm:w-12 sm:text-base">
+                  <div className="relative z-10 flex flex-1 items-center gap-3.5 p-4 pt-2 sm:gap-5 sm:p-5 lg:px-6">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/15 text-sm font-black text-white backdrop-blur-sm transition-colors duration-300 group-hover:border-wellness group-hover:bg-wellness sm:h-12 sm:w-12 sm:text-base">
                       {step.number}
                     </div>
 
@@ -262,17 +262,24 @@ export default function HowItWorks() {
                     </div>
                   </div>
 
-                  {/* Merged Photo Panel (overlaps softly behind right side of text) */}
-                  <div className="relative -ml-10 w-36 shrink-0 overflow-hidden sm:-ml-16 sm:w-52 md:w-56">
+                  {/* Merged Photo Panel: full-width top strip on mobile, right-merged on sm+ */}
+                  <div className="relative h-32 w-full shrink-0 overflow-hidden sm:-ml-16 sm:h-auto sm:w-52 md:w-56">
                     <PackageImage
                       src={step.image}
                       alt={step.title}
-                      sizes="(min-width: 768px) 224px, 144px"
+                      sizes="(min-width: 768px) 224px, (min-width: 640px) 208px, 100vw"
                       loading="eager"
                       className={`h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 ${step.imagePosition}`}
                     />
                     <div
-                      className="pointer-events-none absolute -inset-y-px -left-1 right-0 z-10"
+                      className="pointer-events-none absolute -bottom-1 inset-x-0 top-0 z-10 sm:hidden"
+                      style={{
+                        background:
+                          "linear-gradient(to top, #0f172a 0%, #0f172a 12%, rgba(15, 23, 42, 0.55) 48%, rgba(15, 23, 42, 0) 100%)",
+                      }}
+                    />
+                    <div
+                      className="pointer-events-none absolute -inset-y-px -left-1 right-0 z-10 hidden sm:block"
                       style={{
                         background:
                           "linear-gradient(to right, #0f172a 0%, #0f172a 10%, rgba(15, 23, 42, 0.8) 34%, rgba(15, 23, 42, 0.22) 66%, rgba(15, 23, 42, 0) 100%)",
