@@ -25,8 +25,8 @@ const allLinks = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/packages", label: "Packages" },
-  { href: "/bmi-calculator", label: "BMI Calculator" },
   { href: "/trainers", label: "Trainers", flag: "publicTrainerDirectory" },
+  { href: "/bmi-calculator", label: "BMI Calculator" },
   { href: "/videos", label: "Videos", flag: "publicVideoLibrary" },
   { href: "/gyms", label: "Gyms", flag: "gyms" },
 ];

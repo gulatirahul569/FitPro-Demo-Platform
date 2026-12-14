@@ -17,6 +17,15 @@ export default function CustomerOnboardingForm({
   onSuccess,
   submitLabel = "Submit Onboarding",
 }) {
+  const hasPresetGoal = FITNESS_GOALS.includes(prefill.goal) && prefill.goal !== "Other";
+  const initialGoal = hasPresetGoal
+    ? prefill.goal
+    : prefill.goal
+    ? "Other"
+    : FITNESS_GOALS[0];
+  const initialCustomGoal =
+    !hasPresetGoal && prefill.goal && prefill.goal !== "Other" ? prefill.goal : "";
+
   const [form, setForm] = useState({
     fullName: prefill.fullName || "",
     phone: prefill.phone || "",
@@ -25,7 +34,8 @@ export default function CustomerOnboardingForm({
     pinCode: prefill.pinCode || "",
     dob: "",
     gender: "",
-    goal: prefill.goal || FITNESS_GOALS[0],
+    goal: initialGoal,
+    customGoal: initialCustomGoal,
     healthNotes: "",
     emergencyContactName: "",
     emergencyContactPhone: "",
@@ -54,6 +64,12 @@ export default function CustomerOnboardingForm({
       return;
     }
 
+    const finalGoal = form.goal === "Other" ? form.customGoal.trim() : form.goal;
+    if (form.goal === "Other" && finalGoal.length < 2) {
+      setError("Please describe your fitness goal.");
+      return;
+    }
+
     setBusy(true);
     try {
       const fd = new FormData();
@@ -67,7 +83,7 @@ export default function CustomerOnboardingForm({
       fd.append("pinCode", form.pinCode);
       fd.append("dob", form.dob);
       fd.append("gender", form.gender);
-      fd.append("goal", form.goal);
+      fd.append("goal", finalGoal);
       fd.append("healthNotes", form.healthNotes);
       fd.append("emergencyContactName", form.emergencyContactName);
       fd.append("emergencyContactPhone", form.emergencyContactPhone);
@@ -180,6 +196,17 @@ export default function CustomerOnboardingForm({
               </option>
             ))}
           </select>
+          {form.goal === "Other" && (
+            <input
+              type="text"
+              required
+              maxLength={60}
+              value={form.customGoal}
+              onChange={(e) => update("customGoal", e.target.value)}
+              placeholder="Describe your fitness goal..."
+              className={`${inputClass} mt-2`}
+            />
+          )}
         </div>
       </div>
 

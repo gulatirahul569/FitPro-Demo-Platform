@@ -59,7 +59,8 @@ export async function POST(request) {
     const name = clean(body.name, 100);
     const email = clean(body.email, 150).toLowerCase();
     const address = clean(body.address, 300);
-    const goal = clean(body.goal, 60);
+    const selectedGoal = clean(body.goal, 60);
+    const customGoal = clean(body.customGoal, 60);
     const notes = clean(body.notes, 500);
     const packageSlug = clean(body.packageSlug, 80);
 
@@ -87,9 +88,16 @@ export async function POST(request) {
         { status: 400 }
       );
     }
-    if (!FITNESS_GOALS.includes(goal)) {
+    if (!FITNESS_GOALS.includes(selectedGoal)) {
       return NextResponse.json({ error: "Please choose a fitness goal." }, { status: 400 });
     }
+    if (selectedGoal === "Other" && customGoal.length < 2) {
+      return NextResponse.json(
+        { error: "Please describe your fitness goal." },
+        { status: 400 }
+      );
+    }
+    const goal = selectedGoal === "Other" ? customGoal : selectedGoal;
     if (body.consent !== true) {
       return NextResponse.json(
         { error: "Please accept the consent checkbox to continue." },

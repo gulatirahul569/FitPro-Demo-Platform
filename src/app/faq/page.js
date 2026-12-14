@@ -1,90 +1,124 @@
 import Link from "next/link";
-import Reveal from "@/components/ui/Reveal";
+import Image from "next/image";
+import { ArrowRight, MessageSquare } from "lucide-react";
+import FaqExplorer from "@/components/faq/FaqExplorer";
+import { DriftBlobs, OrbitRing } from "@/components/ui/Decor";
 import { BRAND } from "@/lib/brand";
 
 export const metadata = {
   title: "Frequently Asked Questions",
   description:
-    "Answers to common questions about requesting an in-home fitness demo, trainer availability, demo scheduling, payments, accounts, and your data.",
+    "Answers about booking an in-home fitness demo, next-day trainer assignment, packages, Razorpay payments, Aadhaar offline e-KYC onboarding, trainer trials, and refunds.",
   alternates: { canonical: "/faq" },
 };
 
-// Keep answers as plain text (no JSX/links) so they can also feed the
-// FAQPage structured data below. Edit freely; the page and JSON-LD update together.
+const HERO_IMAGE = "/images/pexels-280221.webp";
+
+// Plain text answers feed both the UI accordion and JSON-LD structured data.
 const groups = [
   {
+    id: "getting-started",
     title: "About KP WELLORA",
     items: [
       {
         q: `What is ${BRAND.name}?`,
-        a: `${BRAND.name} helps you request an in-home fitness demo. You share your goals, location, and preferred timings, and our team coordinates with a suitable trainer to arrange a demo at your home.`,
+        a: `${BRAND.name} connects you with certified personal fitness and yoga trainers for personalized 1-on-1 coaching at your home. You share your fitness goals, address or PIN code, and preferred time slots, and our coordination team matches you with an available coach.`,
       },
       {
-        q: "Is submitting a demo request the same as booking a demo?",
-        a: "No. Submitting a request only shares your requirements and preferred timings. A demo is confirmed only after our team coordinates a suitable time with you and a trainer.",
+        q: "What is the difference between Demo Packages and Main Packages?",
+        a: "Demo Packages are single-session trials designed to let you experience our coaching style before committing. Main Packages are full multi-session coaching programs (such as 8-session plans) that include personalized workout plans, diet guidance, and trainer-matching support.",
       },
       {
-        q: "Do I need an account to request a demo?",
-        a: "No. You can request a demo without creating an account. An account may be useful later for managing your bookings and training information.",
-      },
-    ],
-  },
-  {
-    title: "Demo requests",
-    items: [
-      {
-        q: "What details do I need to submit?",
-        a: "You will be asked for your name, phone number, email, location or PIN code, fitness goal, package interest, and three preferred time slots.",
+        q: "Do I need an account before booking a demo?",
+        a: "No. Anyone can choose a package and submit a request on the Book a Demo page without creating an account first. Once enrolled or signed in, your customer dashboard lets you track your plan and unlock full trainer workout videos.",
       },
       {
-        q: "How will I know if a trainer is available?",
-        a: "Our team checks trainer availability based on your location and preferred timings, then contacts you to discuss the available options.",
-      },
-      {
-        q: "Can I choose the date and time of my demo?",
-        a: "You can share three preferred time slots in order of priority. Our team will contact you to agree on a time that works for you and a suitable trainer.",
-      },
-      {
-        q: "What happens after I submit a request?",
-        a: "Our team reviews your request, checks suitable trainer availability, and contacts you to coordinate the next steps.",
+        q: "What free resources are available on the website?",
+        a: "You can browse certified trainers in the Trainers directory, watch free preview workouts in the Video Library, and check health metrics anytime with our interactive BMI Calculator.",
       },
     ],
   },
   {
-    title: "Demos and payments",
+    id: "booking-scheduling",
+    title: "Booking & Scheduling",
     items: [
       {
-        q: "Is the demo free?",
-        a: "Demo availability and any demo booking fee depend on the current offering. If a fee applies, our team will explain the amount and terms before payment is collected.",
+        q: "Why must bookings start from tomorrow (next day) instead of today?",
+        a: "Every booking is personally reviewed by our coordination team to verify certified trainer availability near your PIN code and confirm an exact home visit. Requiring at least one day of advance notice ensures we have enough time to match and assign a trainer smoothly.",
       },
       {
-        q: "When is payment collected?",
-        a: "Where applicable, payment is collected only after a suitable trainer and demo time have been agreed. Submitting a request does not require payment.",
+        q: "How do the three preferred date and time slots work?",
+        a: "On the Book a Demo page, your first preferred date and time choice is required, and you can add up to two additional choices on different days. Our team checks trainer availability against your preferences and confirms the final slot with you.",
       },
       {
-        q: "What happens after the demo?",
-        a: "After the demo, our team follows up to understand your experience and help you choose a package that suits your goals.",
+        q: "What if my fitness goal is not listed in the dropdown?",
+        a: "Select Other under What is your fitness goal? on the Book a Demo form, and a text field will appear where you can describe your exact goal (for example marathon prep, posture correction, or recovery). Our team and trainer will see your exact note.",
+      },
+      {
+        q: "Can I submit a request using an international phone number?",
+        a: "Yes. You can pick your country code on the booking form. Please note that demo slots and trainer visits are scheduled in India Standard Time (IST) for serviceable home-training areas.",
       },
     ],
   },
   {
-    title: "Health, account, and privacy",
+    id: "payments-trials-refunds",
+    title: "Payments, Trials & Refunds",
     items: [
       {
-        q: "Is it safe to start a new workout programme?",
-        a: "Content on KP WELLORA is general information, not medical advice. Consult a qualified healthcare professional before starting any programme, especially if you have a medical condition or injury.",
+        q: "When and how is payment collected?",
+        a: "Payment for the selected demo or main package is completed online through Razorpay checkout when you submit your booking request. Package pricing is verified securely from our catalog before your order is created.",
       },
       {
-        q: "How is my personal data used?",
-        a: "We use your information to coordinate your demo request, improve our services, and communicate with you. We do not sell your personal data. Our Privacy Policy explains what we collect and how you can access, correct, or delete it.",
+        q: "How does the 3-trainer trial work on Main Packages?",
+        a: "New customers purchasing a full Main Package start with an intro trial phase. If your first assigned trainer is not the right fit, our sales team coordinates up to three certified trainer trials so you can find the right coach before activating your regular sessions.",
       },
       {
-        q: "How can I delete my account or data?",
-        a: "Contact us with the subject Privacy request and we will process your request in line with our Privacy Policy and applicable law.",
+        q: "What happens if none of the trial trainers match what I need?",
+        a: "If all three trial coaches are marked as not a fit, your enrollment automatically moves to Refund Review so our admin team can process a refund back to your original Razorpay payment method.",
       },
       {
-        q: "I could not find my answer. What should I do?",
-        a: "Contact us through the Contact page. Our team will be happy to help.",
+        q: "What happens after I finish a Demo session?",
+        a: "After your demo session is completed, our team follows up to collect your feedback and help you transition to a full training package tailored to your goals.",
+      },
+    ],
+  },
+  {
+    id: "onboarding-kyc",
+    title: "Onboarding & Aadhaar e-KYC",
+    items: [
+      {
+        q: "What happens after I purchase a Main Package?",
+        a: "You receive a private onboarding link where you verify your phone number, enter health or injury notes and emergency contact details, and complete quick identity verification before your first trainer session is scheduled.",
+      },
+      {
+        q: "Why do you use Aadhaar Paperless Offline e-KYC ZIP verification?",
+        a: "Paperless Offline e-KYC lets us verify your identity reliably and recognize returning clients without storing sensitive government numbers. You upload the password-protected ZIP downloaded from myAadhaar along with your 4-character share code.",
+      },
+      {
+        q: "Do you store my 12-digit Aadhaar number?",
+        a: "No. We never store your 12-digit Aadhaar number. Your verification file is stored privately with restricted access, and only verified profile details needed for safe coaching and support are retained.",
+      },
+    ],
+  },
+  {
+    id: "trainers-privacy",
+    title: "Trainers, Videos & Privacy",
+    items: [
+      {
+        q: "How can certified fitness trainers join KP WELLORA?",
+        a: "Trainers can apply online through the Become a Trainer page by submitting their personal details, certifications, resume, areas served, and coaching specialization. Approved trainers receive an onboarding invite to set up their account and profile.",
+      },
+      {
+        q: "How do I unlock locked videos in the Video Library?",
+        a: "Public preview workouts on the Videos page are free to watch. Complete trainer video series unlock automatically in your customer portal once you are enrolled in an active or completed package.",
+      },
+      {
+        q: "Is KP WELLORA fitness guidance medical advice?",
+        a: "No. Workout videos, calculator metrics, and training content are for general fitness guidance only. Always consult a qualified doctor before starting a new routine, and mention any past surgeries or injuries during booking and onboarding.",
+      },
+      {
+        q: "How do I contact support or request data deletion?",
+        a: `You can reach our team anytime via the Contact page or by emailing ${BRAND.supportEmail} (use the subject Privacy request for data access or deletion requests in line with our Privacy Policy).`,
       },
     ],
   },
@@ -104,113 +138,125 @@ const jsonLd = {
 
 export default function FAQPage() {
   return (
-    <main className="min-h-screen bg-[#070d17] pt-8 text-white md:pt-28">
+    <main className="min-h-screen bg-surface-muted text-ink">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="mx-auto max-w-5xl px-6 pb-20 md:px-12">
-        <Reveal>
-          <h1 className="text-3xl font-black text-white sm:text-4xl">
-            Frequently Asked Questions
-          </h1>
+      {/* ================= HERO BANNER ================= */}
+      <section className="relative isolate overflow-hidden border-b border-border bg-ink">
+        <Image
+          src={HERO_IMAGE}
+          alt="KP WELLORA scheduling and personal training guidance"
+          fill
+          priority
+          sizes="100vw"
+          quality={80}
+          className="-z-20 object-cover object-center"
+        />
 
-          <p className="mt-4 max-w-2xl text-sm leading-7 text-white/60 sm:text-base">
-            Quick answers to common questions about requesting an in-home
-            fitness demo with {BRAND.name}.
-          </p>
+        <div className="absolute inset-0 -z-10 bg-black/65" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/55 via-black/40 to-black/75" />
 
-          <div className="mt-10 space-y-10">
-            {groups.map((group) => (
-              <section key={group.title} aria-labelledby={group.title}>
-                <h2
-                  id={group.title}
-                  className="text-xs font-bold uppercase tracking-widest text-white/40"
-                >
-                  {group.title}
-                </h2>
+        <DriftBlobs className="opacity-20" />
+        <OrbitRing className="-right-24 top-12 opacity-20 sm:right-0 md:top-16" />
 
-                <div className="mt-3 space-y-3">
-                  {group.items.map((item) => (
-                    <details
-                      key={item.q}
-                      className="group rounded-2xl border border-white/10 bg-[#0f1a2b] transition-colors open:border-white/30"
-                    >
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl p-5 text-sm font-bold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 [&::-webkit-details-marker]:hidden">
-                        {item.q}
-
-                        <span
-                          aria-hidden="true"
-                          className="shrink-0 text-lg font-normal leading-none text-white/40 transition-transform duration-200 group-open:rotate-45"
-                        >
-                          +
-                        </span>
-                      </summary>
-
-                      <p className="px-5 pb-5 text-sm leading-6 text-white/60">
-                        {item.a}
-                      </p>
-                    </details>
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
-
-          <div className="mt-14 flex flex-col items-center justify-between gap-5 rounded-3xl border border-white/10 bg-[#0f1a2b] p-6 text-center sm:flex-row sm:text-left">
-            <div>
-              <p className="text-sm font-bold text-white">
-                Still have questions?
-              </p>
-
-              <p className="mt-1 text-sm text-white/60">
-                Our team is happy to help.
-              </p>
-            </div>
-
-            <Link
-              href="/contact"
-              className="inline-flex w-full items-center justify-center rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition-colors hover:bg-gray-100 sm:w-auto"
-            >
-              Contact us
-            </Link>
-          </div>
-
+        <div className="relative z-10 mx-auto max-w-full px-6 pb-14 pt-32 md:px-12 md:pb-20 md:pt-40">
           <nav
-            aria-label="Legal pages"
-            className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/10 pt-6 text-sm font-semibold"
+            aria-label="Breadcrumb"
+            className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em]"
           >
             <Link
-              href="/privacy"
-              className="text-white transition-colors hover:text-white/60"
+              href="/"
+              className="text-wellness-light transition-colors hover:text-white"
             >
-              Privacy Policy
+              Home
             </Link>
-
-            <Link
-              href="/terms"
-              className="text-white transition-colors hover:text-white/60"
-            >
-              Terms of Service
-            </Link>
-
-            <Link
-              href="/cookies"
-              className="text-white transition-colors hover:text-white/60"
-            >
-              Cookie Policy
-            </Link>
+            <span className="text-white/40">&gt;</span>
+            <span className="text-white/90">FAQs</span>
           </nav>
 
+          <h1 className="max-w-3xl text-3xl font-black leading-tight tracking-tight text-white sm:text-5xl md:text-6xl">
+            Frequently Asked{" "}
+            <span className="text-wellness-light">Questions</span>
+          </h1>
+
+          <p className="mt-4 max-w-2xl text-sm leading-7 text-white/80 sm:text-base">
+            Clear answers on requesting an in-home demo, next-day trainer
+            scheduling, packages, Razorpay payments, e-KYC onboarding, and
+            trainer trials.
+          </p>
+
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link
+              href="/book-demo"
+              className="inline-flex items-center gap-2 rounded-full bg-wellness px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-wellness-dark"
+            >
+              Book a Demo
+              <ArrowRight size={16} />
+            </Link>
+            <Link
+              href="/packages"
+              className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+            >
+              Explore Packages
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= INTERACTIVE FAQ EXPLORER ================= */}
+      <FaqExplorer groups={groups} />
+
+      {/* ================= SUPPORT CTA + LEGAL FOOTER BAR ================= */}
+      <section className="mx-auto max-w-full px-6 pb-20 md:px-12">
+        <div className="flex flex-col items-center justify-between gap-6 rounded-3xl border border-border bg-ink p-7 text-center text-white shadow-sm sm:flex-row sm:p-9 sm:text-left">
+          <div className="flex flex-col items-center gap-4 sm:flex-row">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-wellness/20 text-wellness-light">
+              <MessageSquare size={22} />
+            </span>
+            <div>
+              <h2 className="text-lg font-extrabold text-white">
+                Still have questions?
+              </h2>
+              <p className="mt-1 text-sm text-white/75">
+                Our coordination team is happy to help with scheduling, packages,
+                or onboarding.
+              </p>
+            </div>
+          </div>
+
           <Link
-            href="/"
-            className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-white/60"
+            href="/contact"
+            className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-full bg-wellness px-6 py-3 text-sm font-semibold text-white transition hover:bg-wellness-dark sm:w-auto"
           >
+            Contact Support
+            <ArrowRight size={16} />
+          </Link>
+        </div>
+
+        <nav
+          aria-label="Legal and quick links"
+          className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6 text-sm font-semibold text-ink-muted"
+        >
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href="/privacy" className="transition hover:text-ink">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="transition hover:text-ink">
+              Terms of Service
+            </Link>
+            <Link href="/cookies" className="transition hover:text-ink">
+              Cookie Policy
+            </Link>
+          </div>
+
+          <Link href="/" className="text-ink transition hover:text-wellness">
             ← Back to home
           </Link>
-        </Reveal>
-      </div>
+        </nav>
+      </section>
     </main>
   );
 }

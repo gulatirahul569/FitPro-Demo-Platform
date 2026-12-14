@@ -14,7 +14,7 @@ import {
 import { BRAND } from "@/lib/brand";
 import { FITNESS_GOALS } from "@/lib/leadOptions";
 import { formatPrice } from "@/lib/packages";
-import { validateSlots } from "@/lib/validateSlots";
+import { minBookableDateIST, validateSlots } from "@/lib/validateSlots";
 import PhoneInput from "@/components/PhoneInput";
 import {
   DEFAULT_COUNTRY,
@@ -141,6 +141,9 @@ function validateDetails(form) {
   if (!form.packageSlug) errors.packageSlug = "Please choose a package.";
 
   if (!form.goal) errors.goal = "Please choose a fitness goal.";
+  else if (form.goal === "Other" && form.customGoal.trim().length < 2) {
+    errors.customGoal = "Please describe your fitness goal.";
+  }
 
   if (!form.consent) errors.consent = "Please accept this to continue.";
 
@@ -203,6 +206,7 @@ export default function DemoRequestForm({
     email: "",
     address: "",
     goal: "",
+    customGoal: "",
     packageSlug: startingPackage,
     notes: "",
     consent: false,
@@ -218,7 +222,7 @@ export default function DemoRequestForm({
   const [submitting, setSubmitting] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const turnstileRef = useRef(null);
-  const today = new Date().toLocaleDateString("en-CA");
+  const minDate = minBookableDateIST();
 
   useEffect(() => {
     if (!TURNSTILE_SITE_KEY || !turnstileRef.current) return;
@@ -637,6 +641,24 @@ export default function DemoRequestForm({
                     ))}
                   </select>
                   <FieldError message={fieldErrors.goal} />
+                  {form.goal === "Other" && (
+                    <div className="mt-3">
+                      <label htmlFor="field-customGoal" className={labelClass}>
+                        Please specify your fitness goal *
+                      </label>
+                      <input
+                        id="field-customGoal"
+                        type="text"
+                        className={inputClass(Boolean(fieldErrors.customGoal))}
+                        aria-invalid={Boolean(fieldErrors.customGoal)}
+                        placeholder="Type what you are looking for (e.g., marathon prep, posture)"
+                        maxLength={60}
+                        value={form.customGoal}
+                        onChange={setField("customGoal")}
+                      />
+                      <FieldError message={fieldErrors.customGoal} />
+                    </div>
+                  )}
                 </div>
               </div>
             </section>
@@ -644,7 +666,7 @@ export default function DemoRequestForm({
             <section className="border-t border-slate-200 pt-5 lg:pt-7">
               <SectionHeading
                 title="When would you like your demo?"
-                description="First choice is required. Add up to two more, each on a different day. We’ll confirm the final time with you."
+                description="First choice is required (tomorrow or later). Add up to two more, each on a different day. We’ll confirm the final time with you."
               />
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 sm:gap-3">
                 {slots.map((slot, i) => (
@@ -665,7 +687,7 @@ export default function DemoRequestForm({
                         <input
                           className={slotInputClass}
                           type="date"
-                          min={today}
+                          min={minDate}
                           value={slot.date}
                           onChange={setSlot(i, "date")}
                         />

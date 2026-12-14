@@ -25,12 +25,19 @@ function nowInIST(now = new Date()) {
   };
 }
 
+// Minimum bookable date in India (tomorrow YYYY-MM-DD) so the team has time to assign a trainer.
+export function minBookableDateIST(now = new Date()) {
+  const { date } = nowInIST(now);
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day + 1)).toISOString().slice(0, 10);
+}
+
 export function validateSlots(slots, now = new Date()) {
   if (!Array.isArray(slots) || slots.length === 0) {
     return "Please choose a date and time for your first choice.";
   }
 
-  const current = nowInIST(now);
+  const minDate = minBookableDateIST(now);
   const usedDates = new Set();
 
   for (let i = 0; i < Math.min(slots.length, LABELS.length); i++) {
@@ -54,11 +61,8 @@ export function validateSlots(slots, now = new Date()) {
       return `${label}: the date or time is not valid.`;
     }
 
-    if (
-      date < current.date ||
-      (date === current.date && time <= current.time)
-    ) {
-      return `${label}: please choose a date and time in the future.`;
+    if (date < minDate) {
+      return `${label}: please choose tomorrow or a later date so we can assign a trainer.`;
     }
 
     if (usedDates.has(date)) {

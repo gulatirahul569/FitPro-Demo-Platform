@@ -12,7 +12,7 @@ import {
   LogIn,
   Package,
   CalendarPlus,
-  Calculator,
+  Info,
 } from "lucide-react";
 import { FEATURES } from "@/lib/features";
 
@@ -73,11 +73,11 @@ export default function BottomNav() {
     isActive: pathname.startsWith("/packages"),
   };
 
-  const bmiTab = {
-    href: "/bmi-calculator",
-    label: "BMI Calc",
-    icon: Calculator,
-    isActive: pathname.startsWith("/bmi-calculator"),
+  const aboutTab = {
+    href: "/about",
+    label: "About",
+    icon: Info,
+    isActive: pathname.startsWith("/about"),
   };
 
   const demoTab = {
@@ -97,8 +97,8 @@ export default function BottomNav() {
 
   // Keep Book Demo in the center whenever it is available.
   const tabs = showBookDemo
-    ? [homeTab, bmiTab, demoTab, packagesTab, profileTab]
-    : [homeTab, bmiTab, packagesTab, profileTab];
+    ? [homeTab, aboutTab, demoTab, packagesTab, profileTab]
+    : [homeTab, aboutTab, packagesTab, profileTab];
 
   // Use optional feature tabs only if there is room.
   const finalTabs =
@@ -110,7 +110,7 @@ export default function BottomNav() {
         ].slice(0, 5)
       : tabs;
 
-  const activeColor = isDarkPage ? "text-wellness" : "text-wellness";
+  const activeColor = "text-wellness";
 
   const idleColor = isDarkPage ? "text-white/50" : "text-gray-400";
 
@@ -135,9 +135,9 @@ export default function BottomNav() {
                 className="flex flex-1 flex-col items-center justify-center gap-1"
               >
                 <span
-                  className={`flex h-9 w-9 items-center justify-center rounded-full shadow-sm transition-transform ${
-                    isDarkPage ? "bg-wellness text-white" : "bg-wellness text-white"
-                  } ${tab.isActive ? "scale-110" : ""}`}
+                  className={`flex h-9 w-9 items-center justify-center rounded-full bg-wellness text-white shadow-sm transition-transform ${
+                    tab.isActive ? "scale-110" : ""
+                  }`}
                 >
                   <Icon size={20} strokeWidth={2.4} />
                 </span>
