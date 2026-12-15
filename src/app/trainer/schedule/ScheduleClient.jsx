@@ -302,7 +302,7 @@ export default function ScheduleClient() {
                       </div>
                     </div>
                   ) : (
-                    <div className="hidden text-sm text-gray-400 lg:block lg:pr-10">
+                    <div className="text-sm text-gray-400 lg:pr-10">
                       Not available
                     </div>
                   )}

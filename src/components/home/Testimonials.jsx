@@ -41,6 +41,9 @@ export default function Testimonials() {
   const [isAnimating, setIsAnimating] = useState(false);
 
   const sliderRef = useRef(null);
+  const touchStartX = useRef(null);
+  const touchStartIndex = useRef(null);
+  const touchStartTranslate = useRef(null);
 
   const updateSliderPosition = useCallback(() => {
     if (!sliderRef.current) return;
@@ -68,35 +71,6 @@ export default function Testimonials() {
     setIsTransitioning(true);
     setActiveIndex((current) => current + 1);
   }, [activeIndex, isAnimating]);
-
-  useEffect(() => {
-    updateSliderPosition();
-
-    const resizeObserver = new ResizeObserver(() => {
-      updateSliderPosition();
-    });
-
-    if (sliderRef.current) {
-      resizeObserver.observe(sliderRef.current);
-    }
-
-    window.addEventListener("resize", updateSliderPosition);
-
-    return () => {
-      resizeObserver.disconnect();
-      window.removeEventListener("resize", updateSliderPosition);
-    };
-  }, [updateSliderPosition]);
-
-  useEffect(() => {
-    if (isAnimating) return;
-
-    const timer = setTimeout(() => {
-      handleNext();
-    }, 4000);
-
-    return () => clearTimeout(timer);
-  }, [handleNext, isAnimating]);
 
   const handlePrevious = () => {
     if (isAnimating) return;
@@ -152,6 +126,80 @@ export default function Testimonials() {
     setIsAnimating(false);
   };
 
+  // Touch swipe handlers
+  const handleTouchStart = (e) => {
+    if (isAnimating) return;
+    touchStartX.current = e.touches[0].clientX;
+    touchStartIndex.current = activeIndex;
+    touchStartTranslate.current = translateX;
+    setIsTransitioning(false);
+  };
+
+  const handleTouchMove = (e) => {
+    if (touchStartX.current === null || isAnimating) return;
+    const deltaX = touchStartX.current - e.touches[0].clientX;
+    const firstSlide = sliderRef.current?.children[0];
+    if (!firstSlide) return;
+    const slideWidth = firstSlide.getBoundingClientRect().width;
+    const gap = 32;
+    const newTranslateX = Math.max(0, Math.min(
+      testimonials.length * (slideWidth + gap),
+      touchStartTranslate.current + deltaX
+    ));
+    setTranslateX(newTranslateX);
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStartX.current === null || isAnimating) return;
+    
+    const firstSlide = sliderRef.current?.children[0];
+    if (!firstSlide) {
+      touchStartX.current = null;
+      return;
+    }
+    
+    const slideWidth = firstSlide.getBoundingClientRect().width;
+    const gap = 32;
+    const totalSlideWidth = slideWidth + gap;
+    const deltaX = touchStartX.current - (touchStartX.current - (translateX - touchStartTranslate.current));
+    // Calculate which slide we're closest to
+    const targetIndex = Math.round(translateX / totalSlideWidth);
+    const clampedIndex = Math.max(0, Math.min(testimonials.length, targetIndex));
+    
+    setActiveIndex(clampedIndex);
+    setIsTransitioning(true);
+    touchStartX.current = null;
+  };
+
+  useEffect(() => {
+    updateSliderPosition();
+
+    const resizeObserver = new ResizeObserver(() => {
+      updateSliderPosition();
+    });
+
+    if (sliderRef.current) {
+      resizeObserver.observe(sliderRef.current);
+    }
+
+    window.addEventListener("resize", updateSliderPosition);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", updateSliderPosition);
+    };
+  }, [updateSliderPosition]);
+
+  useEffect(() => {
+    if (isAnimating) return;
+
+    const timer = setTimeout(() => {
+      handleNext();
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }, [handleNext, isAnimating]);
+
   return (
     <section className="overflow-hidden bg-[#e6e8f2] py-12 md:py-28">
       <div className="mx-auto max-w-[1400px] px-6 md:px-10 lg:px-6">
@@ -203,10 +251,13 @@ export default function Testimonials() {
 
           {/* Slider */}
           <div className="relative min-w-0 w-full">
-            <div className="w-full overflow-hidden py-3">
+            <div className="w-full overflow-hidden py-3 touch-none">
               <div
                 ref={sliderRef}
                 onTransitionEnd={handleTransitionEnd}
+                onTouchStart={handleTouchStart}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
                 className={`flex gap-8 ${
                   isTransitioning
                     ? "transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"

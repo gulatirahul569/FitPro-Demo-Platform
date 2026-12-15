@@ -169,7 +169,7 @@ export default function BmiCalculatorClient() {
               Adjust your height and weight to see your BMI update instantly. Take the next step in your fitness journey with KP WELLORA.
             </p>
           </div>
-          <div className="hidden items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 lg:flex">
+          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-5 py-4 lg:hidden">
             <div className="rounded-xl bg-lime-400/10 p-3 text-lime-400"><Sparkles size={22} /></div>
             <div>
               <div className="text-sm font-bold text-white">Small steps. Stronger you.</div>

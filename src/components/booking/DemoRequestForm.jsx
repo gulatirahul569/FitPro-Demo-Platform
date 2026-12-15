@@ -399,7 +399,78 @@ export default function DemoRequestForm({
         />
       )}
       <div className="grid items-start lg:grid-cols-[0.8fr_1.2fr]">
-        {/* Info panel: hidden on mobile/tablet, visible and sticky on desktop (lg and up). */}
+        {/* Mobile info panel: visible on mobile, hidden on desktop */}
+        <aside className="lg:hidden border-border bg-surface-muted p-6 mb-6 rounded-2xl">
+          <div className="flex items-center gap-5">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-wellness text-white">
+              <Dumbbell size={22} />
+            </div>
+            <p className="text-sm font-medium text-ink-muted">
+              In-home fitness demo
+            </p>
+          </div>
+          <h2 className="mt-3 text-2xl font-semibold leading-tight tracking-tight text-ink">
+            Let&apos;s find a time that works for you.
+          </h2>
+          <p className="mt-4 text-sm leading-7 text-ink-muted">
+            Share a few details about yourself and your fitness goals. Our team
+            will get in touch to discuss trainer availability and arrange your
+            demo.
+          </p>
+
+          <div className="my-5 border-t border-border" />
+          <div className="space-y-4">
+            <div className="flex gap-3">
+              <Dumbbell size={19} className="mt-0.5 shrink-0 text-wellness" />
+              <div>
+                <p className="text-sm font-medium text-ink">
+                  Built around your goals
+                </p>
+                <p className="mt-1 text-sm leading-6 text-ink-muted">
+                  Tell us what you&apos;re working towards so we can understand what
+                  kind of support you need.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <CalendarDays size={19} className="mt-0.5 shrink-0 text-wellness" />
+              <div>
+                <p className="text-sm font-medium text-ink">
+                  Your preferred schedule
+                </p>
+                <p className="mt-1 text-sm leading-6 text-ink-muted">
+                  Add up to three date and time options that suit you. Our team
+                  will confirm availability with you.
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <MapPin size={19} className="mt-0.5 shrink-0 text-wellness" />
+              <div>
+                <p className="text-sm font-medium text-ink">
+                  Trainer availability near you
+                </p>
+                <p className="mt-1 text-sm leading-6 text-ink-muted">
+                  We&apos;ll use your area to check whether a trainer is available
+                  nearby.
+                </p>
+              </div>
+            </div>
+          </div>
+          <p className="mt-5 rounded-lg border border-border bg-white p-4 text-sm leading-6 text-ink-muted">
+            <span className="font-medium text-ink">
+              Secure online payment.
+            </span>{" "}
+            Your package amount is paid when you submit, which confirms your
+            request. If we can&apos;t arrange a demo for you, you&apos;ll be refunded.
+          </p>
+          <p className="mt-3 text-sm leading-6 text-ink-muted">
+            We&apos;ll contact you to discuss availability, answer any questions, and
+            confirm the arrangements before your demo.
+          </p>
+        </aside>
+
+        {/* Desktop info panel: hidden on mobile/tablet, visible and sticky on desktop (lg and up). */}
         <aside className="hidden border-border bg-surface-muted p-9 lg:sticky lg:top-6 lg:block lg:self-start lg:rounded-l-2xl lg:border-r">
           <div className="flex items-center gap-5">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-wellness text-white">

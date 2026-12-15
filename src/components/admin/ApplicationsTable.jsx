@@ -110,7 +110,8 @@ export default function ApplicationsTable({ applications }) {
         />
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
+      {/* Desktop table */}
+      <div className="hidden md:block overflow-x-auto rounded-2xl border border-gray-200 bg-white">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="border-b border-gray-200 bg-gray-50 text-xs font-semibold uppercase tracking-wide text-gray-500">
@@ -188,6 +189,74 @@ export default function ApplicationsTable({ applications }) {
             )}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile cards */}
+      <div className="md:hidden space-y-3">
+        {filtered.map((app) => {
+          const stage = resolveStage(app);
+          return (
+            <Link
+              key={app._id}
+              href={`/admin/applications/${app._id}`}
+              className="block rounded-2xl border border-gray-200 bg-white p-4 hover:border-black/20 hover:shadow-sm transition"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-semibold text-black truncate">{app.name}</span>
+                    {app.emailVerifiedAt && (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" title="Email verified" />
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-xs text-gray-500 truncate">{app.email}</p>
+                  {app.applicationId && (
+                    <p className="mt-0.5 font-mono text-[11px] text-gray-400">{app.applicationId}</p>
+                  )}
+                </div>
+                <span
+                  className={`inline-flex shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${stageBadgeClass(stage)}`}
+                >
+                  {STAGE_LABELS[stage] || stage}
+                </span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <p className="text-gray-400">Specialization</p>
+                  <p className="mt-0.5 font-medium text-gray-900 truncate">{app.specialization}</p>
+                </div>
+                <div>
+                  <p className="text-gray-400">City</p>
+                  <p className="mt-0.5 font-medium text-gray-500">{app.city || "—"}</p>
+                </div>
+                <div>
+                  <p className="text-gray-400">Experience</p>
+                  <p className="mt-0.5 font-medium text-gray-700">
+                    {typeof app.experience === "number" ? `${app.experience} yrs` : app.experience || "—"}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-gray-400">Submitted</p>
+                  <p className="mt-0.5 font-medium text-gray-500">
+                    {app.createdAt ? new Date(app.createdAt).toLocaleDateString("en-IN") : "—"}
+                  </p>
+                </div>
+              </div>
+
+              {stage === "interview_scheduled" && app.interview?.at && (
+                <div className="mt-3 flex items-center gap-1 text-[11px] text-gray-500">
+                  <Calendar className="h-3 w-3" /> {app.interview.at}
+                </div>
+              )}
+            </Link>
+          );
+        })}
+        {filtered.length === 0 && (
+          <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-gray-500 text-sm">
+            No applications match this filter.
+          </div>
+        )}
       </div>
     </div>
   );

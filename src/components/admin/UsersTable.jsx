@@ -309,9 +309,10 @@ export default function UsersTable({ users, currentAdminId }) {
         </button>
       </div>
 
-      <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
+      {/* Desktop table */}
+      <div className="hidden md:block bg-white rounded-2xl border border-gray-200 overflow-hidden">
         {/* Desktop-only table headings */}
-        <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3 bg-gray-50 border-b border-gray-100 text-xs font-medium text-gray-500 uppercase tracking-wide">
+        <div className="grid grid-cols-12 gap-4 px-6 py-3 bg-gray-50 border-b border-gray-100 text-xs font-medium text-gray-500 uppercase tracking-wide">
           <div className="col-span-4">User</div>
           <div className="col-span-3">Joined</div>
           <div className="col-span-2">Role</div>
@@ -369,9 +370,7 @@ export default function UsersTable({ users, currentAdminId }) {
                       Current Role
                     </p>
                     <span
-                      className={`inline-flex text-xs font-medium px-2.5 py-1 rounded-full capitalize ${
-                        roleStyles[user.role] || roleStyles.user
-                      }`}
+                      className={`inline-flex text-xs font-medium px-2.5 py-1 rounded-full capitalize ${roleStyles[user.role] || roleStyles.user}`}
                     >
                       {user.role}
                     </span>
@@ -418,6 +417,82 @@ export default function UsersTable({ users, currentAdminId }) {
 
         {filtered.length === 0 && (
           <div className="p-8 sm:p-12 text-center text-gray-500 text-sm">
+            No users match your search.
+          </div>
+        )}
+      </div>
+
+      {/* Mobile cards */}
+      <div className="md:hidden space-y-3">
+        {filtered.map((user) => {
+          const isSelf = user._id === currentAdminId;
+
+          const joinedDate = user.createdAt
+            ? new Date(user.createdAt).toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })
+            : "—";
+
+          return (
+            <div
+              key={user._id}
+              className="rounded-2xl border border-gray-200 bg-white p-4 hover:border-black/20 hover:shadow-sm transition"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center text-sm font-semibold shrink-0">
+                    {user.name?.charAt(0)?.toUpperCase() || "U"}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-medium text-black text-sm truncate">
+                      {user.name || "Unnamed User"}{" "}
+                      {isSelf && <span className="text-gray-400 font-normal">(you)</span>}
+                    </p>
+                    <p className="text-xs text-gray-500 truncate">{user.email || "No email"}</p>
+                  </div>
+                </div>
+                <span
+                  className={`inline-flex shrink-0 text-xs font-medium px-2.5 py-1 rounded-full capitalize ${roleStyles[user.role] || roleStyles.user}`}
+                >
+                  {user.role}
+                </span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <p className="text-gray-400">Joined</p>
+                  <p className="mt-0.5 font-medium text-gray-500">{joinedDate}</p>
+                </div>
+                <div>
+                  <p className="text-gray-400">Current Role</p>
+                  <p className="mt-0.5 font-medium text-gray-500">{user.role}</p>
+                </div>
+              </div>
+
+              <div className="mt-3">
+                <label className="text-[11px] uppercase tracking-wide text-gray-400 block mb-1">Change Role</label>
+                <select
+                  value={user.role}
+                  disabled={isSelf || loadingId === user._id}
+                  onChange={(e) => handleRoleChange(user._id, e.target.value)}
+                  className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm font-medium focus:outline-none focus:border-black bg-white disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <option value="user">User</option>
+                  <option value="trainer">Trainer</option>
+                  <option value="sales">Sales</option>
+                  <option value="gym-owner">Gym Owner</option>
+                  <option value="admin">Admin</option>
+                </select>
+                {isSelf && <p className="mt-1 text-[11px] text-gray-400">You cannot change your own role.</p>}
+                {loadingId === user._id && <p className="mt-1 text-[11px] text-blue-600">Updating role…</p>}
+              </div>
+            </div>
+          );
+        })}
+        {filtered.length === 0 && (
+          <div className="rounded-2xl border border-gray-200 bg-white p-8 text-center text-gray-500 text-sm">
             No users match your search.
           </div>
         )}
