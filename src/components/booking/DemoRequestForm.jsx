@@ -187,6 +187,8 @@ function SectionHeading({ title, description }) {
 export default function DemoRequestForm({
   packages = [],
   initialPackage = "",
+  initialDate = "",
+  initialTime = "",
   source = "",
   medium = "",
   campaign = "",
@@ -212,8 +214,17 @@ export default function DemoRequestForm({
     consent: false,
     website: "",
   });
+  const minDate = minBookableDateIST();
+  const safeInitDate =
+    /^\d{4}-\d{2}-\d{2}$/.test(initialDate) && initialDate >= minDate
+      ? initialDate
+      : "";
+  const safeInitTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(initialTime)
+    ? initialTime
+    : "";
+
   const [slots, setSlots] = useState([
-    { date: "", time: "" },
+    { date: safeInitTime && !safeInitDate ? minDate : safeInitDate, time: safeInitTime },
     { date: "", time: "" },
     { date: "", time: "" },
   ]);
@@ -222,7 +233,6 @@ export default function DemoRequestForm({
   const [submitting, setSubmitting] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const turnstileRef = useRef(null);
-  const minDate = minBookableDateIST();
 
   useEffect(() => {
     if (!TURNSTILE_SITE_KEY || !turnstileRef.current) return;

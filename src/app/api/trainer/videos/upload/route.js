@@ -1,7 +1,11 @@
-import { put } from "@vercel/blob";
+import { randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { extractExtension, hasMatchingMagicBytes } from "@/lib/fileValidation";
+import {
+  createPresignedPublicUploadUrl,
+  putPublicR2Object,
+} from "@/lib/r2";
 
 const MAX_VIDEO_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB
 const MAX_IMAGE_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB
@@ -16,6 +20,17 @@ const ALLOWED_PUBLIC_MEDIA = {
   png: { contentType: "image/png", maxBytes: MAX_IMAGE_UPLOAD_BYTES, kind: "image" },
   webp: { contentType: "image/webp", maxBytes: MAX_IMAGE_UPLOAD_BYTES, kind: "image" },
 };
+
+function buildSafeKey(userId, rawFilename, ext) {
+  const baseName = String(rawFilename || `upload.${ext}`)
+    .split(/[\\/]/)
+    .pop()
+    .replace(/\.[^.]+$/, "")
+    .replace(/[^a-zA-Z0-9._-]/g, "_")
+    .slice(0, 60);
+  const suffix = randomBytes(4).toString("hex");
+  return `public/trainer-videos/${userId}/${baseName || "upload"}-${suffix}.${ext}`;
+}
 
 async function readStreamWithLimit(body, maxBytes) {
   if (!body) return Buffer.alloc(0);
@@ -45,6 +60,46 @@ export async function POST(request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const reqContentType = String(request.headers.get("content-type") || "")
+    .split(";")[0]
+    .trim()
+    .toLowerCase();
+
+  // Direct presigned upload mode for large videos (> 4 MB bypasses Vercel API body limits)
+  if (reqContentType === "application/json") {
+    const body = await request.json().catch(() => null);
+    const rawFilename = String(body?.filename || "");
+    const size = Number(body?.size || 0);
+    const ext = extractExtension(rawFilename);
+    const rule = ALLOWED_PUBLIC_MEDIA[ext];
+
+    if (!rawFilename || !rule) {
+      return NextResponse.json(
+        { error: "Only MP4, WebM, MOV, M4V videos or JPG, PNG, WebP thumbnails are allowed." },
+        { status: 400 }
+      );
+    }
+    if (!Number.isFinite(size) || size <= 0 || size > rule.maxBytes) {
+      return NextResponse.json(
+        { error: `File exceeds the ${Math.round(rule.maxBytes / (1024 * 1024))} MB limit.` },
+        { status: 400 }
+      );
+    }
+
+    try {
+      const key = buildSafeKey(session.user.id, rawFilename, ext);
+      const presign = await createPresignedPublicUploadUrl({
+        key,
+        contentType: rule.contentType,
+      });
+
+      return NextResponse.json(presign);
+    } catch (error) {
+      console.error("R2 presign upload error:", error);
+      return NextResponse.json({ error: "Upload setup failed." }, { status: 500 });
+    }
+  }
+
   const { searchParams } = new URL(request.url);
   const rawFilename = searchParams.get("filename");
 
@@ -61,10 +116,6 @@ export async function POST(request) {
     );
   }
 
-  const reqContentType = String(request.headers.get("content-type") || "")
-    .split(";")[0]
-    .trim()
-    .toLowerCase();
   if (
     reqContentType &&
     reqContentType !== "application/octet-stream" &&
@@ -108,23 +159,17 @@ export async function POST(request) {
     );
   }
 
-  const baseName = rawFilename
-    .split(/[\\/]/)
-    .pop()
-    .replace(/[^a-zA-Z0-9._-]/g, "_")
-    .slice(0, 80);
-  const safePath = `trainer-videos/${session.user.id}/${baseName || `upload.${ext}`}`;
-
   try {
-    const blob = await put(safePath, buffer, {
-      access: "public",
-      addRandomSuffix: true,
+    const key = buildSafeKey(session.user.id, rawFilename, ext);
+    const { url } = await putPublicR2Object({
+      key,
+      body: buffer,
       contentType: rule.contentType,
     });
 
-    return NextResponse.json(blob);
+    return NextResponse.json({ url, key });
   } catch (error) {
-    console.error("Blob upload error:", error);
+    console.error("R2 video upload error:", error);
     return NextResponse.json({ error: "Upload failed." }, { status: 500 });
   }
 }

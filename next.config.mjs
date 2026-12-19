@@ -1,4 +1,17 @@
 /** @type {import('next').NextConfig} */
+const r2PublicPatterns = [];
+try {
+  if (process.env.R2_PUBLIC_URL) {
+    const parsed = new URL(process.env.R2_PUBLIC_URL);
+    if (parsed.hostname && !parsed.hostname.endsWith(".r2.dev")) {
+      r2PublicPatterns.push({
+        protocol: "https",
+        hostname: parsed.hostname,
+      });
+    }
+  }
+} catch {}
+
 const nextConfig = {
   images: {
     remotePatterns: [
@@ -15,6 +28,11 @@ const nextConfig = {
         protocol: "https",
         hostname: "*.public.blob.vercel-storage.com",
       },
+      {
+        protocol: "https",
+        hostname: "*.r2.dev",
+      },
+      ...r2PublicPatterns,
     ],
     formats: ["image/avif", "image/webp"],
     qualities: [70, 75, 80, 90],

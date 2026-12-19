@@ -56,3 +56,14 @@ export function evaluateRateLimit({ count = 0, expiresAt = null, max = 10, windo
     isNewWindow: !active,
   };
 }
+
+// Rate limit configurations for specific endpoints
+export const RATE_LIMIT_CONFIG = {
+  "demo-request": { max: 12, windowMs: 15 * 60 * 1000 },
+  "login": { max: 5, windowMs: 15 * 60 * 1000 },
+  "register": { max: 3, windowMs: 60 * 60 * 1000 },
+};
+
+export function getRateLimitConfig(scope) {
+  return RATE_LIMIT_CONFIG[scope] || { max: 10, windowMs: 15 * 60 * 1000 };
+}

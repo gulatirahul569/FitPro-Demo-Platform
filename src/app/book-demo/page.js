@@ -24,6 +24,8 @@ export default async function BookDemoPage({ searchParams }) {
         <DemoRequestForm
           packages={packages}
           initialPackage={pick("package")}
+          initialDate={pick("date")}
+          initialTime={pick("time")}
           source={pick("utm_source") || pick("source")}
           medium={pick("utm_medium")}
           campaign={pick("utm_campaign")}

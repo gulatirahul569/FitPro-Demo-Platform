@@ -49,6 +49,7 @@ function normalizeImageSrc(src) {
 
     const isAllowed =
       ALLOWED_IMAGE_HOSTS.includes(url.hostname) ||
+      url.hostname.endsWith(".r2.dev") ||
       url.hostname.endsWith(".public.blob.vercel-storage.com");
 
     return { src: url.toString(), optimizable: isAllowed };

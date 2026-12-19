@@ -16,6 +16,7 @@ import {
   Loader2,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
+import MobileDashboardBackdrop from "@/components/mobile/MobileDashboardBackdrop";
 
 const navItems = [
   { href: "/sales/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -26,7 +27,9 @@ const navItems = [
 
 export default function SalesShell({ children }) {
   const pathname = usePathname();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [openPath, setOpenPath] = useState(null);
+  const sidebarOpen = openPath === pathname;
+  const setSidebarOpen = (open) => setOpenPath(open ? pathname : null);
   const [pendingNav, setPendingNav] = useState(null);
   const pendingHref =
     pendingNav && pendingNav.fromPath === pathname ? pendingNav.href : null;
@@ -37,28 +40,29 @@ export default function SalesShell({ children }) {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="mobile-dashboard-shell relative flex min-h-screen bg-[#090A0C] text-[#FAFAFA] md:bg-gray-50 md:text-inherit">
+      <MobileDashboardBackdrop />
       {sidebarOpen && (
         <div
-          className="fixed inset-x-0 top-0 bottom-16 z-30 bg-black/50 md:bottom-0 lg:hidden"
+          className="fixed inset-x-0 top-0 bottom-16 z-30 bg-black/60 md:bottom-0 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed bottom-16 left-0 top-0 z-40 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-300 md:bottom-0 lg:sticky lg:h-screen ${
+        className={`fixed bottom-16 left-0 top-0 z-40 flex w-64 flex-col border-r border-white/15 bg-[#121418]/95 backdrop-blur-xl text-[#FAFAFA] md:border-gray-200 md:bg-white md:text-inherit transition-transform duration-300 md:bottom-0 lg:sticky lg:h-screen ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        <div className="flex h-18 items-center justify-between border-b border-gray-100 px-6">
-          <Link href="/" className="text-xl font-extrabold text-black">
+        <div className="flex h-18 items-center justify-between border-b border-white/10 md:border-gray-100 px-6">
+          <Link href="/" className="text-xl font-extrabold text-[#F4F4F5] md:text-black">
             {BRAND.nameParts[0]}
-            <span className="text-gray-400">{BRAND.nameParts[1]}</span>
+            <span className="text-zinc-400 md:text-gray-400">{BRAND.nameParts[1]}</span>
           </Link>
 
           <button
             onClick={() => setSidebarOpen(false)}
-            className="text-gray-500 transition-colors hover:text-black lg:hidden"
+            className="text-zinc-400 md:text-gray-500 transition-colors hover:text-white md:hover:text-black lg:hidden"
           >
             <X size={22} />
           </button>
@@ -82,12 +86,12 @@ export default function SalesShell({ children }) {
                     setPendingNav({ href: item.href, fromPath: pathname });
                   }
                 }}
-                className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 rounded-xl md:rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-black text-white"
+                    ? "bg-[#F4F4F5] text-[#090A0C] font-semibold md:bg-black md:text-white"
                     : isPending
-                    ? "bg-gray-100 text-black"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-black"
+                    ? "bg-white/15 text-white md:bg-gray-100 md:text-black"
+                    : "text-zinc-300 hover:bg-white/10 hover:text-white md:text-gray-600 md:hover:bg-gray-100 md:hover:text-black"
                 }`}
               >
                 <Icon size={18} />
@@ -98,7 +102,7 @@ export default function SalesShell({ children }) {
           })}
         </nav>
 
-        <div className="border-t border-gray-100 p-4">
+        <div className="border-t border-white/10 md:border-gray-100 p-4">
           <Link
             href="/"
             className="hidden items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-gray-500 transition-colors hover:bg-gray-100 hover:text-black lg:flex"
@@ -110,7 +114,7 @@ export default function SalesShell({ children }) {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-red-500 transition-colors hover:bg-red-50 hover:text-red-600 lg:hidden"
+            className="flex w-full items-center gap-2 rounded-xl md:rounded-lg px-4 py-3 text-sm font-medium text-red-400 hover:bg-red-500/10 md:text-red-500 transition-colors md:hover:bg-red-50 md:hover:text-red-600 lg:hidden"
           >
             <LogOut size={18} />
             Logout
@@ -118,7 +122,7 @@ export default function SalesShell({ children }) {
         </div>
       </aside>
 
-      <div className="min-w-0 flex-1">
+      <div className="relative z-10 min-w-0 flex-1">
         {/* The bell stays at the top right while you scroll and takes no space of its own. */}
         <div className="sticky top-0 z-30 h-0">
           <div className="absolute right-3 top-3 lg:right-5 lg:top-2">
@@ -127,17 +131,17 @@ export default function SalesShell({ children }) {
         </div>
 
         {/* Menu bar for phones and tablets only */}
-        <div className="sticky top-0 z-20 flex h-16 items-center border-b border-gray-200 bg-white px-4 lg:hidden">
+        <div className="sticky top-0 z-20 flex h-16 items-center border-b border-white/15 bg-[rgba(34,36,42,0.82)] backdrop-blur-xl md:border-gray-200 md:bg-white px-4 lg:hidden">
           <button
             onClick={() => setSidebarOpen(true)}
-            className="text-gray-700 transition-colors hover:text-black"
+            className="text-zinc-200 md:text-gray-700 transition-colors hover:text-white md:hover:text-black"
           >
             <Menu size={24} />
           </button>
-          <span className="ml-4 font-semibold text-black">Sales Dashboard</span>
+          <span className="ml-4 font-semibold text-[#FAFAFA] md:text-black">Sales Dashboard</span>
         </div>
 
-        <main className="p-6 md:p-8 lg:pt-12">{children}</main>
+        <main className="mobile-dashboard-main p-4 pb-24 md:p-8 lg:pt-12">{children}</main>
       </div>
     </div>
   );

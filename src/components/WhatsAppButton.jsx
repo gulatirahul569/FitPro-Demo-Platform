@@ -43,8 +43,18 @@ export default function WhatsAppButton() {
 
   const href = `https://wa.me/${NUMBER}?text=${encodeURIComponent(MESSAGE)}`;
 
+  const isMobileAppRoute =
+    pathname === "/" ||
+    pathname === "/trainers" ||
+    pathname === "/packages" ||
+    pathname === "/videos";
+
   return (
-    <div className="group fixed bottom-18 right-6 z-50 sm:bottom-10 sm:right-6">
+    <div
+      className={`group fixed bottom-18 right-6 z-50 sm:bottom-10 sm:right-6 ${
+        isMobileAppRoute ? "hidden md:block" : ""
+      }`}
+    >
       {/* Message: appears to the LEFT of the button on hover (or keyboard focus),
           so it never covers a scroll-to-top button above. The pr-3 keeps hover
           continuous between the button and the bubble. */}

@@ -4,8 +4,12 @@ import { getImageProps } from "next/image";
 
 import PackagesView from "@/components/packages/PackagesView";
 import PackageImage from "@/components/packages/PackageImage";
+import MobilePackagesView from "@/components/mobile/MobilePackagesView";
+import { listPackages } from "@/lib/models/package";
 
 import {
+  DEMO_PACKAGES,
+  MAIN_PACKAGES,
   PACKAGES_BANNER_IMAGE,
   PACKAGES_BANNER_IMAGE_MOBILE,
   PACKAGES_CTA_IMAGE,
@@ -21,7 +25,19 @@ export const metadata = {
     "Explore demo and full training packages. Request a demo and our team will guide you.",
 };
 
-export default function PackagesPage() {
+export default async function PackagesPage() {
+  let demoPackages = [];
+  let mainPackages = [];
+  try {
+    [demoPackages, mainPackages] = await Promise.all([
+      listPackages({ type: "demo" }),
+      listPackages({ type: "main" }),
+    ]);
+  } catch {}
+
+  const mobileDemos = demoPackages.length > 0 ? demoPackages : DEMO_PACKAGES;
+  const mobileMains = mainPackages.length > 0 ? mainPackages : MAIN_PACKAGES;
+
   const common = {
     alt: "Personal training",
     fill: true,
@@ -38,7 +54,13 @@ export default function PackagesPage() {
     : null;
 
   return (
-    <main className="min-h-screen bg-surface text-ink">
+    <>
+      <MobilePackagesView
+        demoPackages={mobileDemos}
+        mainPackages={mobileMains}
+      />
+
+      <main className="hidden min-h-screen bg-surface text-ink md:block">
       {/* ================= HERO ================= */}
       <section className="relative isolate overflow-hidden border-b border-border bg-surface">
         {desktop && (
@@ -149,6 +171,7 @@ export default function PackagesPage() {
           </section>
         </div>
       </section>
-    </main>
+      </main>
+    </>
   );
 }

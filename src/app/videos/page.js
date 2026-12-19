@@ -17,6 +17,7 @@ import {
 
 import { videos as mockVideos } from "@/data/videos";
 import PackageImage from "@/components/packages/PackageImage";
+import MobileVideosView from "@/components/mobile/MobileVideosView";
 import { DriftBlobs, OrbitRing } from "@/components/ui/Decor";
 
 // ====== HERO BACKGROUND IMAGE ======
@@ -182,7 +183,15 @@ function VideosContent() {
   const showSkeleton = isLoading && allVideos.length === 0;
 
   return (
-    <main className="min-h-screen bg-surface text-ink">
+    <>
+      <MobileVideosView
+        videos={allVideos}
+        query={query}
+        onQueryChange={setQuery}
+        initialTrainerFilter={trainerFilter}
+      />
+
+      <main className="hidden min-h-screen bg-surface text-ink md:block">
       <style>{`
         @keyframes video-in {
           from { opacity: 0; transform: translateY(16px); }
@@ -540,7 +549,8 @@ function VideosContent() {
           )}
         </div>
       </section>
-    </main>
+      </main>
+    </>
   );
 }
 

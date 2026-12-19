@@ -15,6 +15,7 @@ import {
   Info,
 } from "lucide-react";
 import { FEATURES } from "@/lib/features";
+import MobileDashboardNav from "@/components/mobile/MobileDashboardNav";
 
 export default function BottomNav() {
   const { data: session, status } = useSession();
@@ -33,6 +34,10 @@ export default function BottomNav() {
     pathname.startsWith("/admin/") ||
     pathname.startsWith("/sales/") ||
     pathname.startsWith("/gym-owner/");
+
+  if (isDashboard) {
+    return <MobileDashboardNav />;
+  }
 
   const isDarkPage = !isDashboard;
 

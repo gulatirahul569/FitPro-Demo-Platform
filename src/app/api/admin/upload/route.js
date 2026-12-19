@@ -1,6 +1,7 @@
+import { randomBytes } from "crypto";
 import { NextResponse } from "next/server";
-import { put } from "@vercel/blob";
 import { requireAdmin } from "@/lib/adminAuth";
+import { putPublicR2Object } from "@/lib/r2";
 
 const ALLOWED_TYPES = {
   "image/jpeg": "jpg",
@@ -8,7 +9,7 @@ const ALLOWED_TYPES = {
   "image/webp": "webp",
 };
 
-// Vercel functions accept request bodies up to ~4.5 MB, so stay under that.
+// Keep request bodies under Vercel's ~4.5 MB limit.
 const MAX_BYTES = 4 * 1024 * 1024;
 
 export async function POST(request) {
@@ -52,17 +53,20 @@ export async function POST(request) {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
       .slice(0, 40) || "image";
+  const suffix = randomBytes(4).toString("hex");
+  const key = `public/packages/${base}-${suffix}.${ext}`;
 
   try {
-    const blob = await put(`packages/${base}.${ext}`, file, {
-      access: "public",
-      addRandomSuffix: true,
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const { url } = await putPublicR2Object({
+      key,
+      body: buffer,
       contentType: file.type,
     });
 
-    return NextResponse.json({ url: blob.url });
+    return NextResponse.json({ url });
   } catch (err) {
-    console.error("Blob upload failed:", err);
+    console.error("R2 admin image upload failed:", err);
     return NextResponse.json(
       { error: "Upload failed. Please try again." },
       { status: 500 }

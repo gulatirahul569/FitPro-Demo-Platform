@@ -11,7 +11,8 @@
     "test:integration": "node --experimental-default-type=module --import ./tests/integration/register.mjs --test tests/integration/flow.test.mjs tests/integration/flow2.test.mjs tests/integration/flow3.test.mjs tests/integration/flow4.test.mjs tests/integration/flow5.test.mjs"
   },
   "dependencies": {
-    "@vercel/blob": "^2.8.2",
+    "@aws-sdk/client-s3": "^3.1191.0",
+    "@aws-sdk/s3-request-presigner": "^3.1191.0",
     "@xmldom/xmldom": "^0.9.12",
     "@zip.js/zip.js": "^2.25.1",
     "bcryptjs": "^3.0.3",

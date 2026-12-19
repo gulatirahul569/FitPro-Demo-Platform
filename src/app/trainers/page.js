@@ -15,6 +15,7 @@ import { ArrowRight, Search, SlidersHorizontal, X } from "lucide-react";
 
 import { trainers } from "@/data/trainers";
 import TrainerCard from "@/components/trainers/TrainerCard";
+import MobileTrainersView from "@/components/mobile/MobileTrainersView";
 import { DriftBlobs, OrbitRing } from "@/components/ui/Decor";
 
 // ====== HERO BACKGROUND IMAGE ======
@@ -142,7 +143,18 @@ function TrainersContent() {
   const showSkeleton = isLoading && allTrainers.length === 0;
 
   return (
-    <main className="min-h-screen bg-surface text-ink">
+    <>
+      <MobileTrainersView
+        allTrainers={allTrainers}
+        filteredTrainers={filteredTrainers}
+        query={query}
+        onQueryChange={setQuery}
+        category={category}
+        onCategoryChange={setCategory}
+        onClearFilters={clearFilters}
+      />
+
+      <main className="hidden min-h-screen bg-surface text-ink md:block">
       {/* Card entrance animation: opacity + transform only (smooth, no layout shift) */}
       <style>{`
         @keyframes trainer-in {
@@ -412,7 +424,8 @@ function TrainersContent() {
           )}
         </div>
       </section>
-    </main>
+      </main>
+    </>
   );
 }
 

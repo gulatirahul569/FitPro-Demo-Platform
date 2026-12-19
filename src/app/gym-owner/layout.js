@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import MobileDashboardBackdrop from "@/components/mobile/MobileDashboardBackdrop";
 
 const navItems = [
   { href: "/gym-owner/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -24,7 +25,9 @@ const navItems = [
 
 export default function GymOwnerLayout({ children }) {
   const pathname = usePathname();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [openPath, setOpenPath] = useState(null);
+  const sidebarOpen = openPath === pathname;
+  const setSidebarOpen = (open) => setOpenPath(open ? pathname : null);
 
   const handleLogout = async () => {
     setSidebarOpen(false);
@@ -35,27 +38,28 @@ export default function GymOwnerLayout({ children }) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="mobile-dashboard-shell relative min-h-screen bg-[#090A0C] text-[#FAFAFA] md:bg-gray-50 md:text-inherit flex">
+      <MobileDashboardBackdrop />
       {/* Mobile overlay — stops above the fixed BottomNav (bottom-16,
           matching its own md: breakpoint) and sits below it in
           z-index, so the tab bar stays visible and tappable. */}
       {sidebarOpen && (
         <div
-          className="fixed inset-x-0 top-0 bottom-16 z-30 bg-black/50 md:bottom-0 lg:hidden"
+          className="fixed inset-x-0 top-0 bottom-16 z-30 bg-black/60 md:bottom-0 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed lg:sticky top-0 bottom-16 md:bottom-0 lg:h-screen left-0 w-64 bg-white border-r border-gray-200 flex flex-col z-40 transition-transform duration-300 ${
+        className={`fixed lg:sticky top-0 bottom-16 md:bottom-0 lg:h-screen left-0 w-64 bg-[#121418]/95 backdrop-blur-xl border-r border-white/15 text-[#FAFAFA] md:bg-white md:border-gray-200 md:text-inherit flex flex-col z-40 transition-transform duration-300 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        <div className="h-20 flex items-center justify-between px-6 border-b border-gray-100">
-          <Link href="/" className="text-xl font-extrabold text-[#86bb27]">
-            KP <span className="text-black">WELLORA</span>
+        <div className="h-20 flex items-center justify-between px-6 border-b border-white/10 md:border-gray-100">
+          <Link href="/" className="text-xl font-extrabold text-[#F4F4F5] md:text-[#86bb27]">
+            KP <span className="text-zinc-400 md:text-black">WELLORA</span>
           </Link>
-          <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-gray-500">
+          <button onClick={() => setSidebarOpen(false)} className="lg:hidden text-zinc-400 md:text-gray-500">
             <X size={22} />
           </button>
         </div>
@@ -69,10 +73,10 @@ export default function GymOwnerLayout({ children }) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl md:rounded-lg text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-black text-white"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-black"
+                    ? "bg-[#F4F4F5] text-[#090A0C] font-semibold md:bg-black md:text-white"
+                    : "text-zinc-300 hover:bg-white/10 hover:text-white md:text-gray-600 md:hover:bg-gray-100 md:hover:text-black"
                 }`}
               >
                 <Icon size={18} />
@@ -83,7 +87,7 @@ export default function GymOwnerLayout({ children }) {
         </nav>
 
         {/* Back to Website (desktop) / Logout (mobile) */}
-        <div className="p-4 border-t border-gray-100">
+        <div className="p-4 border-t border-white/10 md:border-gray-100">
           <Link
             href="/"
             className="hidden items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium text-gray-500 hover:bg-gray-100 hover:text-black transition-colors lg:flex"
@@ -95,7 +99,7 @@ export default function GymOwnerLayout({ children }) {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 hover:text-red-600 transition-colors lg:hidden"
+            className="flex w-full items-center gap-2 px-4 py-3 rounded-xl md:rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 md:text-red-500 md:hover:bg-red-50 md:hover:text-red-600 transition-colors lg:hidden"
           >
             <LogOut size={18} />
             Logout
@@ -103,15 +107,15 @@ export default function GymOwnerLayout({ children }) {
         </div>
       </aside>
 
-      <div className="flex-1 min-w-0">
-        <div className="lg:hidden sticky top-0 z-20 h-16 bg-white border-b border-gray-200 flex items-center px-4">
-          <button onClick={() => setSidebarOpen(true)} className="text-gray-700">
+      <div className="relative z-10 flex-1 min-w-0">
+        <div className="lg:hidden sticky top-0 z-20 h-16 bg-[rgba(34,36,42,0.82)] backdrop-blur-xl border-b border-white/15 md:bg-white md:border-gray-200 flex items-center px-4">
+          <button onClick={() => setSidebarOpen(true)} className="text-zinc-200 md:text-gray-700">
             <Menu size={24} />
           </button>
-          <span className="ml-4 font-semibold text-black">Gym Owner</span>
+          <span className="ml-4 font-semibold text-[#FAFAFA] md:text-black">Gym Owner</span>
         </div>
 
-        <main className="p-6 md:p-8">{children}</main>
+        <main className="mobile-dashboard-main p-4 pb-24 md:p-8">{children}</main>
       </div>
     </div>
   );

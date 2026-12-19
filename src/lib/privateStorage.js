@@ -1,14 +1,15 @@
-import { put, get, del } from "@vercel/blob";
+import {
+  putPrivateR2Object,
+  getPrivateR2ObjectStream,
+  deletePrivateR2Object,
+  privateR2ObjectExists,
+} from "@/lib/r2";
 import { validatePrivateUpload, buildPrivateBlobPath } from "@/lib/fileValidation";
 import { createFileRecord } from "@/lib/models/file";
 
-function getPrivateBlobToken() {
-  return process.env.BLOB_PRIVATE_READ_WRITE_TOKEN || "";
-}
-
 /**
- * Validates and uploads a sensitive file to the dedicated private Vercel Blob store
- * and persists metadata in the `files` collection. Never exposes the raw blob URL.
+ * Validates and uploads a sensitive file to the private Cloudflare R2 bucket
+ * and persists metadata in the `files` collection. Never exposes a public URL.
  */
 export async function uploadPrivateFile(
   {
@@ -23,7 +24,7 @@ export async function uploadPrivateFile(
     kind,
     uploadedBy = "system",
   },
-  { blobPut = put } = {}
+  { blobPut } = {}
 ) {
   const validation = validatePrivateUpload({
     filename,
@@ -39,29 +40,36 @@ export async function uploadPrivateFile(
     throw err;
   }
 
-  const token = getPrivateBlobToken();
-  if (!token && blobPut === put) {
-    const err = new Error("Private file storage is not configured.");
-    err.code = "STORAGE_NOT_CONFIGURED";
-    throw err;
+  const key = buildPrivateBlobPath({ folder, ext: validation.ext });
+
+  if (typeof blobPut === "function") {
+    await blobPut(key, buffer, {
+      access: "private",
+      addRandomSuffix: false,
+      contentType: validation.contentType,
+    });
+  } else {
+    await putPrivateR2Object({
+      key,
+      body: buffer,
+      contentType: validation.contentType,
+      metadata: {
+        ownerid: String(ownerId || ""),
+        ownertype: String(ownerType || ""),
+        owneruserid: ownerUserId ? String(ownerUserId) : "",
+        kind: String(kind || category),
+        uploadedby: String(uploadedBy || "system"),
+      },
+    });
   }
-
-  const blobPath = buildPrivateBlobPath({ folder, ext: validation.ext });
-
-  const blob = await blobPut(blobPath, buffer, {
-    access: "private",
-    addRandomSuffix: false,
-    contentType: validation.contentType,
-    token,
-  });
 
   const record = await createFileRecord({
     ownerId,
     ownerType,
     ownerUserId,
     kind: kind || category,
-    blobPath: blob?.pathname || blobPath,
-    blobUrl: blob?.url || blobPath,
+    blobPath: key,
+    blobUrl: key,
     contentType: validation.contentType,
     size: validation.size,
     ext: validation.ext,
@@ -78,40 +86,50 @@ export async function uploadPrivateFile(
 }
 
 /**
- * Streams a private file from Vercel Blob using `access: "private"`.
+ * Streams a private file from Cloudflare R2 for authenticated download via /api/files/[id].
  */
-export async function getPrivateFileStream(fileDoc, { blobGet = get } = {}) {
-  if (!fileDoc) return null;
+export async function getPrivateFileStream(fileDoc, { blobGet } = {}) {
+  const key = fileDoc?.blobPath || fileDoc?.storagePath || fileDoc?.blobUrl;
+  if (!key) return null;
 
-  const token = getPrivateBlobToken();
-  if (!token && blobGet === get) {
-    const err = new Error("Private file storage is not configured.");
-    err.code = "STORAGE_NOT_CONFIGURED";
-    throw err;
+  if (typeof blobGet === "function") {
+    const result = await blobGet(key, { access: "private" });
+    if (!result || result.statusCode !== 200 || !result.stream) return null;
+    return {
+      stream: result.stream,
+      contentType:
+        result.blob?.contentType || fileDoc.contentType || "application/octet-stream",
+      size: result.blob?.size || fileDoc.size,
+    };
   }
 
-  const target = fileDoc.blobPath || fileDoc.blobUrl;
-  const result = await blobGet(target, {
-    access: "private",
-    token,
-  });
-
-  if (!result || result.statusCode !== 200 || !result.stream) {
-    return null;
-  }
+  const result = await getPrivateR2ObjectStream(key);
+  if (!result) return null;
 
   return {
     stream: result.stream,
-    contentType: result.blob?.contentType || fileDoc.contentType || "application/octet-stream",
-    size: result.blob?.size || fileDoc.size,
+    contentType:
+      fileDoc.contentType || result.contentType || "application/octet-stream",
+    size: result.size ?? fileDoc.size,
   };
 }
 
-export async function deletePrivateFileBlob(fileDoc, { blobDel = del } = {}) {
-  if (!fileDoc) return;
-  const token = getPrivateBlobToken();
-  if (!token && blobDel === del) return;
-  const target = fileDoc.blobUrl || fileDoc.blobPath;
-  if (!target) return;
-  await blobDel(target, { token });
+export async function deletePrivateFileBlob(fileDoc, { blobDel } = {}) {
+  const key = fileDoc?.blobPath || fileDoc?.storagePath || fileDoc?.blobUrl;
+  if (!key) return;
+
+  if (typeof blobDel === "function") {
+    await blobDel(key);
+    return;
+  }
+
+  await deletePrivateR2Object(key);
+}
+
+export const deletePrivateFile = deletePrivateFileBlob;
+
+export async function privateFileExists(fileDoc) {
+  const key = fileDoc?.blobPath || fileDoc?.storagePath || fileDoc?.blobUrl;
+  if (!key) return false;
+  return privateR2ObjectExists(key);
 }

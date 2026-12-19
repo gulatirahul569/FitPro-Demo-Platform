@@ -24,6 +24,7 @@ import {
 import { useState } from "react";
 import { FEATURES } from "@/lib/features";
 import NotificationBell from "@/components/notifications/NotificationBell";
+import MobileDashboardBackdrop from "@/components/mobile/MobileDashboardBackdrop";
 
 const VERIFIED_STAGES = new Set(["verified", "listing_requested", "listed"]);
 
@@ -44,7 +45,9 @@ const allNavItems = [
 
 export default function TrainerShell({ children, onboardingStage = null }) {
   const pathname = usePathname();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [openPath, setOpenPath] = useState(null);
+  const sidebarOpen = openPath === pathname;
+  const setSidebarOpen = (open) => setOpenPath(open ? pathname : null);
   const [pendingNav, setPendingNav] = useState(null);
   const pendingHref =
     pendingNav && pendingNav.fromPath === pathname ? pendingNav.href : null;
@@ -64,27 +67,28 @@ export default function TrainerShell({ children, onboardingStage = null }) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="mobile-dashboard-shell relative min-h-screen bg-[#090A0C] text-[#FAFAFA] md:bg-gray-50 md:text-inherit flex">
+      <MobileDashboardBackdrop />
       {sidebarOpen && (
         <div
-          className="fixed inset-x-0 top-0 bottom-16 z-30 bg-black/50 md:bottom-0 lg:hidden"
+          className="fixed inset-x-0 top-0 bottom-16 z-30 bg-black/60 md:bottom-0 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed lg:sticky top-0 bottom-16 md:bottom-0 lg:h-screen left-0 w-64 bg-white border-r border-gray-200 flex flex-col z-40 transition-transform duration-300 ${
+        className={`fixed lg:sticky top-0 bottom-16 md:bottom-0 lg:h-screen left-0 w-64 bg-[#121418]/95 backdrop-blur-xl border-r border-white/15 text-[#FAFAFA] md:bg-white md:border-gray-200 md:text-inherit flex flex-col z-40 transition-transform duration-300 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        <div className="h-20 flex items-center justify-between px-6 border-b border-gray-100">
-          <Link href="/" className="text-xl font-extrabold text-[#86bb27]">
+        <div className="h-20 flex items-center justify-between px-6 border-b border-white/10 md:border-gray-100">
+          <Link href="/" className="text-xl font-extrabold text-[#F4F4F5] md:text-[#86bb27]">
             <img src="/logo1.webp" alt="KP WELLORA" className="h-10" />
           </Link>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden text-gray-500"
+            className="lg:hidden text-zinc-400 md:text-gray-500"
           >
             <X size={22} />
           </button>
@@ -106,12 +110,12 @@ export default function TrainerShell({ children, onboardingStage = null }) {
                     setPendingNav({ href: item.href, fromPath: pathname });
                   }
                 }}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl md:rounded-lg text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-black text-white"
+                    ? "bg-[#F4F4F5] text-[#090A0C] font-semibold md:bg-black md:text-white"
                     : isPending
-                    ? "bg-gray-100 text-black"
-                    : "text-gray-600 hover:bg-gray-100 hover:text-black"
+                    ? "bg-white/15 text-white md:bg-gray-100 md:text-black"
+                    : "text-zinc-300 hover:bg-white/10 hover:text-white md:text-gray-600 md:hover:bg-gray-100 md:hover:text-black"
                 }`}
               >
                 <Icon size={18} />
@@ -122,7 +126,7 @@ export default function TrainerShell({ children, onboardingStage = null }) {
           })}
         </nav>
 
-        <div className="p-4 border-t border-gray-100">
+        <div className="p-4 border-t border-white/10 md:border-gray-100">
           <Link
             href="/"
             className="hidden items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium text-gray-500 hover:bg-gray-100 hover:text-black transition-colors lg:flex"
@@ -134,7 +138,7 @@ export default function TrainerShell({ children, onboardingStage = null }) {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 hover:text-red-600 transition-colors lg:hidden"
+            className="flex w-full items-center gap-2 px-4 py-3 rounded-xl md:rounded-lg text-sm font-medium text-red-400 hover:bg-red-500/10 md:text-red-500 md:hover:bg-red-50 md:hover:text-red-600 transition-colors lg:hidden"
           >
             <LogOut size={18} />
             Logout
@@ -142,21 +146,21 @@ export default function TrainerShell({ children, onboardingStage = null }) {
         </div>
       </aside>
 
-      <div className="flex-1 min-w-0">
+      <div className="relative z-10 flex-1 min-w-0">
         <div className="sticky top-0 z-30 h-0">
           <div className="absolute right-3 top-3 lg:right-5 lg:top-2">
             <NotificationBell />
           </div>
         </div>
 
-        <div className="lg:hidden sticky top-0 z-20 h-16 bg-white border-b border-gray-200 flex items-center px-4">
-          <button type="button" onClick={() => setSidebarOpen(true)} className="text-gray-700">
+        <div className="lg:hidden sticky top-0 z-20 h-16 bg-[rgba(34,36,42,0.82)] backdrop-blur-xl border-b border-white/15 md:bg-white md:border-gray-200 flex items-center px-4">
+          <button type="button" onClick={() => setSidebarOpen(true)} className="text-zinc-200 md:text-gray-700">
             <Menu size={24} />
           </button>
-          <span className="ml-4 font-semibold text-black">Trainer Dashboard</span>
+          <span className="ml-4 font-semibold text-[#FAFAFA] md:text-black">Trainer Dashboard</span>
         </div>
 
-        <main className="p-4 md:p-8 lg:pt-12">{children}</main>
+        <main className="mobile-dashboard-main p-4 pb-24 md:p-8 lg:pt-12">{children}</main>
       </div>
     </div>
   );

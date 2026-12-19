@@ -30,20 +30,48 @@ export default function VideosManager({ initialVideos }) {
     setError("");
 
     try {
-      // Upload video file through our server route, which forwards it to Blob
-      const videoRes = await fetch(
-        `/api/trainer/videos/upload?filename=${encodeURIComponent(videoFile.name)}`,
-        {
+      let videoUrl = "";
+      if (videoFile.size > 4 * 1024 * 1024) {
+        const presignRes = await fetch("/api/trainer/videos/upload", {
           method: "POST",
-          body: videoFile,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filename: videoFile.name,
+            size: videoFile.size,
+          }),
+        });
+        const presign = await presignRes.json().catch(() => ({}));
+        if (!presignRes.ok || !presign.uploadUrl) {
+          throw new Error(presign.error || "Video upload setup failed.");
         }
-      );
+        const putRes = await fetch(presign.uploadUrl, {
+          method: "PUT",
+          headers: {
+            "Content-Type": presign.contentType || videoFile.type || "video/mp4",
+            ...(presign.headers || {}),
+          },
+          body: videoFile,
+        });
+        if (!putRes.ok) {
+          throw new Error("Direct video upload failed. Please check Cloudflare R2 CORS settings.");
+        }
+        videoUrl = presign.url;
+      } else {
+        const videoRes = await fetch(
+          `/api/trainer/videos/upload?filename=${encodeURIComponent(videoFile.name)}`,
+          {
+            method: "POST",
+            body: videoFile,
+          }
+        );
 
-      if (!videoRes.ok) {
-        const uploadErr = await videoRes.json().catch(() => ({}));
-        throw new Error(uploadErr.error || "Video upload failed.");
+        if (!videoRes.ok) {
+          const uploadErr = await videoRes.json().catch(() => ({}));
+          throw new Error(uploadErr.error || "Video upload failed.");
+        }
+        const videoBlob = await videoRes.json();
+        videoUrl = videoBlob.url;
       }
-      const videoBlob = await videoRes.json();
 
       // Optionally upload a thumbnail image too
       let thumbnailUrl = "";
@@ -70,7 +98,7 @@ export default function VideosManager({ initialVideos }) {
         body: JSON.stringify({
           title: form.title,
           description: form.description,
-          videoUrl: videoBlob.url,
+          videoUrl,
           thumbnail: thumbnailUrl,
           isDemo: !hasDemo,
         }),
