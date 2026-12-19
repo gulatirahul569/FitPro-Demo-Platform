@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { DEFAULT_FITNESS_STATE } from "@/lib/mobileDefaults";
+import { minBookableDateIST } from "@/lib/validateSlots";
 import { formatPrice } from "@/lib/packages";
 import {
   GLASS_PALETTE,
   MOBILE_IMAGES,
   doesVideoBelongToTrainer,
-  isPlaceholderTrainerName,
 } from "./theme";
 import WelcomeScreen from "./WelcomeScreen";
 import HomeScreen from "./HomeScreen";
@@ -30,6 +31,7 @@ export default function MobileAppShell({
   initialTrainers = [],
   whatsappNumber = "",
 }) {
+  const router = useRouter();
   const { data: session, status } = useSession();
   const isLoggedIn = status === "authenticated";
   const p = GLASS_PALETTE;
@@ -147,8 +149,14 @@ export default function MobileAppShell({
   };
 
   const handleOpenBook = (dateHint = "") => {
-    setBookDateHint(typeof dateHint === "string" ? dateHint : "");
-    setModal("book");
+    const cleanDate = typeof dateHint === "string" ? dateHint.trim() : "";
+    const minDate = minBookableDateIST();
+    if (cleanDate && cleanDate >= minDate) {
+      setBookDateHint(cleanDate);
+      router.push(`/book-demo?date=${encodeURIComponent(cleanDate)}`);
+    } else {
+      router.push("/book-demo");
+    }
   };
 
   const handleToggleReminder = () => {
@@ -242,9 +250,7 @@ export default function MobileAppShell({
     if (matched) return matched;
     return {
       id: "assigned",
-      name: isPlaceholderTrainerName(bookedName)
-        ? "Assigned Coach"
-        : bookedName,
+      name: bookedName,
       specialization:
         bookings[0]?.packageName ||
         enrollment?.packageName ||
@@ -384,7 +390,7 @@ export default function MobileAppShell({
 
       {/* In-App Modal Bottom Sheets */}
       <MobileModals
-        key={`${modal || "closed"}-${activeExercise?.title || ""}-${selectedTrainer?.id || ""}-${bookDateHint}`}
+        key={`${modal || "closed"}-${activeExercise?.id || activeExercise?.title || ""}-${selectedTrainer?.id || ""}-${bookDateHint}`}
         modal={modal}
         activeExercise={activeExercise}
         onClose={() => setModal(null)}

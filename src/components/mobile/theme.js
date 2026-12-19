@@ -92,9 +92,9 @@ export function getUpcomingDaysIST(count = 6) {
 }
 
 export function getYouTubeId(url) {
-  if (!url) return null;
-  const m = String(url).match(
-    /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/
+  if (!url || typeof url !== "string") return null;
+  const m = url.match(
+    /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{6,})/
   );
   return m ? m[1] : null;
 }

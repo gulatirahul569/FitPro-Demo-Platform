@@ -1,4 +1,5 @@
 import DemoRequestForm from "@/components/booking/DemoRequestForm";
+import MobileBookDemoView from "@/components/mobile/MobileBookDemoView";
 import { listPackages } from "@/lib/models/package";
 
 export const dynamic = "force-dynamic";
@@ -19,18 +20,30 @@ export default async function BookDemoPage({ searchParams }) {
   const packages = await listPackages();
 
   return (
-    <main className="min-h-screen bg-[#070d17] px-4 py-10 text-ink sm:px-6 md:py-16">
-      <div className="mx-auto max-w-6xl">
-        <DemoRequestForm
-          packages={packages}
-          initialPackage={pick("package")}
-          initialDate={pick("date")}
-          initialTime={pick("time")}
-          source={pick("utm_source") || pick("source")}
-          medium={pick("utm_medium")}
-          campaign={pick("utm_campaign")}
-        />
-      </div>
-    </main>
+    <>
+      <MobileBookDemoView
+        packages={packages}
+        initialPackage={pick("package")}
+        initialDate={pick("date")}
+        initialTime={pick("time")}
+        source={pick("utm_source") || pick("source")}
+        medium={pick("utm_medium")}
+        campaign={pick("utm_campaign")}
+      />
+
+      <main className="hidden min-h-screen bg-[#070d17] px-4 py-10 text-ink sm:px-6 md:block md:py-16">
+        <div className="mx-auto max-w-6xl">
+          <DemoRequestForm
+            packages={packages}
+            initialPackage={pick("package")}
+            initialDate={pick("date")}
+            initialTime={pick("time")}
+            source={pick("utm_source") || pick("source")}
+            medium={pick("utm_medium")}
+            campaign={pick("utm_campaign")}
+          />
+        </div>
+      </main>
+    </>
   );
 }

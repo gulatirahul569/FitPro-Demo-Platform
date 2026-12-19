@@ -351,21 +351,30 @@ export default function MobileModals({
               className="text-xs font-bold uppercase tracking-wider"
               style={{ color: p.accent }}
             >
-              {isTimerDone ? "Session Complete" : "Active Workout"}
+              {isTimerDone
+                ? "Session Complete"
+                : activeExercise?.videoUrl && !videoFailed
+                  ? "Now Playing • Workout Timer"
+                  : "Sample Preview • Workout Timer"}
             </div>
             <div className="text-lg font-extrabold">
               {activeExercise?.title || "Core Workout"}
             </div>
+            {activeExercise?.trainer && (
+              <div className="text-xs" style={{ color: p.muted }}>
+                by {activeExercise.trainer}
+              </div>
+            )}
 
-            {activeExercise?.videoUrl && !videoFailed && (
-              <div
-                className="overflow-hidden rounded-2xl border bg-black"
-                style={{ borderColor: p.border }}
-              >
-                {ytId ? (
+            <div
+              className="overflow-hidden rounded-2xl border bg-black"
+              style={{ borderColor: p.border }}
+            >
+              {activeExercise?.videoUrl && !videoFailed ? (
+                ytId ? (
                   <iframe
                     className="aspect-video w-full"
-                    src={`https://www.youtube.com/embed/${ytId}?rel=0`}
+                    src={`https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`}
                     title={activeExercise.title}
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
@@ -375,13 +384,47 @@ export default function MobileModals({
                     src={activeExercise.videoUrl}
                     poster={activeExercise.thumbnail || undefined}
                     controls
+                    autoPlay
                     playsInline
                     onError={() => setVideoFailed(true)}
-                    className="aspect-video w-full object-cover"
+                    className="aspect-video w-full object-contain"
                   />
-                )}
-              </div>
-            )}
+                )
+              ) : (
+                <div className="relative aspect-video w-full overflow-hidden">
+                  <Image
+                    src={activeExercise?.thumbnail || MOBILE_IMAGES.exercise}
+                    alt={activeExercise?.title || "Workout"}
+                    fill
+                    unoptimized
+                    className="object-cover opacity-65"
+                  />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/45 p-3">
+                    <span className="rounded-full border border-white/25 bg-black/65 px-3 py-1 text-[11px] font-semibold text-white">
+                      {videoFailed
+                        ? "Video stream unavailable inline — open full page below"
+                        : "Sample preview — full video uploaded soon"}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {activeExercise?.id &&
+              !String(activeExercise.id).startsWith("ex-") && (
+                <Link
+                  href={`/videos/${encodeURIComponent(String(activeExercise.id))}`}
+                  onClick={onClose}
+                  className="inline-flex items-center justify-center rounded-full border px-4 py-1.5 text-xs font-bold transition hover:bg-white/10"
+                  style={{
+                    background: "rgba(255,255,255,0.06)",
+                    borderColor: p.border,
+                    color: p.accent,
+                  }}
+                >
+                  Open Full Video Page →
+                </Link>
+              )}
 
             <div className="py-1 text-4xl font-black tabular-nums">
               00:{String(timerSeconds).padStart(2, "0")}

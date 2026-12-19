@@ -504,4 +504,44 @@ body {
   .mobile-dashboard-shell .relative.ml-auto > div .text-black {
     color: #FAFAFA !important;
   }
+
+  /* =========================
+     Mobile-Only Book Demo App PhoneInput Overrides (< 768px)
+  ========================= */
+  .mobile-book-demo-app button[aria-haspopup="listbox"],
+  .mobile-book-demo-app input[type="tel"] {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #FAFAFA !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    border-radius: 1rem;
+  }
+
+  .mobile-book-demo-app button[aria-haspopup="listbox"] {
+    border-top-right-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+
+  .mobile-book-demo-app input[type="tel"] {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+  }
+
+  .mobile-book-demo-app button[aria-haspopup="listbox"] span {
+    color: #FAFAFA !important;
+  }
+
+  .mobile-book-demo-app ul[role="listbox"] {
+    background: #14161B !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    color: #FAFAFA !important;
+  }
+
+  .mobile-book-demo-app ul[role="listbox"] button {
+    color: #FAFAFA !important;
+  }
+
+  .mobile-book-demo-app ul[role="listbox"] button:hover,
+  .mobile-book-demo-app ul[role="listbox"] button.bg-slate-50 {
+    background: rgba(255, 255, 255, 0.1) !important;
+  }
 }

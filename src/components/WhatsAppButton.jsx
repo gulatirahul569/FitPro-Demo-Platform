@@ -47,7 +47,8 @@ export default function WhatsAppButton() {
     pathname === "/" ||
     pathname === "/trainers" ||
     pathname === "/packages" ||
-    pathname === "/videos";
+    pathname === "/videos" ||
+    pathname === "/book-demo";
 
   return (
     <div

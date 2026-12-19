@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
   ChevronLeft,
@@ -19,7 +20,6 @@ import {
   MOBILE_CATEGORIES,
   MOBILE_IMAGES,
   doesVideoBelongToTrainer,
-  isPlaceholderTrainerName,
 } from "./theme";
 import MobileBottomNav from "./MobileBottomNav";
 import MobileModals from "./MobileModals";
@@ -69,6 +69,7 @@ export default function MobileTrainersView({
   onClearFilters,
 }) {
   const p = GLASS_PALETTE;
+  const router = useRouter();
   const [dbVideos, setDbVideos] = useState([]);
   const [modal, setModal] = useState(null);
   const [selectedTrainer, setSelectedTrainer] = useState(null);
@@ -90,16 +91,12 @@ export default function MobileTrainersView({
   }, []);
 
   const allVideos = useMemo(() => {
-    const cleanDb = dbVideos
-      .filter((v) => v?.title && !isPlaceholderTrainerName(v.title))
-      .map((v, idx) => ({
-        ...v,
-        id: String(v.id || `db-v-${idx}`),
-        trainerId: v.trainerId ? String(v.trainerId) : "",
-        trainer: isPlaceholderTrainerName(v.trainer)
-          ? "Coach Neha"
-          : v.trainer,
-      }));
+    const cleanDb = dbVideos.map((v, idx) => ({
+      ...v,
+      id: String(v.id || `db-v-${idx}`),
+      trainerId: v.trainerId ? String(v.trainerId) : "",
+      trainer: v.trainer || "KP Wellora Coach",
+    }));
     return [
       ...mockVideos.map((v) => ({
         ...v,
@@ -111,12 +108,9 @@ export default function MobileTrainersView({
   }, [dbVideos]);
 
   const visibleTrainers = useMemo(() => {
-    const source = filteredTrainers.length > 0 || query || category
-      ? filteredTrainers
-      : allTrainers;
-    return source
-      .filter((t) => !isPlaceholderTrainerName(t.name))
-      .map((t) => ({ ...t, id: String(t.id) }));
+    const source =
+      query || category ? filteredTrainers : allTrainers;
+    return source.map((t) => ({ ...t, id: String(t.id) }));
   }, [filteredTrainers, allTrainers, query, category]);
 
   const trainerVideos = useMemo(() => {
@@ -344,7 +338,7 @@ export default function MobileTrainersView({
       <MobileBottomNav activeTab="home" />
 
       <MobileModals
-        key={`${modal || "closed"}-${activeExercise?.title || ""}-${selectedTrainer?.id || ""}`}
+        key={`${modal || "closed"}-${activeExercise?.id || activeExercise?.title || ""}-${selectedTrainer?.id || ""}`}
         modal={modal}
         activeExercise={activeExercise}
         onClose={() => setModal(null)}
@@ -354,7 +348,10 @@ export default function MobileTrainersView({
           setActiveExercise(ex);
           setModal("timer");
         }}
-        onOpenBookModal={() => setModal("book")}
+        onOpenBookModal={() => {
+          setModal(null);
+          router.push("/book-demo");
+        }}
         packages={DEMO_PACKAGES}
       />
     </div>

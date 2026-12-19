@@ -21,9 +21,6 @@ import { trainers as mockTrainers } from "@/data/trainers";
 
 export const dynamic = "force-dynamic";
 
-const isPlaceholderName = (name) =>
-  !name || /^(test\s*\d*|trainer|main(\s*\d+)?)$/i.test(String(name).trim());
-
 async function loadMobileHomeData() {
   let packages = [];
   let dbVideos = [];
@@ -43,50 +40,53 @@ async function loadMobileHomeData() {
       .collection("trainerVideos")
       .find({ status: "approved" })
       .sort({ createdAt: -1 })
-      .limit(12)
       .toArray();
-    dbVideos = docs
-      .filter((v) => v.title && !/^main(\s*\d+)?$/i.test(v.title.trim()))
-      .map((v, idx) => ({
-        id: v._id.toString(),
-        title: v.title,
-        trainer: isPlaceholderName(v.trainerName)
-          ? mockTrainers[idx % mockTrainers.length]?.name || "Coach Neha"
-          : v.trainerName,
-        trainerId: v.trainerId ? String(v.trainerId) : "",
-        thumbnail:
-          v.thumbnail || mockVideos[idx % mockVideos.length]?.thumbnail || "",
-        videoUrl: v.videoUrl || "",
-        category: v.category || "fitness-cardio",
-        duration:
-          v.duration || mockVideos[idx % mockVideos.length]?.duration || "20 Mins",
-        description: v.description || "",
-        isDbVideo: true,
-      }));
+    dbVideos = docs.map((v, idx) => ({
+      id: v._id.toString(),
+      title: v.title,
+      trainer: v.trainerName || "KP Wellora Coach",
+      trainerId: v.trainerId ? String(v.trainerId) : "",
+      thumbnail:
+        v.thumbnail || mockVideos[idx % mockVideos.length]?.thumbnail || "",
+      videoUrl: v.videoUrl || "",
+      category: v.category || "",
+      duration: v.duration || "—",
+      description: v.description || "",
+      isDbVideo: true,
+    }));
   } catch {}
 
   try {
     const profiles = await listPublicTrainerProfiles();
-    dbTrainers = profiles
-      .filter((p) => !isPlaceholderName(p.name) && (p.profileImage || p.photo))
-      .map((p) => ({
-        id: p.userId,
-        name: p.name,
-        photo: p.profileImage || p.photo,
-        rating: 5.0,
-        category: p.category || "",
-        specialization: p.specialization || "Personal Training",
-        experience: p.experience || "",
-        location: p.location || "At Home",
-        bio: p.bio || p.description || "",
-        specialties: p.specialties || [],
-        isDbTrainer: true,
-      }));
+    dbTrainers = profiles.map((p) => ({
+      id: String(p.userId),
+      name: p.name,
+      photo: p.profileImage || p.photo || "",
+      rating: 5.0,
+      category: p.category || "",
+      specialization: p.specialization || "Personal Training",
+      experience: p.experience || "",
+      location: p.location || "At Home",
+      description: p.bio?.slice(0, 120) || "",
+      bio: p.bio || "",
+      specialties: p.specialties || [],
+      isDbTrainer: true,
+    }));
   } catch {}
 
-  // Combine real DB records + curated local trainers/videos (matching /trainers and /videos)
-  const trainers = [...dbTrainers, ...mockTrainers.map((t) => ({ ...t, id: String(t.id) }))];
-  const videos = [...mockVideos.map((v) => ({ ...v, id: String(v.id), trainerId: String(v.trainerId) })), ...dbVideos];
+  // Match desktop /trainers and /videos ordering: curated local list + real DB records
+  const trainers = [
+    ...mockTrainers.map((t) => ({ ...t, id: String(t.id) })),
+    ...dbTrainers,
+  ];
+  const videos = [
+    ...mockVideos.map((v) => ({
+      ...v,
+      id: String(v.id),
+      trainerId: String(v.trainerId),
+    })),
+    ...dbVideos,
+  ];
 
   return { packages, videos, trainers };
 }

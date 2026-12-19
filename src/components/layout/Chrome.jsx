@@ -22,7 +22,8 @@ export default function Chrome({ children }) {
     pathname === "/" ||
     pathname === "/trainers" ||
     pathname === "/packages" ||
-    pathname === "/videos";
+    pathname === "/videos" ||
+    pathname === "/book-demo";
 
   const isDashboardRoute =
     pathname.startsWith("/user/") ||

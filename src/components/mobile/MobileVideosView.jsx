@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, Search, X } from "lucide-react";
 import { trainers as mockTrainers } from "@/data/trainers";
-import { GLASS_CARD_STYLE, GLASS_PALETTE, isPlaceholderTrainerName } from "./theme";
+import { GLASS_CARD_STYLE, GLASS_PALETTE } from "./theme";
 import WorkoutsScreen from "./WorkoutsScreen";
 import MobileBottomNav from "./MobileBottomNav";
 import MobileModals from "./MobileModals";
@@ -19,18 +19,32 @@ export default function MobileVideosView({
   const [modal, setModal] = useState(null);
   const [activeExercise, setActiveExercise] = useState(null);
   const [selectedTrainerOverride, setSelectedTrainerOverride] = useState(null);
+  const [dbTrainers, setDbTrainers] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/trainers/public")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && Array.isArray(data?.trainers)) {
+          setDbTrainers(data.trainers);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const cleanVideos = useMemo(() => {
     const q = query.trim().toLowerCase();
     return videos
-      .filter((v) => v?.title && !isPlaceholderTrainerName(v.title))
+      .filter((v) => v?.title)
       .map((v, idx) => ({
         ...v,
         id: String(v.id || `vid-${idx}`),
         trainerId: v.trainerId ? String(v.trainerId) : "",
-        trainer: isPlaceholderTrainerName(v.trainer)
-          ? "Coach Neha"
-          : v.trainer,
+        trainer: v.trainer || "KP Wellora Coach",
       }))
       .filter((v) => {
         if (!q) return true;
@@ -44,11 +58,19 @@ export default function MobileVideosView({
 
   const trainersList = useMemo(() => {
     const map = new Map();
-    for (const t of mockTrainers) {
-      map.set(String(t.id), { ...t, id: String(t.id) });
+    for (const t of [...mockTrainers, ...dbTrainers]) {
+      const id = String(t.id);
+      if (!map.has(id)) {
+        map.set(id, { ...t, id });
+      }
     }
     for (const v of cleanVideos) {
-      if (v.trainer && !Array.from(map.values()).some((m) => m.name.toLowerCase() === v.trainer.toLowerCase())) {
+      if (
+        v.trainer &&
+        !Array.from(map.values()).some(
+          (m) => m.name.toLowerCase() === v.trainer.toLowerCase()
+        )
+      ) {
         const key = v.trainerId || v.trainer;
         if (!map.has(key)) {
           map.set(key, {
@@ -60,7 +82,7 @@ export default function MobileVideosView({
       }
     }
     return Array.from(map.values());
-  }, [cleanVideos]);
+  }, [cleanVideos, dbTrainers]);
 
   const initialMatchedId = useMemo(() => {
     const raw = String(initialTrainerFilter || "").trim().toLowerCase();
@@ -74,7 +96,9 @@ export default function MobileVideosView({
   }, [initialTrainerFilter, trainersList]);
 
   const trainerFilterId =
-    selectedTrainerOverride !== null ? selectedTrainerOverride : initialMatchedId;
+    selectedTrainerOverride !== null
+      ? selectedTrainerOverride
+      : initialMatchedId;
 
   return (
     <div
@@ -151,7 +175,7 @@ export default function MobileVideosView({
       <MobileBottomNav activeTab="workouts" />
 
       <MobileModals
-        key={`${modal || "closed"}-${activeExercise?.title || ""}`}
+        key={`${modal || "closed"}-${activeExercise?.id || activeExercise?.title || ""}`}
         modal={modal}
         activeExercise={activeExercise}
         onClose={() => setModal(null)}

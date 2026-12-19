@@ -19,7 +19,6 @@ import {
   doesVideoBelongToTrainer,
   formatMinutesAsHours,
   getBmiMetrics,
-  isPlaceholderTrainerName,
 } from "./theme";
 
 function AvatarImage({ src, name, sizeClass = "h-10 w-10", sizePx = 40 }) {
@@ -96,17 +95,9 @@ export default function HomeScreen({
   const arcLen = 157;
   const dashOffset = arcLen - (arcLen * goalPct) / 100;
 
-  const assignedName =
-    assignedTrainer && !isPlaceholderTrainerName(assignedTrainer.name)
-      ? assignedTrainer.name
-      : assignedTrainer
-        ? "Assigned Coach"
-        : "";
+  const assignedName = assignedTrainer?.name || "";
 
-  const bookingTrainerLabel =
-    nextBooking?.trainerName && !isPlaceholderTrainerName(nextBooking.trainerName)
-      ? nextBooking.trainerName
-      : "Coach Assignment Pending";
+  const bookingTrainerLabel = nextBooking?.trainerName || "Assigned Coach";
 
   return (
     <div className="space-y-3.5 px-4 pb-4 mobile-anim-in">

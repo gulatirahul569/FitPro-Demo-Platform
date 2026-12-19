@@ -68,11 +68,13 @@ export default function WorkoutsScreen({
             title: v.title,
             trainerId: v.trainerId ? String(v.trainerId) : "",
             trainer: v.trainer || coachName,
-            category: v.category || "fitness-cardio",
+            category: v.category || "",
             duration: v.duration && v.duration !== "—" ? v.duration : "20 Mins",
             meta: `${v.trainer || coachName} • ${
               v.duration && v.duration !== "—" ? v.duration : "20 Mins"
-            } • ${(v.category || "Home Session").replace(/-/g, " ")}`,
+            } • ${
+              v.category ? v.category.replace(/-/g, " ") : "Trainer Video"
+            }`,
             thumbnail: v.thumbnail || MOBILE_IMAGES.exercise,
             videoUrl: v.videoUrl || "",
           }))
