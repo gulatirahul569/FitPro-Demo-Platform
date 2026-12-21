@@ -48,6 +48,8 @@ export default function WorkoutsScreen({
   trainerFilterId = "",
   onTrainerFilterChange,
   onStartTimer,
+  myTrainerId = "",
+  onViewTrainer,
 }) {
   const p = GLASS_PALETTE;
   const [selectedCategory, setSelectedCategory] = useState("");
@@ -99,6 +101,12 @@ export default function WorkoutsScreen({
       return true;
     });
   }, [baseList, selectedCategory, activeTrainerObj]);
+
+  // The trainer picked in the filter, otherwise the one who accepted your booking
+  const myTrainer = myTrainerId
+    ? trainers.find((t) => String(t.id) === String(myTrainerId))
+    : null;
+  const about = activeTrainerObj || myTrainer;
 
   const hero = filteredList[0] || baseList[0];
   const heroCategoryLabel = (hero?.category || "Home • Session")
@@ -160,6 +168,46 @@ export default function WorkoutsScreen({
           </div>
         </div>
       </div>
+
+      {/* About the trainer */}
+      {about && (
+        <div className="glass-card mx-4 space-y-2 rounded-[24px] p-4" style={GLASS_CARD_STYLE}>
+          <div className="flex items-center gap-3">
+            <Image
+              src={about.photo || MOBILE_IMAGES.coach}
+              alt={about.name}
+              width={56}
+              height={56}
+              unoptimized
+              className="h-14 w-14 shrink-0 rounded-2xl object-cover"
+            />
+            <div className="min-w-0">
+              {about === myTrainer && (
+                <div className="text-xs font-bold" style={{ color: p.accent }}>Your trainer</div>
+              )}
+              <div className="truncate text-base font-bold">{about.name}</div>
+              <div className="text-xs" style={{ color: p.muted }}>
+                {[about.specialization, about.experience].filter(Boolean).join(", ")}
+              </div>
+            </div>
+          </div>
+          {(about.bio || about.description) && (
+            <p className="line-clamp-3 text-xs" style={{ color: p.muted }}>
+              {about.bio || about.description}
+            </p>
+          )}
+          <div className="flex gap-2 text-xs font-bold">
+            <button type="button" onClick={() => onViewTrainer?.(about)} className="flex-1 rounded-full py-2" style={{ background: p.accent, color: p.accentText }}>
+              View profile
+            </button>
+            {about !== activeTrainerObj && (
+              <button type="button" onClick={() => setActiveTrainerId(String(about.id))} className="flex-1 rounded-full border py-2" style={{ borderColor: p.border }}>
+                Watch videos
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Category & Trainer Filters */}
       <div className="space-y-2 px-4">

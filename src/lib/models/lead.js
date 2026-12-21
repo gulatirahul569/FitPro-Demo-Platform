@@ -685,3 +685,39 @@ export async function assignLead(leadId, userId, userName) {
   );
   return plain(result);
 }
+// A customer may hold several bookings, but their sessions must be 2 hours apart.
+// Returns the existing session that is too close to one of the new slots, or null.
+const GAP_MS = 2 * 60 * 60 * 1000;
+const startsAt = (slot) => new Date(`${slot.date}T${slot.time}:00+05:30`).getTime();
+
+export async function findTimeClash({ email, phoneE164, slots }) {
+  const or = [];
+  if (email) or.push({ email: String(email).trim().toLowerCase() });
+  if (phoneE164) or.push({ phoneE164 });
+  if (!or.length || !slots?.length) return null;
+
+  const db = await getDb();
+  const leads = await db
+    .collection("leads")
+    .find({
+      $or: or,
+      paymentStatus: "paid",
+      status: { $nin: ["Demo Completed", "Converted / Closed", "Refunded"] },
+    })
+    .toArray();
+
+  for (const lead of leads) {
+    const sessions = await db.collection("demoBookings").find({ leadId: lead.leadId }).toArray();
+    const active = sessions.filter((b) =>
+      ["Confirmed", "Waiting for Trainer", "Waiting for Customer", "Rescheduled", "Pending Payment"].includes(b.status)
+    );
+    // Before a session is scheduled, any of the customer's preferred times may be chosen
+    const taken = sessions.length
+      ? active.flatMap((b) => [b, { date: b.proposedDate, time: b.proposedTime }])
+      : lead.slots || [];
+
+    const clash = taken.find((old) => slots.some((slot) => Math.abs(startsAt(slot) - startsAt(old)) < GAP_MS));
+    if (clash) return { date: clash.date, time: clash.time };
+  }
+  return null;
+}

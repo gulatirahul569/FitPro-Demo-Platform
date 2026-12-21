@@ -1,313 +1,232 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Dumbbell, Plus, X } from "lucide-react";
-import {
-  DAY_TARGETS,
-  GLASS_CARD_STYLE,
-  GLASS_PALETTE,
-  getUpcomingDaysIST,
-} from "./theme";
+import { Check, Plus, X } from "lucide-react";
+import { GLASS_CARD_STYLE, GLASS_PALETTE as p } from "./theme";
+import { addDays, itemsFor, streak, todayIST, weekSteps } from "@/lib/scheduleUtils";
+
+// General suggestions by the goal chosen at booking (not trainer-assigned)
+const PLANS = {
+  "Weight loss": ["Brisk walk", "Low-impact cardio", "Bodyweight circuit"],
+  "Muscle gain": ["Push-ups and dips", "Squats and lunges", "Core and back"],
+  "Flexibility and yoga": ["Sun salutations", "Hip mobility", "Full-body stretch"],
+  "Strength and conditioning": ["Squat circuit", "Plank series", "Conditioning intervals"],
+  "Stress relief": ["Breathing practice", "Gentle yoga", "Relaxed walk"],
+  default: ["Morning mobility", "Core stability", "Evening stretch"],
+};
+
+const INPUT = "w-full min-w-0 rounded-xl border px-2.5 py-2 text-xs outline-none [color-scheme:dark]";
+const inputStyle = { background: "rgba(255,255,255,0.06)", borderColor: p.border, color: p.text };
+const muted = { color: p.muted };
+const solid = { background: p.accent, color: p.accentText };
+const CARD = "glass-card rounded-[20px] p-3";
+const pretty = (key) =>
+  new Date(`${key}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+
+function calendarUrl(b) {
+  const start = `${b.date}T${b.time}`.replace(/[-:]/g, "") + "00";
+  const endHour = Math.min(23, Number(b.time.slice(0, 2)) + 1);
+  const end = `${b.date.replace(/-/g, "")}T${String(endHour).padStart(2, "0")}${b.time.slice(3)}00`;
+  const q = new URLSearchParams({
+    action: "TEMPLATE", text: b.packageName || "Home fitness session",
+    dates: `${start}/${end}`, ctz: "Asia/Kolkata", location: b.address || "",
+  });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}
+
+function SessionCard({ booking: b, whatsappNumber, onRequested }) {
+  const [open, setOpen] = useState(false);
+  const [type, setType] = useState("");
+  const [form, setForm] = useState({ date: "", time: "", reason: "" });
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  async function send() {
+    setBusy(true);
+    setMessage("");
+    try {
+      const res = await fetch(`/api/mobile/bookings/${encodeURIComponent(b.bookingId)}/request`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type, ...form }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        onRequested(b.id, type);
+        setType("");
+      } else setMessage(data.error);
+    } catch {
+      setMessage("Network error. Please try again.");
+    }
+    setBusy(false);
+  }
+
+  return (
+    <div className={`${CARD} space-y-2 text-xs`} style={GLASS_CARD_STYLE}>
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full justify-between gap-2 text-left">
+        <span>
+          <span className="block text-sm font-bold">{b.packageName || "Home session"}</span>
+          <span style={muted}>{pretty(b.date)} at {b.time}, {b.trainerName || "awaiting trainer"}</span>
+        </span>
+        <span className="shrink-0 font-bold">{b.status === "Confirmed" ? "Confirmed" : "Pending"}</span>
+      </button>
+
+      {open && (
+        <>
+          {b.address && <p style={muted}>{b.address}</p>}
+          <div className="flex flex-wrap gap-3 font-bold underline">
+            <a href={calendarUrl(b)} target="_blank" rel="noreferrer">Add to calendar</a>
+            {whatsappNumber && (
+              <a href={`https://wa.me/${whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(`Help with booking ${b.bookingId}`)}`} target="_blank" rel="noreferrer">WhatsApp support</a>
+            )}
+            {!b.requested && (
+              <>
+                <button type="button" className="underline" onClick={() => setType("reschedule")}>Request reschedule</button>
+                <button type="button" className="underline" onClick={() => setType("cancel")}>Request cancel</button>
+              </>
+            )}
+          </div>
+          {b.requested && <p>Your {b.requested} request was sent. The booking stays as it is until our team contacts you.</p>}
+          {type && !b.requested && (
+            <div className="space-y-2">
+              {type === "reschedule" && (
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="date" aria-label="New date" min={addDays(todayIST(), 1)} value={form.date} onChange={set("date")} className={INPUT} style={inputStyle} />
+                  <input type="time" aria-label="New time" value={form.time} onChange={set("time")} className={INPUT} style={inputStyle} />
+                </div>
+              )}
+              <input aria-label="Reason" placeholder="Reason (optional)" maxLength={200} value={form.reason} onChange={set("reason")} className={INPUT} style={inputStyle} />
+              <div className="flex gap-3">
+                <button type="button" disabled={busy} onClick={send} className="rounded-full px-4 py-2 font-bold" style={solid}>{busy ? "Sending…" : `Send ${type} request`}</button>
+                <button type="button" onClick={() => setType("")}>Keep booking</button>
+              </div>
+              {message && <p role="alert" className="text-red-400">{message}</p>}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
 
 export default function ScheduleScreen({
-  fitness,
-  bookings = [],
-  onOpenBook,
-  onStartTimer,
-  onToggleChecklist,
-  onAddChecklistItem,
-  onRemoveChecklistItem,
-  onAddSteps,
+  fitness, bookings = [], goal = "", whatsappNumber = "", onRequested,
+  onOpenBook, onStartTimer, onToggleChecklist, onAddChecklistItem, onRemoveChecklistItem, onAddSteps, onSetStepsGoal,
 }) {
-  const p = GLASS_PALETTE;
-  const days = getUpcomingDaysIST(6);
-  const [selectedDayIdx, setSelectedDayIdx] = useState(0);
-  const [showAddInput, setShowAddInput] = useState(false);
-  const [newTaskLabel, setNewTaskLabel] = useState("");
-  const [newTaskMins, setNewTaskMins] = useState("20 Mins");
+  const today = todayIST();
+  const [selected, setSelected] = useState(today);
+  const [adding, setAdding] = useState(false);
+  const [label, setLabel] = useState("");
+  const [mins, setMins] = useState("20 Mins");
+  const [repeat, setRepeat] = useState(true);
 
-  const selectedDay = days[selectedDayIdx] || days[0];
-  const dayBookings = bookings.filter((b) => b.date === selectedDay?.key);
+  const days = Array.from({ length: 14 }, (_, i) => addDays(today, i));
+  const items = itemsFor(fitness.checklist, selected);
+  const plan = PLANS[goal] || PLANS.default;
+  const suggestion = plan[new Date(`${selected}T00:00:00Z`).getUTCDay() % plan.length];
+  const steps = weekSteps(fitness);
+  const stepsGoal = Number(fitness.stepsGoal) || 16000;
 
-  const targets = [
-    ...dayBookings.map((b) => ({
-      name: b.packageName || "Booked Home Session",
-      dur: b.time || "Scheduled",
-      detail: `${b.trainerName} • ${b.status}`,
-      isRealBooking: true,
-    })),
-    ...(DAY_TARGETS[selectedDayIdx % DAY_TARGETS.length] || DAY_TARGETS[0]),
-  ];
-
-  const checklist = fitness.checklist || [];
-  const doneCount = checklist.filter((x) => x.done).length;
-  const pct =
-    checklist.length > 0
-      ? Math.round((doneCount / checklist.length) * 100)
-      : 0;
-  const stepPct = Math.min(
-    100,
-    Math.max(
-      20,
-      Math.round(
-        ((fitness.stepsCurrent || 11000) /
-          Math.max(1000, fitness.stepsGoal || 16000)) *
-          100
-      )
-    )
-  );
-
-  const handleAddSubmit = (e) => {
+  function add(e) {
     e.preventDefault();
-    const label = newTaskLabel.trim();
-    if (!label) return;
-    onAddChecklistItem?.({ label, mins: newTaskMins });
-    setNewTaskLabel("");
-    setShowAddInput(false);
-  };
+    if (!label.trim()) return;
+    onAddChecklistItem({ label: label.trim(), mins, repeat, date: selected });
+    setLabel("");
+    setAdding(false);
+  }
 
   return (
     <div className="space-y-4 px-4 pb-4 mobile-anim-in">
       <div className="flex items-center justify-between pt-2">
         <h1 className="text-xl font-extrabold">Schedule</h1>
-        <button
-          type="button"
-          onClick={() => onOpenBook(selectedDay?.key)}
-          className="glass-pill rounded-full px-3 py-1.5 text-xs font-bold"
-          style={{ ...GLASS_CARD_STYLE, color: p.accent }}
-        >
-          + Book Demo
-        </button>
+        <button type="button" onClick={() => onOpenBook(selected)} className="glass-pill rounded-full px-3 py-1.5 text-xs font-bold" style={GLASS_CARD_STYLE}>+ Book Demo</button>
       </div>
 
-      {/* Interactive 6-day Calendar Strip */}
-      <div className="grid grid-cols-6 gap-1.5">
-        {days.map((d, idx) => {
-          const active = idx === selectedDayIdx;
+      <div className="no-scrollbar flex gap-1.5 overflow-x-auto">
+        {days.map((key) => {
+          const booked = bookings.some((b) => b.date === key);
           return (
-            <button
-              key={d.key}
-              type="button"
-              onClick={() => setSelectedDayIdx(idx)}
-              className="glass-pill rounded-2xl border py-2.5 text-center transition"
-              style={{
-                background: active ? p.accent : p.glass,
-                color: active ? p.accentText : p.text,
-                borderColor: active ? p.accent : p.border,
-              }}
-            >
-              <div className="text-sm font-extrabold tabular-nums leading-tight">
-                {d.dayNum}
-              </div>
-              <div className="mt-0.5 text-[11px] opacity-75">{d.weekday}</div>
+            <button key={key} type="button" onClick={() => setSelected(key)} aria-label={`${pretty(key)}${booked ? ", session booked" : ""}`} className="w-12 shrink-0 rounded-2xl border py-2 text-center text-[11px]" style={selected === key ? solid : inputStyle}>
+              <div className="text-sm font-extrabold">{Number(key.slice(8))}</div>
+              <div>{pretty(key).slice(0, 3)}</div>
+              <div aria-hidden="true">{booked ? "●" : "\u00a0"}</div>
             </button>
           );
         })}
       </div>
 
-      {/* Day Targets */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-bold">
-            {selectedDayIdx === 0 ? "Today's Targets" : `${selectedDay?.label} Targets`}
-          </span>
-          <span
-            className="glass-pill rounded-full px-2.5 py-0.5 text-xs"
-            style={{ ...GLASS_CARD_STYLE, color: p.muted }}
-          >
-            {selectedDay?.label}
-          </span>
-        </div>
+      <section className="space-y-2">
+        <h2 className="text-sm font-bold">Upcoming sessions</h2>
+        {bookings.length === 0 && <p className="text-xs" style={muted}>No upcoming sessions. Book a demo to get started.</p>}
+        {bookings.map((b) => (
+          <SessionCard key={b.id} booking={b} whatsappNumber={whatsappNumber} onRequested={onRequested} />
+        ))}
+      </section>
 
-        <div className="space-y-2">
-          {targets.map((t, i) => (
-            <div
-              key={`${t.name}-${i}`}
-              className="glass-card flex items-center justify-between gap-2 rounded-[20px] p-3"
-              style={GLASS_CARD_STYLE}
-            >
-              <div className="flex min-w-0 items-center gap-3">
-                <span
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-                  style={{ background: p.accent, color: p.accentText }}
-                >
-                  <Dumbbell className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-bold">{t.name}</div>
-                  <div className="truncate text-xs" style={{ color: p.muted }}>
-                    {t.dur} • {t.detail}
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => onStartTimer({ title: t.name })}
-                className="shrink-0 rounded-xl px-2.5 py-1.5 text-xs font-bold"
-                style={{ color: p.accent }}
-              >
-                Start
-              </button>
-            </div>
-          ))}
+      <section className={`${CARD} flex items-center justify-between gap-2`} style={GLASS_CARD_STYLE}>
+        <div>
+          <h2 className="text-sm font-bold">{suggestion}</h2>
+          <p className="text-xs" style={muted}>Suggested for {selected === today ? "today" : pretty(selected)}{goal && goal !== "Other" ? `, ${goal.toLowerCase()}` : ""}</p>
         </div>
-      </div>
+        <button type="button" onClick={() => onStartTimer({ title: suggestion })} className="text-xs font-bold">Start</button>
+      </section>
 
-      {/* Weekly Steps & Goals */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-bold">Weekly Steps &amp; Goals</span>
-          <div className="flex items-center gap-2">
-            <span className="text-xs tabular-nums" style={{ color: p.muted }}>
-              {Number(fitness.stepsCurrent || 11000).toLocaleString("en-IN")} /{" "}
-              {Number(fitness.stepsGoal || 16000).toLocaleString("en-IN")}
-            </span>
-            <button
-              type="button"
-              onClick={onAddSteps}
-              className="glass-pill rounded-full px-2 py-0.5 text-[11px] font-bold"
-              style={{ ...GLASS_CARD_STYLE, color: p.accent }}
-            >
-              +1k
-            </button>
-          </div>
+      <section className="space-y-2">
+        <div className="flex items-center justify-between text-xs">
+          <h2 className="text-sm font-bold">Steps this week</h2>
+          <button type="button" onClick={onAddSteps} className="rounded-full border px-2.5 py-1 font-bold" style={inputStyle}>+1,000</button>
         </div>
-        <div
-          className="glass-pill relative flex h-5 items-center rounded-full p-1"
-          style={GLASS_CARD_STYLE}
-        >
-          <div
-            className="flex h-full items-center justify-end rounded-full pr-1 transition-all"
-            style={{
-              width: `${Math.max(stepPct, Math.round(pct * 0.4))}%`,
-              background: p.accent,
-            }}
-          >
-            <span className="h-3 w-3 rounded-full bg-zinc-900 shadow" />
-          </div>
+        <div className="h-3 overflow-hidden rounded-full" style={{ background: inputStyle.background }}>
+          <div className="h-full" style={{ width: `${Math.min(100, (steps / stepsGoal) * 100)}%`, background: p.accent }} />
         </div>
-      </div>
-
-      {/* Workout Checklist */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-bold">Workout Checklist</span>
-          <div className="flex items-center gap-2">
-            <span className="text-xs" style={{ color: p.muted }}>
-              {doneCount}/{checklist.length} done
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowAddInput((v) => !v)}
-              className="glass-pill inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-bold"
-              style={{ ...GLASS_CARD_STYLE, color: p.accent }}
-            >
-              <Plus className="h-3 w-3" /> Add
-            </button>
-          </div>
-        </div>
-
-        {showAddInput && (
-          <form
-            onSubmit={handleAddSubmit}
-            className="glass-card flex items-center gap-1.5 rounded-[18px] p-2.5"
-            style={GLASS_CARD_STYLE}
-          >
-            <input
-              type="text"
-              value={newTaskLabel}
-              onChange={(e) => setNewTaskLabel(e.target.value)}
-              placeholder="e.g. 20m Yoga Flow"
-              maxLength={50}
-              className="min-w-0 flex-1 rounded-xl border px-2.5 py-1.5 text-xs outline-none"
-              style={{
-                background: "rgba(255,255,255,0.06)",
-                borderColor: p.border,
-                color: p.text,
-              }}
-            />
-            <select
-              value={newTaskMins}
-              onChange={(e) => setNewTaskMins(e.target.value)}
-              className="rounded-xl border px-2 py-1.5 text-xs outline-none"
-              style={{
-                background: "#181a1f",
-                borderColor: p.border,
-                color: p.text,
-              }}
-            >
-              <option value="15 Mins">15m</option>
-              <option value="20 Mins">20m</option>
-              <option value="30 Mins">30m</option>
-              <option value="45 Mins">45m</option>
+        <div className="flex items-center justify-between text-xs" style={muted}>
+          <span>{steps.toLocaleString("en-IN")} steps</span>
+          <label>
+            Goal{" "}
+            <select value={stepsGoal} onChange={(e) => onSetStepsGoal(Number(e.target.value))} className="rounded-lg border px-1 py-0.5" style={{ ...inputStyle, background: "#181a1f" }}>
+              {[...new Set([stepsGoal, 10000, 16000, 25000, 40000, 50000, 70000])].sort((a, b) => a - b).map((n) => (
+                <option key={n} value={n}>{n.toLocaleString("en-IN")}</option>
+              ))}
             </select>
-            <button
-              type="submit"
-              className="rounded-xl px-3 py-1.5 text-xs font-extrabold"
-              style={{ background: p.accent, color: p.accentText }}
-            >
-              Save
-            </button>
+          </label>
+        </div>
+      </section>
+
+      <section className="space-y-2">
+        <div className="flex items-center justify-between text-xs">
+          <h2 className="text-sm font-bold">Checklist</h2>
+          <span style={muted}>{items.filter((i) => i.done).length}/{items.length} done, {streak(fitness.checklist)} day streak</span>
+          <button type="button" onClick={() => setAdding((v) => !v)} className="inline-flex items-center gap-0.5 font-bold"><Plus className="h-3 w-3" /> Add</button>
+        </div>
+        {adding && (
+          <form onSubmit={add} className={`${CARD} space-y-2`} style={GLASS_CARD_STYLE}>
+            <div className="flex gap-1.5">
+              <input aria-label="Task" placeholder="e.g. Yoga flow" maxLength={50} value={label} onChange={(e) => setLabel(e.target.value)} className={INPUT} style={inputStyle} />
+              <select aria-label="Duration" value={mins} onChange={(e) => setMins(e.target.value)} className="rounded-xl border px-2 text-xs" style={{ ...inputStyle, background: "#181a1f" }}>
+                {["15 Mins", "20 Mins", "30 Mins", "45 Mins"].map((m) => <option key={m}>{m}</option>)}
+              </select>
+              <button type="submit" className="rounded-xl px-3 text-xs font-bold" style={solid}>Save</button>
+            </div>
+            <label className="flex items-center gap-2 text-xs">
+              <input type="checkbox" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} /> Repeat every day
+            </label>
           </form>
         )}
-
-        <div className="space-y-2">
-          {checklist.map((item, idx) => (
-            <div
-              key={`${item.label}-${idx}`}
-              className="glass-card flex w-full items-center justify-between gap-2 rounded-[20px] p-3"
-              style={GLASS_CARD_STYLE}
-            >
-              <button
-                type="button"
-                onClick={() => onToggleChecklist(idx)}
-                className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
-              >
-                <span
-                  className="shrink-0 rounded-full px-2.5 py-1 text-xs font-bold"
-                  style={{ background: p.accent, color: p.accentText }}
-                >
-                  {item.mins}
-                </span>
-                <span
-                  className={`truncate text-sm font-bold ${
-                    item.done ? "line-through opacity-60" : ""
-                  }`}
-                >
-                  {item.label}
-                </span>
-              </button>
-
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  aria-label={`Toggle ${item.label}`}
-                  onClick={() => onToggleChecklist(idx)}
-                  className="flex h-6 w-6 items-center justify-center rounded-full border-2 transition"
-                  style={{
-                    borderColor: p.accent,
-                    background: item.done ? p.accent : "transparent",
-                    color: p.accentText,
-                  }}
-                >
-                  {item.done && <Check className="h-3.5 w-3.5 stroke-[3]" />}
-                </button>
-                {checklist.length > 1 && (
-                  <button
-                    type="button"
-                    aria-label={`Remove ${item.label}`}
-                    onClick={() => onRemoveChecklistItem?.(idx)}
-                    className="flex h-6 w-6 items-center justify-center rounded-full"
-                    style={{ color: p.muted }}
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+        {selected !== today && <p className="text-xs" style={muted}>You can tick these off on the day.</p>}
+        {items.map((item) => (
+          <div key={item.index} className={`${CARD} flex items-center gap-2`} style={GLASS_CARD_STYLE}>
+            <button type="button" disabled={selected !== today} aria-pressed={item.done} onClick={() => onToggleChecklist(item.index)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2" style={{ borderColor: p.accent, ...(item.done && solid) }}>
+                {item.done && <Check className="h-3.5 w-3.5" />}
+              </span>
+              <span className={`truncate text-sm font-bold ${item.done ? "line-through opacity-60" : ""}`}>{item.label}</span>
+              <span className="ml-auto shrink-0 text-xs" style={muted}>{item.mins}</span>
+            </button>
+            <button type="button" aria-label={`Remove ${item.label}`} onClick={() => onRemoveChecklistItem(item.index)} style={muted}><X className="h-4 w-4" /></button>
+          </div>
+        ))}
+      </section>
     </div>
   );
 }

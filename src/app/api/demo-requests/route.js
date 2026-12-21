@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { createLead, attachOrderToLead } from "@/lib/models/lead";
+import { auth } from "@/auth";
+import { createLead, attachOrderToLead, findTimeClash } from "@/lib/models/lead";
 import { getPackageBySlug } from "@/lib/models/package";
 import { FITNESS_GOALS } from "@/lib/leadOptions";
 import { validateSlots } from "@/lib/validateSlots";
@@ -148,6 +149,21 @@ export async function POST(request) {
 
       // priority keeps the customer's original ranking (1, 2 or 3)
       slots.push({ priority: i + 1, date: s.date, time: s.time });
+    }
+
+    // Never take payment for a time too close to a session they already have
+    const clash = await findTimeClash({ email, phoneE164, slots });
+    if (clash) {
+      // Only the logged-in owner is told which time is taken
+      const own = (await auth())?.user?.email?.toLowerCase() === email;
+      const when = own ? `on ${clash.date} at ${clash.time}` : "around that time";
+      return NextResponse.json(
+        {
+          code: "TIME_CLASH",
+          error: `Please change the time, as you already have a session ${when}. Keep a 2 hour gap. You have not been charged.`,
+        },
+        { status: 409 }
+      );
     }
 
     const pinMatch = address.match(/\b\d{6}\b/);

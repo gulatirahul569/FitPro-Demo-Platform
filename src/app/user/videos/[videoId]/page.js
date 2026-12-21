@@ -12,8 +12,7 @@ import {
 } from "lucide-react";
 
 import { getApprovedVideoById } from "@/lib/models/video";
-import { hasUnlockedTrainerVideos } from "@/lib/models/booking";
-import { getEnrollmentsByUserId } from "@/lib/models/enrollment";
+import { getUnlockedTrainers } from "@/lib/models/booking";
 import { auth } from "@/auth";
 
 import VideoPlayer from "./VideoPlayer";
@@ -57,18 +56,8 @@ async function getVideoAccess(video, session) {
   }
 
   if (video.trainerId) {
-    const unlockedDirect = await hasUnlockedTrainerVideos(session.user.id, video.trainerId);
-    if (unlockedDirect) {
-      return { isDemo: false, hasAccess: true };
-    }
-
-    const enrollments = await getEnrollmentsByUserId(session.user.id, session.user.email);
-    const unlockedEnrollment = enrollments.some(
-      (e) =>
-        e.trainerId === video.trainerId &&
-        (e.status === "Active" || e.status === "Completed")
-    );
-    if (unlockedEnrollment) {
+    const trainers = await getUnlockedTrainers(session.user);
+    if (trainers.some((t) => t.id === video.trainerId)) {
       return { isDemo: false, hasAccess: true };
     }
   }

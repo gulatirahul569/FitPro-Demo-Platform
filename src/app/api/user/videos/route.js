@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getDb } from "@/lib/db";
+import { getUnlockedTrainers } from "@/lib/models/booking";
 
 export async function GET() {
   const session = await auth();
@@ -9,23 +10,14 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const userId = session.user.id;
   const db = await getDb();
 
-  // 1) Get all paid session bookings for this user
-  const bookings = await db
-    .collection("bookings")
-    .find({
-      userId,
-      type: "session", // paid session, not demo
-      status: { $in: ["confirmed", "completed"] },
-    })
-    .toArray();
-
-  const trainerIds = [...new Set(bookings.map((b) => b.trainerId))];
+  // 1) Trainers this customer has access to
+  const trainers = await getUnlockedTrainers(session.user);
+  const trainerIds = trainers.map((t) => t.id);
 
   if (trainerIds.length === 0) {
-    return NextResponse.json({ videos: [] });
+    return NextResponse.json({ videos: [], trainers });
   }
 
   // 2) Get all approved videos from those trainers
@@ -51,5 +43,5 @@ export async function GET() {
     status: v.status,
   }));
 
-  return NextResponse.json({ videos: serialized });
+  return NextResponse.json({ videos: serialized, trainers });
 }

@@ -6,6 +6,7 @@ import Reveal from "@/components/ui/Reveal";
 
 export default function UserVideosPage() {
   const [videos, setVideos] = useState([]);
+  const [trainers, setTrainers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
@@ -24,6 +25,7 @@ export default function UserVideosPage() {
 
         if (!cancelled) {
           setVideos(data.videos || []);
+          setTrainers(data.trainers || []);
         }
       } catch (err) {
         if (!cancelled) {
@@ -55,7 +57,7 @@ export default function UserVideosPage() {
         <Reveal>
           <h1 className="text-2xl font-bold text-black">My Videos</h1>
           <p className="text-gray-500 text-sm mt-1">
-            Access your paid training sessions and recorded workouts.
+            Watch videos from the trainer who accepted your booking.
           </p>
         </Reveal>
 
@@ -70,7 +72,7 @@ export default function UserVideosPage() {
         <Reveal>
           <h1 className="text-2xl font-bold text-black">My Videos</h1>
           <p className="text-gray-500 text-sm mt-1">
-            Access your paid training sessions and recorded workouts.
+            Watch videos from the trainer who accepted your booking.
           </p>
         </Reveal>
 
@@ -87,10 +89,21 @@ export default function UserVideosPage() {
         <div className="mb-2">
           <h1 className="text-2xl font-bold text-black">My Videos</h1>
           <p className="text-gray-500 text-sm mt-1">
-            Access your paid training sessions and recorded workouts.
+            Watch videos from the trainer who accepted your booking.
           </p>
         </div>
       </Reveal>
+
+      {trainers.length > 0 && (
+        <div className="mt-4 rounded-2xl border border-black/10 bg-white p-4">
+          {trainers.map((t) => (
+            <p key={t.id} className="text-sm text-black">
+              Your trainer: <span className="font-bold">{t.name}</span>
+              {!videos.some((v) => v.trainerId === t.id) && " (no videos added yet)"}
+            </p>
+          ))}
+        </div>
+      )}
 
       {/* Search */}
       <Reveal delay={80}>
@@ -146,8 +159,11 @@ export default function UserVideosPage() {
             </h3>
 
             <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-black/50">
-              You don’t have any paid session videos yet. Book a session with a
-              trainer to unlock their videos here.
+              {query
+                ? "No video matches your search."
+                : trainers.length > 0
+                  ? "Your trainer’s videos will appear here once they are added and approved."
+                  : "Videos unlock here once a trainer accepts your booking."}
             </p>
 
             {query && (

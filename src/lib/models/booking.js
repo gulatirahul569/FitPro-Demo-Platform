@@ -149,3 +149,29 @@ export async function hasUnlockedTrainerVideos(userId, trainerId) {
 
   return !!booking;
 }
+// Trainers whose videos this customer may watch: whoever accepted their booking,
+// their package trainer, and any paid direct session.
+export async function getUnlockedTrainers({ id, email }) {
+  const db = await getDb();
+  const mail = String(email || "").trim().toLowerCase();
+
+  const [accepted, packages, direct] = await Promise.all([
+    mail
+      ? db.collection("demoBookings").find({ customerEmail: mail, status: { $in: ["Confirmed", "Completed"] } }).toArray()
+      : [],
+    db
+      .collection("enrollments")
+      .find({
+        $or: [{ userId: String(id) }, ...(mail ? [{ customerEmail: mail }] : [])],
+        status: { $in: ["Active", "Completed"] },
+      })
+      .toArray(),
+    db.collection("bookings").find({ userId: id, type: "session", status: { $in: ["confirmed", "completed"] } }).toArray(),
+  ]);
+
+  const trainers = new Map();
+  for (const item of [...accepted, ...packages, ...direct]) {
+    if (item.trainerId) trainers.set(String(item.trainerId), item.trainerName || "Your trainer");
+  }
+  return [...trainers].map(([trainerId, name]) => ({ id: trainerId, name }));
+}

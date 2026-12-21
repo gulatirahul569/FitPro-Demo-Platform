@@ -7,6 +7,13 @@ import { LogIn, LogOut, LayoutDashboard } from "lucide-react";
 import { GLASS_CARD_STYLE, GLASS_PALETTE, MOBILE_IMAGES } from "./theme";
 import { formatPrice } from "@/lib/packages";
 
+const APP_LINKS = [
+  ["/packages", "Packages & Pricing"],
+  ["/trainers", "Browse Certified Trainers"],
+  ["/faq", "FAQs & Training Guide"],
+  ["/privacy", "Privacy Policy & Terms"],
+];
+
 export default function ProfileScreen({
   isLoggedIn = false,
   user = null,
@@ -32,10 +39,19 @@ export default function ProfileScreen({
     ? `${enrollment.sessionsUsed || 0}/${enrollment.sessionsTotal} Sessions`
     : enrollment?.status || latestLead?.status || "Ready to Start";
 
-  const planSub = nextBooking
-    ? `Matched Trainer: ${nextBooking.trainerName} • ${nextBooking.date} at ${nextBooking.time}`
-    : enrollment?.trainerName
-    ? `Matched Trainer: ${enrollment.trainerName}`
+  // Show a trainer only for an accepted booking that is today or later (IST)
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+  }).format(new Date());
+  const confirmed =
+    nextBooking?.status === "Confirmed" && nextBooking.date >= today
+      ? nextBooking
+      : null;
+
+  const planSub = confirmed
+    ? `Matched Trainer: ${confirmed.trainerName} • ${confirmed.date} at ${confirmed.time}`
+    : latestLead || enrollment || nextBooking
+    ? "Your trainer will appear here once one accepts your booking."
     : "Personalized 1-on-1 in-home fitness coaching matched to your location.";
 
   return (
@@ -53,9 +69,7 @@ export default function ProfileScreen({
             style={{ borderColor: p.accent }}
           />
           <div className="min-w-0">
-            <h1 className="text-lg font-extrabold leading-tight">
-              {displayName}
-            </h1>
+            <h1 className="text-lg font-extrabold leading-tight">{displayName}</h1>
             <div className="text-xs" style={{ color: p.muted }}>
               {isLoggedIn
                 ? `${user?.email || ""} • ${role}`
@@ -77,7 +91,7 @@ export default function ProfileScreen({
         )}
       </div>
 
-      {/* Auth Actions for Guests (full width, zero text truncation) */}
+      {/* Auth actions for guests */}
       {!isLoggedIn && (
         <div className="grid grid-cols-2 gap-2">
           <Link
@@ -98,7 +112,7 @@ export default function ProfileScreen({
         </div>
       )}
 
-      {/* Role Dashboard Shortcut when Logged In */}
+      {/* Dashboard shortcut */}
       {isLoggedIn && (
         <Link
           href={dashboardHref}
@@ -113,11 +127,8 @@ export default function ProfileScreen({
         </Link>
       )}
 
-      {/* Active Plan Glass Card */}
-      <div
-        className="glass-card space-y-2.5 rounded-[24px] p-4"
-        style={GLASS_CARD_STYLE}
-      >
+      {/* Active plan */}
+      <div className="glass-card space-y-2.5 rounded-[24px] p-4" style={GLASS_CARD_STYLE}>
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-bold">Active Plan</span>
           <span
@@ -135,16 +146,13 @@ export default function ProfileScreen({
           type="button"
           onClick={onOpenBook}
           className="w-full rounded-xl border py-2.5 text-xs font-bold transition hover:bg-white/10"
-          style={{
-            background: "rgba(255,255,255,0.06)",
-            borderColor: p.border,
-          }}
+          style={{ background: "rgba(255,255,255,0.06)", borderColor: p.border }}
         >
           Manage / Book New Demo
         </button>
       </div>
 
-      {/* Coach & WhatsApp Support Card */}
+      {/* Support */}
       <div
         className="glass-card flex items-center justify-between gap-3 rounded-[24px] p-4"
         style={GLASS_CARD_STYLE}
@@ -165,43 +173,19 @@ export default function ProfileScreen({
         </button>
       </div>
 
-      {/* Useful App Links */}
-      <div
-        className="glass-card space-y-1 rounded-[24px] p-4 text-xs"
-        style={GLASS_CARD_STYLE}
-      >
-        <Link
-          href="/packages"
-          className="flex justify-between border-b py-2"
-          style={{ borderColor: p.border }}
-        >
-          <span>Packages &amp; Pricing</span>
-          <span style={{ color: p.muted }}>→</span>
-        </Link>
-        <Link
-          href="/trainers"
-          className="flex justify-between border-b py-2"
-          style={{ borderColor: p.border }}
-        >
-          <span>Browse Certified Trainers</span>
-          <span style={{ color: p.muted }}>→</span>
-        </Link>
-        <Link
-          href="/faq"
-          className="flex justify-between border-b py-2"
-          style={{ borderColor: p.border }}
-        >
-          <span>FAQs &amp; Training Guide</span>
-          <span style={{ color: p.muted }}>→</span>
-        </Link>
-        <Link
-          href="/privacy"
-          className="flex justify-between border-b py-2"
-          style={{ borderColor: p.border }}
-        >
-          <span>Privacy Policy &amp; Terms</span>
-          <span style={{ color: p.muted }}>→</span>
-        </Link>
+      {/* App links */}
+      <div className="glass-card space-y-1 rounded-[24px] p-4 text-xs" style={GLASS_CARD_STYLE}>
+        {APP_LINKS.map(([href, label]) => (
+          <Link
+            key={href}
+            href={href}
+            className="flex justify-between border-b py-2"
+            style={{ borderColor: p.border }}
+          >
+            <span>{label}</span>
+            <span style={{ color: p.muted }}>→</span>
+          </Link>
+        ))}
         <button
           type="button"
           onClick={onReplayWelcome}

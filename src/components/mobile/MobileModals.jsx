@@ -196,45 +196,12 @@ export default function MobileModals({
                   </div>
                 ))}
               </div>
-            ) : notificationsDismissed ? (
+            ) : (
               <div
                 className="rounded-2xl border p-4 text-center text-xs"
-                style={{
-                  background: "rgba(255,255,255,0.04)",
-                  borderColor: p.border,
-                  color: p.muted,
-                }}
+                style={{ background: "rgba(255,255,255,0.04)", borderColor: p.border, color: p.muted }}
               >
-                You&apos;re all caught up.
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <div
-                  className="space-y-1 rounded-2xl border p-3 text-xs"
-                  style={{
-                    background: "rgba(255,255,255,0.05)",
-                    borderColor: p.border,
-                  }}
-                >
-                  <div className="font-bold">{coachName} is ready for your demo</div>
-                  <div style={{ color: p.muted }}>
-                    Book a home fitness demo and get matched with a certified trainer near you.
-                  </div>
-                </div>
-                <div
-                  className="space-y-1 rounded-2xl border p-3 text-xs"
-                  style={{
-                    background: "rgba(255,255,255,0.05)",
-                    borderColor: p.border,
-                  }}
-                >
-                  <div className="font-bold">Track your BMI &amp; weekly sessions</div>
-                  <div style={{ color: p.muted }}>
-                    {isLoggedIn
-                      ? "Your mobile progress syncs automatically with your account."
-                      : "Sign in anytime to save your weekly calories, workout checklist, and bookings."}
-                  </div>
-                </div>
+                No notifications yet.
               </div>
             )}
           </div>

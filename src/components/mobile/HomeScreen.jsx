@@ -80,24 +80,17 @@ export default function HomeScreen({
 
   const doneCount = (fitness.checklist || []).filter((x) => x.done).length;
   const totalCount = Math.max(1, (fitness.checklist || []).length);
+  // Calories burned against this week's target
   const goalPct = Math.min(
     100,
-    Math.max(
-      18,
-      Math.round(
-        ((fitness.activeCalories || 0) /
-          Math.max(500, fitness.weeklyGoalCalories || 4000)) *
-          70 +
-          (doneCount / totalCount) * 30
-      )
-    )
+    Math.round(((fitness.activeCalories || 0) / (fitness.weeklyGoalCalories || 1)) * 100)
   );
   const arcLen = 157;
   const dashOffset = arcLen - (arcLen * goalPct) / 100;
 
   const assignedName = assignedTrainer?.name || "";
 
-  const bookingTrainerLabel = nextBooking?.trainerName || "Assigned Coach";
+  const bookingTrainerLabel = nextBooking?.trainerName || "Awaiting trainer";
 
   return (
     <div className="space-y-3.5 px-4 pb-4 mobile-anim-in">
@@ -121,7 +114,7 @@ export default function HomeScreen({
           style={GLASS_CARD_STYLE}
         >
           <Bell className="h-4 w-4" />
-          {(unreadCount > 0 || (!nextBooking && !notificationsDismissed)) && (
+          {unreadCount > 0 && (
             <span
               className="absolute top-2 right-2.5 h-2 w-2 rounded-full"
               style={{ background: p.accent }}
@@ -153,7 +146,7 @@ export default function HomeScreen({
             <Flame className="h-3.5 w-3.5" /> Weekly Goal
           </span>
           <div className="text-xs font-medium" style={{ color: p.muted }}>
-            Active Calories
+            Estimated calories, goal {Number(fitness.weeklyGoalCalories || 0).toLocaleString("en-IN")}
           </div>
           <div className="text-xs font-bold" style={{ color: p.accent }}>
             BMI {bmi.val} ({bmi.tag}) →
@@ -181,7 +174,7 @@ export default function HomeScreen({
           </svg>
           <div className="absolute bottom-0 text-center">
             <span className="text-lg font-black tabular-nums leading-none">
-              {Number(fitness.activeCalories || 3250).toLocaleString("en-IN")}
+              {Number(fitness.activeCalories || 0).toLocaleString("en-IN")}
             </span>{" "}
             <span className="text-xs font-semibold" style={{ color: p.muted }}>
               kcal

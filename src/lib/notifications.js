@@ -1,3 +1,4 @@
+import { getUserByEmail } from "@/lib/models/user";
 import { BRAND } from "@/lib/brand";
 import { createNotification } from "@/lib/models/notification";
 
@@ -200,12 +201,12 @@ export async function notifyBookingChange({ booking, previousStatus = null }) {
         jobs.push(
           sendEmail({
             to: booking.customerEmail,
-            subject: `Your trainer has been assigned`,
+            subject: `We are arranging your trainer`,
             lines: [
               `Hi ${booking.customerName},`,
               "",
-              `Good news! We have booked ${booking.trainerName} for your ${what} on ${slot} (India time).`,
-              "Your trainer will confirm shortly. We will email you again as soon as it is confirmed.",
+              `We have received your ${what} request for ${slot} (India time).`,
+              "We will email you your trainer's name as soon as a trainer accepts.",
               "",
               `Your reference is ${booking.leadId}.`,
             ],
@@ -229,6 +230,22 @@ export async function notifyBookingChange({ booking, previousStatus = null }) {
             ],
           })
         );
+      }
+
+      // In-app alert for the customer, if they have an account with this email
+      if (booking.customerEmail) {
+        const customer = await getUserByEmail(booking.customerEmail);
+        if (customer) {
+          jobs.push(
+            bell({
+              userId: String(customer._id || customer.id),
+              type: "booking-confirmed",
+              title: `${booking.trainerName} accepted your booking`,
+              body: `Your ${what} is confirmed for ${slot}.`,
+              href: "/",
+            })
+          );
+        }
       }
 
       jobs.push(

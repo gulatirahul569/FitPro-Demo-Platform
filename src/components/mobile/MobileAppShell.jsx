@@ -19,6 +19,7 @@ import BmiScreen from "./BmiScreen";
 import ProfileScreen from "./ProfileScreen";
 import MobileBottomNav from "./MobileBottomNav";
 import MobileModals from "./MobileModals";
+import { itemsFor, todayIST, weekKey, weekStats, weekSteps } from "@/lib/scheduleUtils";
 
 const LOCAL_STORAGE_KEY = "kpwellora_mobile_fitness_v1";
 const ONBOARDED_KEY = "kpwellora_mobile_onboarded_v1";
@@ -164,31 +165,31 @@ export default function MobileAppShell({
   };
 
   const handleToggleChecklist = (idx) => {
-    const updated = (fitness.checklist || []).map((item, i) =>
-      i === idx ? { ...item, done: !item.done } : item
-    );
+    const today = todayIST();
+    const updated = (fitness.checklist || []).map((item, i) => {
+      if (i !== idx) return item;
+      const dates = item.doneDates || [];
+      const done = !dates.includes(today);
+      return { ...item, done, doneDates: done ? [...dates, today] : dates.filter((d) => d !== today) };
+    });
     persistFitnessPatch({ checklist: updated });
   };
 
-  const handleAddChecklistItem = ({ label, mins }) => {
-    const updated = [
-      ...(fitness.checklist || []),
-      { label, mins: mins || "20 Mins", done: false },
-    ];
-    persistFitnessPatch({ checklist: updated });
+  const handleAddChecklistItem = ({ label, mins, repeat, date }) => {
+    const item = { label, mins, repeat, date, doneDates: [], done: false };
+    persistFitnessPatch({ checklist: [...(fitness.checklist || []), item] });
   };
 
   const handleRemoveChecklistItem = (idx) => {
-    const updated = (fitness.checklist || []).filter((_, i) => i !== idx);
-    persistFitnessPatch({ checklist: updated });
+    persistFitnessPatch({ checklist: (fitness.checklist || []).filter((_, i) => i !== idx) });
   };
 
   const handleAddSteps = () => {
-    const nextSteps = Math.min(
-      50000,
-      Number(fitness.stepsCurrent || 11000) + 1000
-    );
-    persistFitnessPatch({ stepsCurrent: nextSteps });
+    persistFitnessPatch({ stepsCurrent: Math.min(100000, weekSteps(fitness) + 1000), stepsWeek: weekKey() });
+  };
+
+  const handleRequested = (id, type) => {
+    setBookings((list) => list.map((b) => (b.id === id ? { ...b, requested: type } : b)));
   };
 
   const handleSendChat = (text) => {
@@ -217,8 +218,8 @@ export default function MobileAppShell({
 
   const handleCompleteExercise = () => {
     persistFitnessPatch({
-      workoutMinutes: Number(fitness.workoutMinutes || 340) + 15,
-      activeCalories: Number(fitness.activeCalories || 3250) + 95,
+      workoutMinutes: (fitness.workoutWeek === weekKey() ? Number(fitness.workoutMinutes) || 0 : 0) + 15,
+      workoutWeek: weekKey(),
     });
   };
 
@@ -239,8 +240,13 @@ export default function MobileAppShell({
     setModal("timer");
   };
 
+  const nextBooking =
+    bookings.find((b) => b.status === "Confirmed") || bookings[0] || null;
+
   const assignedTrainer = useMemo(() => {
-    const bookedName = bookings[0]?.trainerName || enrollment?.trainerName || "";
+    const bookedName =
+      nextBooking?.trainerName ||
+      (enrollment?.status === "Active" ? enrollment.trainerName : "");
     if (!bookedName) return null;
     const matched = initialTrainers.find(
       (t) =>
@@ -252,12 +258,12 @@ export default function MobileAppShell({
       id: "assigned",
       name: bookedName,
       specialization:
-        bookings[0]?.packageName ||
+        nextBooking?.packageName ||
         enrollment?.packageName ||
         "In-Home Training",
       photo: initialTrainers[0]?.photo || MOBILE_IMAGES.coach,
     };
-  }, [bookings, enrollment, initialTrainers]);
+  }, [nextBooking, enrollment, initialTrainers]);
 
   const primaryCoach = assignedTrainer ||
     initialTrainers[0] || {
@@ -317,12 +323,12 @@ export default function MobileAppShell({
           <HomeScreen
             userName={userName}
             userPhoto={session?.user?.image || ""}
-            fitness={fitness}
+            fitness={{ ...fitness, ...weekStats(fitness), checklist: itemsFor(fitness.checklist) }}
             assignedTrainer={assignedTrainer}
             trainers={initialTrainers}
             videos={initialVideos}
             featuredWorkout={initialVideos[0] || null}
-            nextBooking={bookings[0] || null}
+            nextBooking={nextBooking}
             unreadCount={unreadCount}
             notificationsDismissed={notificationsDismissed}
             onNavigate={setScreen}
@@ -342,6 +348,11 @@ export default function MobileAppShell({
             trainerFilterId={workoutTrainerId}
             onTrainerFilterChange={setWorkoutTrainerId}
             onStartTimer={openTimerFor}
+            onViewTrainer={openTrainerSheet}
+            myTrainerId={
+              nextBooking?.trainerId ||
+              (enrollment?.status === "Active" ? enrollment.trainerId : "")
+            }
           />
         )}
 
@@ -349,6 +360,10 @@ export default function MobileAppShell({
           <ScheduleScreen
             fitness={fitness}
             bookings={bookings}
+            goal={latestLead?.goal}
+            whatsappNumber={whatsappNumber}
+            onRequested={handleRequested}
+            onSetStepsGoal={(stepsGoal) => persistFitnessPatch({ stepsGoal })}
             onOpenBook={handleOpenBook}
             onStartTimer={openTimerFor}
             onToggleChecklist={handleToggleChecklist}
@@ -374,7 +389,7 @@ export default function MobileAppShell({
             user={session?.user || null}
             enrollment={enrollment}
             latestLead={latestLead}
-            nextBooking={bookings[0] || null}
+            nextBooking={nextBooking}
             lowestDemoPrice={lowestDemoPrice}
             onOpenBook={() => handleOpenBook()}
             onOpenChat={() => setModal("chat")}
