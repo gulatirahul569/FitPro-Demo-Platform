@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { signIn } from "next-auth/react";
+import { FEATURES } from "@/lib/features";
 import { CheckCircle2, Lock, Loader2, Phone } from "lucide-react";
 import CustomerOnboardingForm from "@/components/onboarding/CustomerOnboardingForm";
 
@@ -75,6 +77,20 @@ export default function PublicOnboardingPage() {
           <p className="mt-2 text-sm text-gray-600">
             Thank you! Our team has received your onboarding details and will coordinate your sessions shortly.
           </p>
+          {FEATURES.customerPackagePage && (
+            <>
+              <p className="mt-4 text-sm text-gray-600">
+                Sign in with Google using the email you entered here to see your bookings and package.
+              </p>
+              <button
+                type="button"
+                onClick={() => signIn("google", { callbackUrl: "/user/package" })}
+                className="mt-4 w-full rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-black hover:border-black"
+              >
+                Sign in with Google
+              </button>
+            </>
+          )}
           <Link
             href="/"
             className="mt-6 inline-block rounded-lg bg-black px-5 py-2.5 text-sm font-semibold text-white"

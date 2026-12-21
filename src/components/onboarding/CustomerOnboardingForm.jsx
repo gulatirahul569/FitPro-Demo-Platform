@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { Loader2, Upload, ShieldCheck } from "lucide-react";
 import { FITNESS_GOALS } from "@/lib/leadOptions";
+import { FEATURES } from "@/lib/features";
 
-export const CONSENT_TEXT =
-  "I consent to KP WELLORA collecting my personal details, fitness goal, health/injury notes, emergency contact, and Aadhaar offline e-KYC data (name, DOB, gender, address, photo, and last 4 digits) solely to verify identity, deliver safe personal training, and maintain package records. Sensitive documents are stored privately and kept only as long as needed for service and legal compliance.";
+export const CONSENT_TEXT = FEATURES.customerAadhaarKyc
+  ? "I consent to KP WELLORA collecting my personal details, fitness goal, health/injury notes, emergency contact, and Aadhaar offline e-KYC data (name, DOB, gender, address, photo, and last 4 digits) solely to verify identity, deliver safe personal training, and maintain package records. Sensitive documents are stored privately and kept only as long as needed for service and legal compliance."
+  : "I consent to KP WELLORA collecting my personal details, date of birth, fitness goal, health/injury notes and emergency contact solely to deliver safe personal training and maintain package records. My data is stored privately and kept only as long as needed for service and legal compliance.";
 
 const inputClass =
   "w-full rounded-lg border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-black focus:border-black focus:outline-none";
@@ -55,7 +57,7 @@ export default function CustomerOnboardingForm({
     if (busy) return;
     setError("");
 
-    if (!aadhaarFile) {
+    if (FEATURES.customerAadhaarKyc && !aadhaarFile) {
       setError("Please attach your Aadhaar Paperless Offline e-KYC ZIP file.");
       return;
     }
@@ -87,9 +89,11 @@ export default function CustomerOnboardingForm({
       fd.append("healthNotes", form.healthNotes);
       fd.append("emergencyContactName", form.emergencyContactName);
       fd.append("emergencyContactPhone", form.emergencyContactPhone);
-      fd.append("shareCode", form.shareCode);
       fd.append("consent", String(form.consent));
-      fd.append("aadhaarFile", aadhaarFile);
+      if (FEATURES.customerAadhaarKyc) {
+        fd.append("shareCode", form.shareCode);
+        fd.append("aadhaarFile", aadhaarFile);
+      }
 
       const res = await fetch(endpoint, { method: "POST", body: fd });
       const data = await res.json().catch(() => ({}));
@@ -112,7 +116,7 @@ export default function CustomerOnboardingForm({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-xs font-semibold text-gray-700">
-            Full name (as on Aadhaar) *
+            Full name {FEATURES.customerAadhaarKyc && "(as on Aadhaar)"} *
           </label>
           <input
             type="text"
@@ -282,6 +286,7 @@ export default function CustomerOnboardingForm({
         </div>
       </div>
 
+      {FEATURES.customerAadhaarKyc && (
       <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
         <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-black">
           <ShieldCheck size={16} />
@@ -326,6 +331,7 @@ export default function CustomerOnboardingForm({
           </div>
         </div>
       </div>
+      )}
 
       <label className="flex items-start gap-2.5 rounded-xl border border-gray-200 p-3.5 text-xs leading-5 text-gray-700">
         <input

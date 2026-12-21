@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { DEVICE_COOKIE, getDeviceBooking } from "@/lib/deviceBooking";
 import {
   DEFAULT_FITNESS_STATE,
   getUserMobileOverview,
   saveMobileFitnessState,
 } from "@/lib/models/mobileFitness";
 
-export async function GET() {
+export async function GET(request) {
   try {
     const session = await auth();
     if (!session?.user?.id) {
@@ -16,6 +17,7 @@ export async function GET() {
         bookings: [],
         enrollment: null,
         latestLead: null,
+        deviceBooking: await getDeviceBooking(request.cookies.get(DEVICE_COOKIE)?.value),
       });
     }
 

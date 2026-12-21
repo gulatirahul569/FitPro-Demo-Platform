@@ -22,6 +22,7 @@ import MobileDashboardBackdrop from "@/components/mobile/MobileDashboardBackdrop
 const allNavItems = [
   { href: "/user/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/user/profile", label: "My Profile", icon: User },
+  { href: "/user/package", label: "My Package", icon: Dumbbell, flag: "customerPackagePage" },
   { href: "/user/bookings", label: "My Bookings", icon: Calendar, flag: "directBooking" },
   { href: "/user/training", label: "My Training", icon: Dumbbell, flag: "directBooking" },
   { href: "/user/videos", label: "Session Videos", icon: PlayCircle }, // new

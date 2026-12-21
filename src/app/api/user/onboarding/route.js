@@ -79,11 +79,13 @@ export async function POST(request) {
     }
 
     const zipFile = form.get("aadhaarFile");
-    if (!zipFile || typeof zipFile === "string") {
+    if (FEATURES.customerAadhaarKyc && (!zipFile || typeof zipFile === "string")) {
       return NextResponse.json({ error: "Please upload your Aadhaar Offline e-KYC ZIP file." }, { status: 400 });
     }
 
-    const zipBuffer = Buffer.from(await zipFile.arrayBuffer());
+    const zipBuffer = FEATURES.customerAadhaarKyc
+      ? Buffer.from(await zipFile.arrayBuffer())
+      : null;
     const shareCode = String(form.get("shareCode") || "");
 
     const result = await processCustomerOnboarding({

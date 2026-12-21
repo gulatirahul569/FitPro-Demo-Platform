@@ -42,7 +42,7 @@ export default async function AdminCustomerDetailPage({ params }) {
           </div>
           <div className="flex flex-wrap gap-2">
             <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">
-              Verification: {customer.verification}
+              Verification: {customer.verification || "not verified"}
             </span>
             {customer.refundedFlag && (
               <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">
@@ -59,7 +59,7 @@ export default async function AdminCustomerDetailPage({ params }) {
           </div>
           <div>
             <p className="text-xs text-gray-400">Aadhaar Last 4</p>
-            <p className="font-medium text-black">{customer.aadhaarLast4} ({customer.aadhaarMasked})</p>
+            <p className="font-medium text-black">{customer.aadhaarLast4 ? `${customer.aadhaarLast4} (${customer.aadhaarMasked})` : "Not collected"}</p>
           </div>
           <div>
             <p className="text-xs text-gray-400">Gender / Goal</p>

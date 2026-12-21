@@ -40,6 +40,7 @@ export default function MobileBottomNav({ activeTab = "", onSelectTab }) {
             return (
               <Link
                 key={t.key}
+                data-guide={t.key}
                 href={t.href}
                 className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-0.5 transition"
               >
@@ -77,6 +78,7 @@ export default function MobileBottomNav({ activeTab = "", onSelectTab }) {
             return (
               <button
                 key={t.key}
+                data-guide={t.key}
                 type="button"
                 onClick={() => onSelectTab(t.key)}
                 className={sharedClass}
@@ -90,6 +92,7 @@ export default function MobileBottomNav({ activeTab = "", onSelectTab }) {
           return (
             <Link
               key={t.key}
+              data-guide={t.key}
               href={t.href}
               className={sharedClass}
               style={sharedStyle}

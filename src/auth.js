@@ -94,7 +94,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return true;
     },
 
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
+      // Remember how this session signed in: Google proves the email, a password does not.
+      if (account?.provider) token.provider = account.provider;
+
       const email = user?.email || token.email;
       const now = Date.now();
       const needsSync =
@@ -132,6 +135,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.role = token.role;
         session.user.name = token.name;
         session.user.email = token.email;
+        session.user.provider = token.provider || null;
       }
 
       return session;

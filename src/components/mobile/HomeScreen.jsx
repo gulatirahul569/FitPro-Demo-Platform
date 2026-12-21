@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import {
   Bell,
+  CircleHelp,
   Clock,
   Flame,
   Heart,
@@ -108,6 +109,17 @@ export default function HomeScreen({
 
         <button
           type="button"
+          onClick={() => window.dispatchEvent(new Event("kpwellora:open-guide"))}
+          aria-label="Show app guide"
+          className="glass-pill ml-auto mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+          style={GLASS_CARD_STYLE}
+        >
+          <CircleHelp className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
+          data-guide="h-bell"
           onClick={() => onOpenModal("notifications")}
           aria-label="Notifications"
           className="glass-pill relative flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-white/10"
@@ -126,6 +138,7 @@ export default function HomeScreen({
       {/* Smoked Glass Hero Stat Card with Semi-Circular SVG Gauge */}
       <button
         type="button"
+        data-guide="h-goal"
         onClick={() => onNavigate("bmi")}
         className="glass-card flex w-full items-center justify-between gap-2 rounded-[24px] p-4 text-left transition hover:brightness-110"
         style={{
@@ -184,7 +197,7 @@ export default function HomeScreen({
       </button>
 
       {/* 2 Glass Metric Cards */}
-      <div className="grid grid-cols-2 gap-2.5">
+      <div data-guide="h-stats" className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
           onClick={() => onNavigate("bmi")}
@@ -241,7 +254,7 @@ export default function HomeScreen({
       </div>
 
       {/* Trainers Section: Optional Assigned Banner + Scrollable Directory Strip */}
-      <div className="space-y-2">
+      <div data-guide="h-trainers" className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-sm font-bold">
             Trainers{trainers.length > 0 ? ` (${trainers.length})` : ""}
@@ -368,7 +381,7 @@ export default function HomeScreen({
       </div>
 
       {/* Today Exercise Glass Banner Card */}
-      <div className="space-y-2">
+      <div data-guide="h-exercise" className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-sm font-bold">Today Exercise</span>
           <button
@@ -434,7 +447,7 @@ export default function HomeScreen({
       </div>
 
       {/* Scheduled Glass Toggle Card */}
-      <div className="space-y-2">
+      <div data-guide="h-scheduled" className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-sm font-bold">Scheduled</span>
           <button

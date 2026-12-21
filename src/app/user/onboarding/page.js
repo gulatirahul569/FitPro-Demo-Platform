@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { FEATURES } from "@/lib/features";
 import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import CustomerOnboardingForm from "@/components/onboarding/CustomerOnboardingForm";
 
@@ -45,10 +46,10 @@ export default function UserOnboardingPage() {
           Your details are saved and verified. Our team will follow up shortly.
         </p>
         <Link
-          href="/user/dashboard"
+          href={FEATURES.customerPackagePage ? "/user/package" : "/user/dashboard"}
           className="mt-5 inline-block rounded-lg bg-black px-5 py-2.5 text-sm font-semibold text-white"
         >
-          Back to Dashboard
+          {FEATURES.customerPackagePage ? "View my package" : "Back to Dashboard"}
         </Link>
       </div>
     );

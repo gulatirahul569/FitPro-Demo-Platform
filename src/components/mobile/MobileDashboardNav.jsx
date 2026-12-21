@@ -72,6 +72,9 @@ function getDashboardTabs(pathname) {
           icon: CalendarPlus,
           highlight: true,
         },
+    ...(FEATURES.customerPackagePage
+      ? [{ href: "/user/package", label: "Package", icon: LayoutDashboard }]
+      : []),
     { href: "/user/videos", label: "Videos", icon: Video },
     { href: "/user/profile", label: "Profile", icon: User },
   ];

@@ -11,7 +11,26 @@ export const FEATURES = {
   directBooking: false,
 
   // Phase 1+ feature flags:
-  customerOnboarding: true,     // Customer onboarding link, Aadhaar e-KYC, hidden ID & gate
+  customerOnboarding: true,     // Customer onboarding link, hidden ID & gate
+  customerAadhaarKyc: false,    // Ask customers for Aadhaar offline e-KYC during onboarding
+  customerPackagePage: true,    // "My Package" page for signed-in customers (verified email only)
   trainerVerification: false,    // Trainer recruitment pipeline, doc verification, strikes & eligibility
   aadhaarSignatureCheck: false,   // Verify UIDAI XML digital signature with bundled cert (false = manual review)
+
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

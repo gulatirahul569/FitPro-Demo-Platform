@@ -26,11 +26,13 @@ export async function POST(request, { params }) {
 
     const form = await request.formData();
     const zipFile = form.get("aadhaarFile");
-    if (!zipFile || typeof zipFile === "string") {
+    if (FEATURES.customerAadhaarKyc && (!zipFile || typeof zipFile === "string")) {
       return NextResponse.json({ error: "Please upload the Aadhaar offline ZIP file." }, { status: 400 });
     }
 
-    const zipBuffer = Buffer.from(await zipFile.arrayBuffer());
+    const zipBuffer = FEATURES.customerAadhaarKyc
+      ? Buffer.from(await zipFile.arrayBuffer())
+      : null;
     const shareCode = String(form.get("shareCode") || "");
 
     const formData = {

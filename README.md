@@ -1,99 +1,208 @@
-# KP WELLORA — Personal Training Platform
-
-KP WELLORA sells at-home personal training. A customer pays online for a **demo session** or a **main package**; the KP WELLORA sales team then arranges a trainer and a time. This repository is the website plus the internal tools (sales, trainer, admin).
-
-Live: https://fit-pro-demo-platform.vercel.app/
-
-## Stack
-
-Next.js (App Router, JavaScript) · React · Tailwind CSS · MongoDB · Auth.js (credentials and Google) · Razorpay · Vercel Blob · Resend (optional email)
-
-## How a customer moves through the system
-
-All sessions are booked through the demo form. Customers do **not** book trainers directly yet (feature flag `directBooking` in `src/lib/features.js`, off).
-
-**Demo package**
-
-1. Customer fills the form at `/book-demo` and pays (Razorpay). A **lead** is created; it becomes visible to sales only after payment is confirmed.
-2. Sales creates a **demo booking** with a trainer and **one of the 3 times the customer chose** (a dropdown; the server enforces it).
-3. The trainer accepts, declines, or proposes **one of the customer's other times**. Sales approves a new time after the customer agrees.
-4. The session happens and is marked **Completed**.
-
-**Main package**
-
-1. Customer pays from the form. Sales opens the lead and chooses:
-   - **New customer** → trial first. The customer tries a trainer in an intro session. If not happy, up to **3 trainers** can be tried. If all are rejected, the package goes to **Refund Review**.
-   - **Returning customer** → the package starts directly.
-2. When the customer approves a trainer, the package becomes **Active** and regular sessions are scheduled with that trainer.
-3. Admin handles **Refund Review**: refund the customer (amount decided by admin, sent through Razorpay) or give another trainer attempt.
-
-The lead status, trainer attempts and package sessions are kept in step automatically from every screen (`src/lib/pipelineRules.js`, `src/lib/models/pipelineSync.js`).
-
+# KP Wellora
+ 
+A web app for booking in-home personal training. Customers book and pay for a demo, the sales team confirms a trainer and time, and customers complete onboarding before a trial or package starts.
+ 
+## Tech stack
+ 
+- Next.js (App Router) with React
+- MongoDB
+- NextAuth: Google and email/password sign-in
+- Razorpay for payments
+- Cloudflare R2 for file storage
+- Resend for email
+- Cloudflare Turnstile for bot protection (optional)
+ 
 ## Roles
-
-| Role | Area | Does |
-|---|---|---|
-| user | `/user` | Profile, settings |
-| sales | `/sales` | Leads, demo bookings, packages, trainer rotation |
-| trainer | `/trainer` | Accept/decline/reschedule sessions, mark completed, profile, videos |
-| admin | `/admin` | Packages, trainers, applications, bookings, customer packages, payments, refunds |
-| gym-owner | `/gym-owner` | Behind a feature flag |
-
-## Where the logic lives
-
-| What | File |
-|---|---|
-| Lead statuses and options | `src/lib/leadOptions.js` |
-| Trainer rotation, refund and session rules (pure, tested) | `src/lib/enrollmentRules.js` |
-| Booking status → lead status rules (pure, tested) | `src/lib/pipelineRules.js` |
-| The customer's preferred times: what sales and trainers may pick (pure, tested) | `src/lib/preferredSlots.js` |
-| Package enrollments (database layer) | `src/lib/models/enrollment.js` |
-| Scheduling intro and package sessions | `src/lib/models/enrollmentSessions.js` |
-| Keeping lead, attempt and sessions in step | `src/lib/models/pipelineSync.js` |
-| Demo bookings and double-booking protection | `src/lib/models/demoBooking.js` |
-| Revenue (from real payments) | `src/lib/models/revenue.js` |
-| Email and bell notifications | `src/lib/notifications.js`, `src/lib/models/notification.js` (who gets what: `docs/NOTIFICATIONS.md`) |
-
-Money rules: payment lives **only on the lead** (`amount` in paise). Bookings never carry package money, so a package is never counted once per session. Revenue and refunds are read from leads and enrollments.
-
-## Getting started
-
+ 
+Customer, trainer, sales, admin and gym owner.
+ 
+## Customer flow
+ 
+1. Book a demo and pay.
+2. Sales confirms the trainer and time.
+3. Sales sends an onboarding link, or the customer signs in and completes onboarding.
+4. The customer views details and bookings under **My Package**.
+ 
+The onboarding link lasts 7 days and asks for the booking phone number. My Package needs a verified email (Google sign-in or an emailed link).
+ 
+## System design
+ 
+```mermaid
+flowchart TB
+    subgraph Clients
+        W[Desktop website]
+        M[Mobile view]
+        S[Staff dashboards: sales, admin, trainer]
+    end
+    subgraph App["Next.js app"]
+        P[Pages]
+        A[API routes]
+        AU[NextAuth]
+        L[Business rules and models]
+    end
+    DB[(MongoDB)]
+    R2[(Cloudflare R2)]
+    RZ[Razorpay]
+    RS[Resend]
+    TS[Turnstile]
+    G[Google sign-in]
+ 
+    W --> P
+    M --> P
+    S --> P
+    P --> A
+    A --> AU
+    AU --> G
+    A --> L
+    L --> DB
+    L --> R2
+    A <--> RZ
+    L --> RS
+    A --> TS
+```
+ 
+### Main data
+ 
+```mermaid
+flowchart LR
+    U[users] -. same email .-> LE[leads]
+    LE --> DBK[demoBookings]
+    LE --> C[customers]
+    LE --> EN[enrollments]
+```
+ 
+## Flowcharts
+ 
+### Booking and payment
+ 
+```mermaid
+flowchart TD
+    A[Customer fills the demo form] --> B{Details valid and no time clash?}
+    B -- No --> A
+    B -- Yes --> C[Lead saved as payment pending]
+    C --> D[Razorpay checkout]
+    D --> E{Payment confirmed?}
+    E -- No --> F[Lead stays pending]
+    E -- Yes --> G[Team and customer notified]
+    G --> H[Sales confirms trainer and time]
+    H --> I[Booking confirmed]
+```
+ 
+### Onboarding
+ 
+```mermaid
+flowchart TD
+    A{How does the customer start?}
+    A -- Link from sales --> B[Enter booking phone number]
+    B --> C{Matches?}
+    C -- No --> B
+    C -- Yes --> F[Fill onboarding form]
+    A -- Signed in --> F
+    A -- Sales fills it in --> F
+    F --> G{Existing customer match}
+    G -- Doubtful --> H[Admin review]
+    G -- Clear or new --> I[Onboarding complete]
+    H --> I
+    I --> J[Trial or package can start]
+```
+ 
+A link locks after 5 wrong phone numbers and expires after 7 days.
+ 
+### Who can see booking details
+ 
+```mermaid
+flowchart TD
+    A[Customer opens the app] --> B{Signed in?}
+    B -- No --> C{This device made a booking?}
+    C -- Yes --> D[Status, trainer and time only]
+    C -- No --> E[Default screen]
+    B -- Yes, on My Package --> F{Email verified?}
+    F -- No --> G[Confirm through emailed link]
+    G --> H[Full package details]
+    F -- Yes --> H
+```
+ 
+## Project structure
+ 
+```
+src/
+  app/          Pages and API routes (app/api)
+  components/   UI, including components/mobile for the mobile app view
+  lib/          Business rules, database models and tests
+  data/         Static data
+  styles/       Styles
+  auth.js       Sign-in setup
+  proxy.ts      Request proxy
+```
+ 
+## Setup
+ 
+You need Node.js, a MongoDB database and the project's `package.json`.
+ 
 ```bash
 npm install
-cp .env.example .env.local    # fill in the values
 npm run dev
 ```
-
-Environment variables are listed in `.env.example`. Email is optional; without `RESEND_API_KEY` messages are only logged.
-
+ 
+Then open http://localhost:3000.
+ 
+## Environment variables
+ 
+Create `.env.local` in the project root. Never commit it.
+ 
+| Variable | Used for |
+|---|---|
+| `MONGODB_URI` | Database connection |
+| `AUTH_SECRET` | Signing sessions and cookies |
+| `CUSTOMER_KEY_SECRET` | Customer matching keys |
+| `NEXT_PUBLIC_APP_URL` | Public site address |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Payments |
+| `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Payment window in the browser |
+| `RAZORPAY_WEBHOOK_SECRET` | Payment webhook |
+| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | File storage access |
+| `R2_PUBLIC_BUCKET`, `R2_PUBLIC_URL`, `R2_PRIVATE_BUCKET` | File storage buckets |
+| `RESEND_API_KEY`, `NOTIFY_FROM_EMAIL` | Sending email |
+| `ADMIN_NOTIFY_EMAIL`, `SALES_NOTIFY_EMAIL` | Team alerts |
+| `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_WHATSAPP_NUMBER` | Support contacts |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Bot protection |
+| `CRON_SECRET` | Scheduled trainer compliance job |
+ 
+Google sign-in also needs its client ID and secret, as named in your NextAuth setup (usually `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`).
+ 
+## Feature switches
+ 
+Set these in `src/lib/features.js`.
+ 
+| Switch | Current | Controls |
+|---|---|---|
+| `publicTrainerDirectory` | on | Public trainers page |
+| `publicVideoLibrary` | on | Public videos page |
+| `gyms` | off | Gym pages and gym owner area |
+| `becomeTrainer` | on | Trainer application page |
+| `homeCategories` | on | Categories on the home page |
+| `directBooking` | off | Customers booking trainers directly |
+| `customerOnboarding` | on | Customer onboarding |
+| `customerAadhaarKyc` | off | Aadhaar e-KYC for customers |
+| `customerPackagePage` | on | My Package page |
+| `trainerVerification` | off | Trainer verification and eligibility |
+| `aadhaarSignatureCheck` | off | Aadhaar digital signature check |
+ 
+## Mobile view
+ 
+Screens under 768px get an app-style layout with a guided tour (the **?** icon reopens it). While logged out, a device that made a booking can see its status for 30 days.
+ 
 ## Tests
-
+ 
+From the `src` folder:
+ 
 ```bash
-npm test                  # rules: trainer rotation, refunds, booking → lead status
-npm run test:integration  # full flows against an in-memory database stand-in
+node --test lib/__tests__/*.test.mjs
 ```
-
-The integration tests run the real model code against a small in-memory stand-in for MongoDB, so they check the logic and wiring but are **not** a replacement for trying the flows once on a real test database.
-
-## Deploying
-
-1. Before the first deploy with the double-booking protection, check that `demoBookings` has no duplicate confirmed slots (the unique index cannot be created otherwise, and the app logs a message):
-
-   ```js
-   db.demoBookings.aggregate([
-     { $match: { status: { $in: ["Confirmed", "Completed"] } } },
-     { $group: { _id: { trainerId: "$trainerId", date: "$date", time: "$time", status: "$status" }, n: { $sum: 1 }, ids: { $push: "$bookingId" } } },
-     { $match: { n: { $gt: 1 } } }
-   ])
-   ```
-
-2. Set the environment variables, including the Razorpay webhook secret.
-3. Walk through `docs/QA-CHECKLIST.md` on a test database with Razorpay in test mode.
-
-## Still to do
-
-- Customer-facing status page. Reminders before sessions, and WhatsApp or push notifications (today: email, the bell for staff, and a prefilled WhatsApp link for sales).
-- Refund policy rules (today the admin enters the amount).
-- Trainer payouts (the trainer earnings page shows session counts only).
-- Direct booking by customers (`directBooking` flag) in a later phase.
-- Real contact details on the terms, privacy and cookies pages.
+ 
+The last run had 65 passing and 1 failing (the Aadhaar test file, which also failed before the recent changes).
+ 
+## Before going live
+ 
+- Update the Privacy, Terms and FAQ pages, which still mention Aadhaar for customers.
+- Apply the verified-email check to the signed-in mobile screens, which still match bookings by email alone.
+ 

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
-import { LogIn, LogOut, LayoutDashboard } from "lucide-react";
+import { CircleHelp, LogIn, LogOut, LayoutDashboard } from "lucide-react";
 import { GLASS_CARD_STYLE, GLASS_PALETTE, MOBILE_IMAGES } from "./theme";
 import { formatPrice } from "@/lib/packages";
 
@@ -57,7 +57,7 @@ export default function ProfileScreen({
   return (
     <div className="space-y-3.5 px-4 pb-4 mobile-anim-in">
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 pt-2">
+      <div data-guide="account" className="flex items-center justify-between gap-3 pt-2">
         <div className="flex min-w-0 items-center gap-3">
           <Image
             src={user?.image || MOBILE_IMAGES.coach}
@@ -77,6 +77,16 @@ export default function ProfileScreen({
             </div>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event("kpwellora:open-guide"))}
+          aria-label="Show app guide"
+          className="glass-pill ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+          style={{ ...GLASS_CARD_STYLE, color: p.accent }}
+        >
+          <CircleHelp className="h-4 w-4" />
+        </button>
 
         {isLoggedIn && (
           <button
@@ -128,7 +138,7 @@ export default function ProfileScreen({
       )}
 
       {/* Active plan */}
-      <div className="glass-card space-y-2.5 rounded-[24px] p-4" style={GLASS_CARD_STYLE}>
+      <div data-guide="plan" className="glass-card space-y-2.5 rounded-[24px] p-4" style={GLASS_CARD_STYLE}>
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-bold">Active Plan</span>
           <span
@@ -154,6 +164,7 @@ export default function ProfileScreen({
 
       {/* Support */}
       <div
+        data-guide="support"
         className="glass-card flex items-center justify-between gap-3 rounded-[24px] p-4"
         style={GLASS_CARD_STYLE}
       >
@@ -174,7 +185,7 @@ export default function ProfileScreen({
       </div>
 
       {/* App links */}
-      <div className="glass-card space-y-1 rounded-[24px] p-4 text-xs" style={GLASS_CARD_STYLE}>
+      <div data-guide="links" className="glass-card space-y-1 rounded-[24px] p-4 text-xs" style={GLASS_CARD_STYLE}>
         {APP_LINKS.map(([href, label]) => (
           <Link
             key={href}

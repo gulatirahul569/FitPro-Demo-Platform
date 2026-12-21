@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { FEATURES } from "@/lib/features";
 import { randomBytes } from "crypto";
 import {
   buildCustomerLookupKey,
@@ -6,7 +7,7 @@ import {
   parseCustomerDob,
   serializeCustomerForRole,
 } from "@/lib/customerId";
-import { evaluateCustomerMatch, hasApprovedTrainerHistory, hasRefundedHistory } from "@/lib/customerMatching";
+import { evaluateCustomerMatch, hasApprovedTrainerHistory, hasRefundedHistory, namesMatch, phonesMatch } from "@/lib/customerMatching";
 import { verifyAndExtractAadhaarOffline, AadhaarVerificationError } from "@/lib/aadhaarOffline";
 import { uploadPrivateFile } from "@/lib/privateStorage";
 import { writeAuditLog } from "@/lib/models/auditLog";
@@ -17,9 +18,12 @@ import {
 } from "@/lib/models/lead";
 import { notifyOnboardingCompleted } from "@/lib/notifications";
 
-export const CUSTOMER_CONSENT_VERSION = "customer-onboarding-v1";
-export const CUSTOMER_CONSENT_TEXT =
-  "I consent to KP WELLORA collecting my personal details, fitness goal, health/injury notes, emergency contact, and Aadhaar offline e-KYC data (name, DOB, gender, address, photo, and last 4 digits) solely to verify identity, deliver safe personal training, and maintain package records. Sensitive documents are stored privately and kept only as long as needed for service and legal compliance.";
+export const CUSTOMER_CONSENT_VERSION = FEATURES.customerAadhaarKyc
+  ? "customer-onboarding-v1"
+  : "customer-onboarding-v2";
+export const CUSTOMER_CONSENT_TEXT = FEATURES.customerAadhaarKyc
+  ? "I consent to KP WELLORA collecting my personal details, fitness goal, health/injury notes, emergency contact, and Aadhaar offline e-KYC data (name, DOB, gender, address, photo, and last 4 digits) solely to verify identity, deliver safe personal training, and maintain package records. Sensitive documents are stored privately and kept only as long as needed for service and legal compliance."
+  : "I consent to KP WELLORA collecting my personal details, date of birth, fitness goal, health/injury notes and emergency contact solely to deliver safe personal training and maintain package records. My data is stored privately and kept only as long as needed for service and legal compliance.";
 
 const plain = (doc) => (doc ? JSON.parse(JSON.stringify(doc)) : null);
 
@@ -93,7 +97,7 @@ export async function processCustomerOnboarding(
     filledBy = "customer",
     now = new Date(),
   },
-  { blobPut } = {}
+  { blobPut, aadhaarKyc = FEATURES.customerAadhaarKyc } = {}
 ) {
   if (!lead) throw new Error("LEAD_NOT_FOUND");
 
@@ -141,26 +145,29 @@ export async function processCustomerOnboarding(
   if (!consent) {
     throw new AadhaarVerificationError("CONSENT_REQUIRED", "Please accept the data consent checkbox to continue.");
   }
-  if (!aadhaarZipBuffer || aadhaarZipBuffer.length === 0) {
+  if (aadhaarKyc && (!aadhaarZipBuffer || aadhaarZipBuffer.length === 0)) {
     throw new AadhaarVerificationError("AADHAAR_REQUIRED", "Please upload your Aadhaar Offline e-KYC ZIP file.");
   }
 
   // Verify Aadhaar ZIP & signature, extract fields, and check name + DOB match
-  const aadhaar = await verifyAndExtractAadhaarOffline({
-    zipBuffer: aadhaarZipBuffer,
-    shareCode,
-    formName: fullName,
-    formDob: parsedDob.iso,
-    now,
-  });
+  // Without KYC we rely on what the customer typed.
+  const aadhaar = aadhaarKyc
+    ? await verifyAndExtractAadhaarOffline({
+        zipBuffer: aadhaarZipBuffer,
+        shareCode,
+        formName: fullName,
+        formDob: parsedDob.iso,
+        now,
+      })
+    : { name: fullName, dob: parsedDob.iso, aadhaarLast4: "", gender, verification: null, photoBuffer: null };
 
   // Compute hidden Customer ID hash (from verified Aadhaar name, DOB, and last 4)
-  const lookupKey = buildCustomerLookupKey({
-    dob: aadhaar.dob,
-    aadhaarLast4: aadhaar.aadhaarLast4,
-    name: aadhaar.name,
-  });
-  const lookupKeyHash = hashCustomerLookupKey(lookupKey, getCustomerKeySecret());
+  const lookupKeyHash = aadhaarKyc
+    ? hashCustomerLookupKey(
+        buildCustomerLookupKey({ dob: aadhaar.dob, aadhaarLast4: aadhaar.aadhaarLast4, name: aadhaar.name }),
+        getCustomerKeySecret()
+      )
+    : null;
 
   const db = await getDb();
   const col = await getCol();
@@ -176,7 +183,13 @@ export async function processCustomerOnboarding(
   }
 
   // Find existing customers with same lookupKeyHash
-  const existingCustomers = plain(await col.find({ lookupKeyHash }).toArray()) || [];
+  // Without KYC: same DOB plus same phone or name. Only a phone AND name match
+  // links automatically; anything else goes to admin review.
+  const existingCustomers = aadhaarKyc
+    ? plain(await col.find({ lookupKeyHash }).toArray()) || []
+    : (plain(await col.find({ dob: aadhaar.dob }).toArray()) || []).filter(
+        (c) => phonesMatch(c.phoneE164 || c.phone, phoneE164 || phone) || namesMatch(c.fullName, fullName)
+      );
   const enrollmentsByCustomerId = {};
 
   for (const c of existingCustomers) {
@@ -199,7 +212,7 @@ export async function processCustomerOnboarding(
     (matchResult.matchStatus === "possible" ? `DRAFT-${lead.leadId}` : generateCustomerId());
 
   const uploadOpts = blobPut ? { blobPut } : undefined;
-  const uploadedZip = await uploadPrivateFile(
+  const uploadedZip = !aadhaarKyc ? null : await uploadPrivateFile(
     {
       buffer: aadhaarZipBuffer,
       filename: "aadhaar.zip",
@@ -262,7 +275,7 @@ export async function processCustomerOnboarding(
       consentAt: now,
       consentVersion: CUSTOMER_CONSENT_VERSION,
       verification: aadhaar.verification,
-      aadhaarFileId: uploadedZip.fileId,
+      aadhaarFileId: uploadedZip?.fileId || null,
       aadhaarPhotoFileId: uploadedPhoto?.fileId || null,
       lookupKeyHash,
       submittedAt: now,
@@ -285,8 +298,8 @@ export async function processCustomerOnboarding(
           emergencyContact,
           consentAt: now,
           consentVersion: CUSTOMER_CONSENT_VERSION,
-          verification: aadhaar.verification,
-          aadhaarFileId: uploadedZip.fileId,
+          verification: aadhaar.verification || existing.verification || null,
+          aadhaarFileId: uploadedZip?.fileId || existing.aadhaarFileId || null,
           aadhaarPhotoFileId: uploadedPhoto?.fileId || existing.aadhaarPhotoFileId || null,
           onboardingStatus: "complete",
           refundedFlag: matchResult.refundedBefore || existing.refundedFlag || false,
@@ -319,7 +332,7 @@ export async function processCustomerOnboarding(
       consentAt: now,
       consentVersion: CUSTOMER_CONSENT_VERSION,
       verification: aadhaar.verification,
-      aadhaarFileId: uploadedZip.fileId,
+      aadhaarFileId: uploadedZip?.fileId || null,
       aadhaarPhotoFileId: uploadedPhoto?.fileId || null,
       lookupKeyHash,
       onboardingStatus: "complete",

@@ -19,6 +19,7 @@ import BmiScreen from "./BmiScreen";
 import ProfileScreen from "./ProfileScreen";
 import MobileBottomNav from "./MobileBottomNav";
 import MobileModals from "./MobileModals";
+import MobileGuide, { GUIDE_KEY } from "./MobileGuide";
 import { itemsFor, todayIST, weekKey, weekStats, weekSteps } from "@/lib/scheduleUtils";
 
 const LOCAL_STORAGE_KEY = "kpwellora_mobile_fitness_v1";
@@ -42,6 +43,7 @@ export default function MobileAppShell({
   const [bookings, setBookings] = useState([]);
   const [enrollment, setEnrollment] = useState(null);
   const [latestLead, setLatestLead] = useState(null);
+  const [deviceBooking, setDeviceBooking] = useState(null);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationsDismissed, setNotificationsDismissed] = useState(false);
@@ -97,6 +99,13 @@ export default function MobileAppShell({
           }
         } catch {}
       } else {
+        try {
+          const res = await fetch("/api/mobile/fitness");
+          if (res.ok && !cancelled) {
+            const data = await res.json();
+            setDeviceBooking(data.deviceBooking || null);
+          }
+        } catch {}
         try {
           const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
           if (saved && !cancelled) {
@@ -388,12 +397,17 @@ export default function MobileAppShell({
             isLoggedIn={isLoggedIn}
             user={session?.user || null}
             enrollment={enrollment}
-            latestLead={latestLead}
-            nextBooking={nextBooking}
+            latestLead={isLoggedIn ? latestLead : deviceBooking?.latestLead || null}
+            nextBooking={isLoggedIn ? nextBooking : deviceBooking?.nextBooking || null}
             lowestDemoPrice={lowestDemoPrice}
             onOpenBook={() => handleOpenBook()}
             onOpenChat={() => setModal("chat")}
-            onReplayWelcome={() => setScreen("welcome")}
+            onReplayWelcome={() => {
+              try {
+                localStorage.removeItem(GUIDE_KEY);
+              } catch {}
+              setScreen("welcome");
+            }}
           />
         )}
       </div>
@@ -402,6 +416,8 @@ export default function MobileAppShell({
       {screen !== "welcome" && (
         <MobileBottomNav activeTab={screen} onSelectTab={setScreen} />
       )}
+
+      {screen !== "welcome" && <MobileGuide />}
 
       {/* In-App Modal Bottom Sheets */}
       <MobileModals

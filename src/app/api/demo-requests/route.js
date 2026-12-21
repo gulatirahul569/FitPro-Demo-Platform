@@ -1,3 +1,4 @@
+import { setDeviceBookingCookie } from "@/lib/deviceBooking";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { createLead, attachOrderToLead, findTimeClash } from "@/lib/models/lead";
@@ -205,7 +206,7 @@ export async function POST(request) {
 
     // Team/customer notifications now fire only after payment is confirmed
     // (see verify route and webhook).
-    return NextResponse.json(
+    const response = NextResponse.json(
       {
         leadId,
         orderId: order.id,
@@ -215,6 +216,8 @@ export async function POST(request) {
       },
       { status: 201 }
     );
+    setDeviceBookingCookie(response, leadId);
+    return response;
   } catch (error) {
     console.error("Demo request error:", error);
     return NextResponse.json(
