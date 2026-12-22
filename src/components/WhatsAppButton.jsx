@@ -19,6 +19,7 @@ const HIDE_ON = [
   "/register",
   "/set-password",
   "/onboarding",
+  "/coming-soon",
 ];
 
 function WhatsAppIcon({ size = 28 }) {

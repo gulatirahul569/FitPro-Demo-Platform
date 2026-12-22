@@ -19,7 +19,22 @@ import { getDb } from "@/lib/db";
 import { videos as mockVideos } from "@/data/videos";
 import { trainers as mockTrainers } from "@/data/trainers";
 
+import ComingSoonView from "@/components/coming-soon/ComingSoonView";
+import { BRAND } from "@/lib/brand";
+import { isComingSoonEnabled } from "@/lib/launchMode";
+
 export const dynamic = "force-dynamic";
+
+export function generateMetadata() {
+  if (isComingSoonEnabled()) {
+    return {
+      title: `Launching Soon | ${BRAND.name}`,
+      description:
+        "Your Fitness. Your Space. Your Transformation. KP WELLORA (FitPro) is launching soon with personalized in-home fitness coaching.",
+    };
+  }
+  return {};
+}
 
 async function loadMobileHomeData() {
   let packages = [];
@@ -92,6 +107,10 @@ async function loadMobileHomeData() {
 }
 
 export default async function Home() {
+  if (isComingSoonEnabled()) {
+    return <ComingSoonView />;
+  }
+
   const mobileData = await loadMobileHomeData();
 
   return (
